@@ -4,7 +4,7 @@
 
 ## Objetivo y alcance
 
-Migrar la API REST del TP4 a GraphQL y adaptar el sitio público y el panel. La entrega cubre las diez funcionalidades y los ocho controles nuevos de `TP_final_GraphQL.pdf`, conserva las 24 correcciones del TP4 y agrega la pantalla de barra. El módulo React del TP3 es un extra opcional y queda fuera del objetivo del 1 al 7 de diciembre. La fecha límite académica es el **21 de diciembre de 2026**.
+Migrar la API REST del TP4 a GraphQL y adaptar el sitio público y el panel. La entrega cubre las diez funcionalidades y los ocho controles nuevos de `TP_final_GraphQL.pdf`, conserva las 24 correcciones del TP4 y agrega la pantalla de barra. El módulo React del TP3 es un extra opcional. Las condiciones formales de entrega están en [ENTREGABLES.md](ENTREGABLES.md).
 
 La primera PR reúne Spec Kit, las reglas compartidas y [la spec 001](../specs/001-contratos-comunes/spec.md). Las otras 18 specs se preparan y aprueban antes de implementar cada funcionalidad. La línea de base TP4 se valida en una instalación descartable con `npm test`, `npm run test:seguridad` y `npm run check:security`. La auditoría confirmó el checker estático y dejó ambas suites dinámicas pendientes.
 
@@ -44,24 +44,26 @@ Las claves F1–F10 y V25–V32 corresponden a la numeración de la consigna. Ca
 
 ## Reparto y coordinación
 
-| Integrante | Entrega propia y contrato que desbloquea a otros |
+| Integrante | Responsabilidad y contratos compartidos |
 |---|---|
-| **Homero** | Responsable de toda la planificación SDD y de infraestructura, catálogo y precios. Entrega composición, tipos, contrato del contexto y un módulo con TDD y pruebas reproducibles. Puede terminar catálogo y precio sin el esquema físico de mesas, el login final ni la UI. |
-| **Federico** | Propuesta de pedidos, mesas, estados y barra. Entrega temprano tipos de filas, claves de batch y tabla de transiciones. Implementa la cola y el E2E de barista. |
-| **Nicolás** | Propuesta de autenticación, usuarios, administración y panel. Entrega temprano la interfaz de sesión y la matriz de roles. Implementa el panel, la subida y el control por intento de login. |
+| **Homero** | Responsable de toda la planificación SDD y de infraestructura, catálogo y precios. Aporta el SDL, los tipos, la fábrica de app, el contrato del contexto y los comandos de verificación. El catálogo y el precio se desarrollan con TDD y se verifican mediante pruebas reproducibles con datos aislados, de forma independiente del esquema de mesas, el login final y la interfaz. |
+| **Federico** | Propuesta de pedidos, mesas, estados y barra. Define y comparte los tipos de filas, las claves de batch y la tabla de transiciones con los módulos que los utilizan. Implementa la cola y el E2E de barista. |
+| **Nicolás** | Propuesta de autenticación, usuarios, administración y panel. Define y comparte la interfaz de sesión y la matriz de roles con los módulos que las utilizan. Implementa el panel, la subida y el control por intento de login. |
 | **Matías** | Propuesta de reseñas, cliente GraphQL y frontend público, DataLoader y Playwright. Entrega contratos de operaciones, fixtures comunes, validadores de límites y el E2E que envía el pedido. |
+
+El reparto agrupa funcionalidades que comparten reglas, datos e interfaces. Los contratos comunes permiten verificar módulos por separado y la coordinación de los archivos compartidos reduce los conflictos de integración.
 
 ### Integración de archivos compartidos
 
 | Archivos o decisiones | Integrador propuesto |
 |---|---|
-| `schema.graphql`, `Query`, `Mutation` y tipos generados | Homero hasta entregar F1–F3. Nicolás después, con revisión de cada dueño de módulo. Regenerar a partir del SDL integrado. |
-| `package.json`, lockfile, `app.ts` y `server.ts` | Homero para la base. Nicolás después del traspaso. Consolidar solicitudes de dependencias y mantener el arranque verificable. |
+| `schema.graphql`, `Query`, `Mutation` y tipos generados | Homero integra el contrato base y los cambios de F1–F3. Nicolás coordina la composición entre módulos con la revisión de sus responsables. Regenerar a partir del SDL integrado. |
+| `package.json`, lockfile, `app.ts` y `server.ts` | Homero integra la configuración y el montaje base. Nicolás coordina los ajustes compartidos de integración, consolida solicitudes de dependencias y mantiene el arranque verificable. |
 | Migración de mesas, estados y datos de pedido | Federico. Acordar la forma pública y el contrato batch con Matías y revisar los permisos de PostgreSQL junto con las pruebas. |
 | `seguridad.ts`, checker y configuración de pruebas | Matías integra límites y cobertura con aportes de Homero en transporte, Nicolás en autenticación y Federico en campos de pedidos. |
 | `graphql.js` | Matías integra el cliente. Federico y Nicolás consumen su interfaz desde barra y panel. |
 
-Trabajar contra tipos, puertos de servicios y fixtures aprobados. Federico puede probar reglas de pedidos antes del montaje HTTP. Nicolás puede probar sesiones y permisos con contextos controlados. Matías puede probar loaders con repositorios de prueba y preparar operaciones de frontend mientras evolucionan los resolvers. La medición de N+1 y los E2E completos se ejecutan al integrar sus dependencias reales. Después del traspaso de Homero, Federico, Nicolás y Matías rotan la coordinación de integración y mantienen revisión cruzada.
+Trabajar contra tipos, puertos de servicios y fixtures aprobados. Federico puede probar reglas de pedidos antes del montaje HTTP. Nicolás puede probar sesiones y permisos con contextos controlados. Matías puede probar loaders con repositorios de prueba y preparar operaciones de frontend mientras evolucionan los resolvers. La medición de N+1 y los E2E completos se ejecutan al integrar sus dependencias reales. Federico, Nicolás y Matías rotan la coordinación de integración por módulo y mantienen la revisión cruzada.
 
 ## Ramas, PRs y TDD
 
@@ -83,19 +85,16 @@ El agente comprueba el fallo esperado antes de implementar la funcionalidad, agr
 
 Versión común propuesta y probada en esta fase: **1.4.6**. Se puede instalar con `uv tool install specify-cli==1.4.6`. El scaffold ya se inicializó con integración `generic` y scripts Python. Usar Python 3.11 o superior desde el entorno de Specify y trabajar con los [comandos genéricos](speckit-comandos/). Para seleccionar una spec, usar `SPECIFY_FEATURE_DIRECTORY` en la sesión de terminal. Si el CLI conserva una selección local en `.specify/feature.json`, la exclusión de Spec Kit la mantiene fuera de Git.
 
-## Plan intensivo · 1–7 de diciembre de 2026
+## Secuencia de trabajo y dependencias
 
-| Día | Resultado que permite seguir |
-|---|---|
-| **1** | Revisar este PR, validar TP4 y medir en DevTools el recorrido REST de pedidos. Acordar el contrato 001 y revisar primero las specs que desbloquean módulos. |
-| **2** | Homero trabaja transporte y precio. Federico prepara reglas de pedidos y mesas. Nicolás avanza sesión. Matías prepara cliente, fixtures y límites. Cada bloque arranca después del visto bueno de su spec. |
-| **3** | Homero cierra catálogo, detalle, filtros y precio con sus pruebas y entrega al equipo SDL, tipos, fábrica de app y comandos. Integrar los PRs listos. Nicolás toma la integración de archivos comunes. |
-| **4** | Integrar pedidos, sesión, autorización por campo y loaders. Contar consultas SQL y verificar controles de integración HTTP. |
-| **5** | Completar panel, sitio y barra. Ejecutar los dos E2E y verificar la transición a GraphQL con la subida y el healthcheck REST. |
-| **6** | Ejecutar la batería completa, typecheck y Codegen. Comprobar Compose, revisar los entregables y medir el recorrido equivalente en GraphQL. |
-| **7** | Usar el margen para corregir regresiones, grabar el video, verificar el checkout y entregar si se cumplen los criterios. |
+Cada funcionalidad avanza según sus dependencias. Las que cuentan con una spec aprobada y contratos acordados pueden desarrollarse en paralelo. La integración y las pruebas de conjunto se coordinan cuando están disponibles los módulos que intervienen.
 
-El objetivo de Homero para el día 3 requiere cerrar primero los contratos y la infraestructura mínima. Los dueños de cada módulo pueden redactar escenarios y revisar sus specs durante la preparación SDD a cargo de Homero.
+1. **Preparación de contratos y aprobación de especificaciones.** Revisar la base del TP4 y medir con DevTools el recorrido REST de pedidos para la comparativa. Acordar el contrato 001 y los contratos específicos que consume cada módulo. Los responsables de los módulos redactan escenarios y revisan las specs con la coordinación SDD de Homero. La aprobación de la spec en PR habilita el desarrollo de esa funcionalidad.
+2. **Implementación de funcionalidades independientes mediante TDD.** Trabajar con los contratos, tipos y datos de prueba acordados. Registrar el fallo esperado y su commit RED, verificar las pruebas requeridas antes del commit GREEN y registrar REFACTOR por separado cuando corresponda. Con las pruebas de la funcionalidad verificadas, presentar su PR de implementación para revisión.
+3. **Integración progresiva de módulos.** Incorporar las PRs revisadas y componer el SDL y el cliente común conforme se satisfagan sus dependencias. Integrar el cambio de REST a GraphQL al disponer de las operaciones equivalentes del sitio y el panel y de la nueva cola de la barra. Verificar el healthcheck y la subida de imágenes.
+4. **Verificaciones funcionales, de seguridad y E2E.** Comprobar Codegen, tipos y controles HTTP. Ejecutar las suites con cobertura del TP4 y de GraphQL. Con las dependencias integradas, medir las consultas SQL del caso N+1, ejecutar los dos E2E y comprobar el arranque con Docker Compose y PostgreSQL.
+5. **Consolidación de documentación y evidencias.** Incorporar al README, a las reflexiones de seguridad y a la bitácora los resultados comprobados de cada módulo. Medir con DevTools el recorrido GraphQL equivalente al de REST y completar la comparativa. Reunir las sesiones exportadas y preparar el video con evidencia real.
+6. **Revisión final y entrega.** Verificar el proyecto desde un checkout limpio, resolver las regresiones detectadas y confirmar las evidencias y verificaciones de [ENTREGABLES.md](ENTREGABLES.md). Entregar el enlace al repositorio en el Google Sheet de la materia cuando se cumplan los requisitos.
 
 ## Entregables y evidencias
 

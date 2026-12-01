@@ -6,7 +6,7 @@
 
 ## Resumen
 
-Acordar la interfaz compartida para que infraestructura y catálogo puedan entregarse primero y para que pedidos, identidad y frontend avancen con los mismos tipos. El [plan general](../../docs/PLAN-TP-FINAL.md) asigna responsables propuestos y las specs de funcionalidad incorporarán la implementación.
+Acordar la interfaz compartida para que infraestructura, catálogo, pedidos, identidad y frontend se desarrollen de forma modular con los mismos tipos. El [plan general](../../docs/PLAN-TP-FINAL.md) asigna responsables propuestos y las specs de funcionalidad incorporarán la implementación.
 
 ## Contexto técnico
 
@@ -67,7 +67,7 @@ La revisión inicial, el modelo de datos y el recorrido de validación se docume
 - **Transacciones y lectura**. El servicio concentra validación de existencia, cálculo y escritura de pedido e ítems. Las actualizaciones de estado verifican y cambian el estado de forma atómica. Los loaders invocan lecturas batch parametrizadas y el presupuesto se mide en la capa de acceso a SQL.
 - **Acceso y errores**. Aplicar guardias tipadas antes de devolver datos sensibles. Mantener un DTO público para el pedido consultable por ID. El mapeador de errores conserva los códigos de dominio definidos y enmascara las excepciones inesperadas.
 - **Pruebas y herramientas**. La fábrica de app acepta configuración de test, fuente de datos y servicios tipados. Los resolvers usan contextos controlados. Supertest cubre sesión real y límites HTTP. Playwright corre sobre una API real que recibe una base descartable independiente y dispone de sus mutaciones de test.
-- **Secuencia de módulos**. Homero entrega primero fábrica, contexto base, catálogo y precio sobre datos aislados. Federico y Nicolás publican contratos de dominio y sesión durante la preparación. Matías compone loaders y límites contra esos contratos y luego integra la medición real con Federico. Los dueños del panel y la barra consumen el cliente definido por Matías.
+- **Dependencias entre módulos**. Homero aporta la fábrica de app, el contexto base, el catálogo y el precio, verificables con datos aislados. Federico y Nicolás comparten los contratos de dominio y sesión con los módulos que los utilizan. Matías compone loaders y límites sobre esos contratos y coordina con Federico la medición al integrar las lecturas reales. Los responsables del panel y la barra utilizan el cliente definido por Matías.
 
 ### Validación prevista en la implementación
 

@@ -12,7 +12,7 @@
 
 ### US1 — Implementar módulos contra un contrato común (P1)
 
-Como integrante del equipo, quiero desarrollar y probar mi módulo con los mismos tipos, reglas y errores que los demás. Catálogo y precio deben poder cerrarse con una base común y datos aislados sin esperar a pedidos, identidad ni frontend.
+Como integrante del equipo, quiero desarrollar y probar mi módulo con los mismos tipos, reglas y errores que los demás. La base común y los datos aislados permiten desarrollar y verificar catálogo y precio de forma independiente de pedidos, identidad y frontend.
 
 - **CA-1**. **Dado** el SDL aprobado y una app de test, **cuando** se validan los tipos generados y se ejecutan operaciones legítimas, **entonces** la API de negocio responde por `POST /graphql`, rechaza otros métodos y conserva la subida de imágenes y el healthcheck REST aprobados.
 - **CA-2**. **Dado** un producto con precio calculado y un pedido con precio unitario persistido, **cuando** se piden sus importes y fecha, **entonces** el precio refleja `calcularPrecio()`, el subtotal refleja el precio histórico y la fecha se expresa en ISO 8601 según la política ratificada.
