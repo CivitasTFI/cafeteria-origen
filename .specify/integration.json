@@ -1,0 +1,19 @@
+{
+  "version": "1.4.6",
+  "integration_state_schema": 1,
+  "installed_integrations": [
+    "generic"
+  ],
+  "integration_settings": {
+    "generic": {
+      "script": "py",
+      "raw_options": "--commands-dir docs/speckit-comandos",
+      "parsed_options": {
+        "commands_dir": "docs/speckit-comandos"
+      },
+      "invoke_separator": "."
+    }
+  },
+  "integration": "generic",
+  "default_integration": "generic"
+}
