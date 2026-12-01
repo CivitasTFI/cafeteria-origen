@@ -71,6 +71,14 @@ Trabajar contra tipos, puertos de servicios y fixtures aprobados. Federico puede
 4. Abrir PRs pequeñas de implementación hacia `main`, con enlace a la spec, comandos ejecutados y evidencia. Preservar los commits rojo y verde al integrar. Se pueden ensamblar módulos en un entorno de integración antes de retirar los routers REST de negocio.
 5. Integrar el corte de endpoints y frontend cuando estén disponibles los equivalentes requeridos. Verificar la suite migrada, las dos rutas REST previstas y las protecciones antes de cerrar.
 
+### Sesión autónoma de TDD
+
+Una vez aprobada la spec y preparada la rama, el responsable puede autorizar los commits locales de toda la funcionalidad en un solo pedido. Por ejemplo, puede enviar esta instrucción al agente.
+
+> Autorizo una sesión autónoma de TDD para `003-catalogo`, cuya spec ya está aprobada, en la rama activa `feat/003-catalogo`. Autorizo `git add` y `git commit` locales para RED, GREEN y, si corresponde, REFACTOR hasta terminar esta funcionalidad, según `AGENTS.md`.
+
+El agente comprueba el fallo esperado antes de implementar la funcionalidad, agrupa CA relacionados cuando corresponda y verifica pruebas, staging y atribución según [AGENTS.md](../AGENTS.md). El informe de cierre incluye los CA, las pruebas con resultados, los SHA de los commits y el estado final de Git. Los integrantes conservan la publicación, cambios de rama y revisión de PRs.
+
 ### Uso compartido de Spec Kit
 
 Versión común propuesta y probada en esta fase: **1.4.6**. Se puede instalar con `uv tool install specify-cli==1.4.6`. El scaffold ya se inicializó con integración `generic` y scripts Python. Usar Python 3.11 o superior desde el entorno de Specify y trabajar con los [comandos genéricos](speckit-comandos/). Para seleccionar una spec, usar `SPECIFY_FEATURE_DIRECTORY` en la sesión de terminal. Si el CLI conserva una selección local en `.specify/feature.json`, la exclusión de Spec Kit la mantiene fuera de Git.
@@ -94,7 +102,7 @@ El objetivo de Homero para el día 3 requiere cerrar primero los contratos y la 
 - README final con arranque, comandos por nivel, SDL, ejemplos por operación y enlace al video. Entregar el enlace del repositorio en el Google Sheet de la materia.
 - `SEGURIDAD-GRAPHQL.md` con una reflexión por cada falla 25–32, su corrección y su test. `REST-VS-GRAPHQL.md` con caché HTTP, códigos de estado, subida y medición antes/después con DevTools.
 - `AGENTS.md`, constitución, specs aprobadas y PRs con TDD trazable. Mantener participación visible de cada integrante.
-- Al menos tres exportaciones en `docs/sesiones/`, una de spec, una de implementación con TDD y una de seguridad. Revisar las exportaciones y excluir contenido privado. Usar `Co-Authored-By` en las contribuciones generadas por agentes.
+- Al menos tres exportaciones en `docs/sesiones/`, una de spec, una de implementación con TDD y una de seguridad. Revisar las exportaciones y excluir contenido privado. Verificar los trailers `Co-authored-by` en cada commit asistido por agentes según `AGENTS.md`.
 - `USO-DE-IA.md` con al menos cinco entradas, dos sobre fallas 25–32, y qué se pidió, qué se detectó y cómo se corrigió. Video de 3–5 minutos con spec, rojo, verde y un error de agente corregido.
 
 ## Decisiones para el equipo

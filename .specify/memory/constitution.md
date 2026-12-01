@@ -1,8 +1,8 @@
 <!--
 Sync Impact Report
-Version change: template → 0.1.0
-Added principles: shared contracts, human review, TDD, security, domain integrity.
-Templates: se conservan las plantillas de Spec Kit. AGENTS.md, el plan general y la spec 001 aplican sus reglas al TP Final.
+Version change: 0.1.0 → 0.2.0
+Updated principles: II y III, delegación explícita de commits locales de TDD y evidencia de cada fase.
+Templates: se conservan las plantillas de Spec Kit. AGENTS.md y el plan general detallan la autorización y la atribución.
 Deferred items: fecha de ratificación y decisiones abiertas en la spec 001. Requieren revisión del equipo.
 -->
 # Cafetería Origen — Constitución del TP Final
@@ -15,11 +15,11 @@ La consigna del TP Final tiene prioridad. Cada funcionalidad y cada control nuev
 
 ### II. SDD común y aprobación humana
 
-El equipo usa Spec Kit con integración genérica. Los documentos y las reglas se aplican a cualquier agente y se revisan en Git. Cada módulo tiene responsable y un revisor de otro bloque. La aprobación de la spec en una PR precede a la implementación y la PR de código requiere revisión cruzada antes de integrar a `main`. Los integrantes controlan ramas, commits y publicación.
+El equipo usa Spec Kit con integración genérica. Los documentos y las reglas se aplican a cualquier agente y se revisan en Git. Cada módulo tiene responsable y un revisor de otro bloque. La aprobación de la spec en una PR precede a la implementación y la PR de código requiere revisión cruzada antes de integrar a `main`. Los integrantes controlan las ramas y la publicación. Pueden delegar el staging y los commits locales del ciclo TDD para una funcionalidad con una autorización expresa, según [AGENTS.md](../../AGENTS.md).
 
 ### III. TDD verificable y pruebas reproducibles
 
-Cada CA tiene al menos un test que lo referencia. El historial conserva el commit rojo antes del verde y la eventual refactorización. Un CA equivocado requiere primero una modificación de la spec en un commit propio. `npm test` ejecuta unitarios, resolvers e integración HTTP sin Docker con datos aislados. Las regresiones del TP4 conservan su intención y cualquier test eliminado se justifica en la PR.
+Cada CA tiene al menos un test que lo referencia. Primero se observa y registra el fallo esperado. El historial conserva el commit rojo antes del verde y la eventual refactorización pasa nuevamente las pruebas y se registra por separado. El verde requiere que pasen las pruebas exigidas. Un CA equivocado requiere primero una modificación aprobada de la spec en un commit propio. `npm test` ejecuta unitarios, resolvers e integración HTTP sin Docker con datos aislados. Las regresiones del TP4 conservan su intención y cualquier test eliminado se justifica en la PR.
 
 ### IV. Seguridad heredada y controles GraphQL
 
@@ -45,4 +45,4 @@ El servidor limita alias, profundidad, costo, paginación, batching y tamaño de
 
 La consigna prevalece sobre esta constitución. El equipo ratifica el documento mediante la revisión del PR inicial. Las enmiendas se proponen en una PR con el motivo, impacto y adaptación de las specs afectadas. Incrementar la versión mayor para cambios incompatibles de principios, la menor para nuevas reglas compatibles y el parche para aclaraciones. Cada revisión verifica el cumplimiento y registra las decisiones pendientes en el plan. [Reglas para agentes](../../AGENTS.md) · [Plan general](../../docs/PLAN-TP-FINAL.md)
 
-**Version**: 0.1.0 | **Ratified**: pendiente de aprobación del equipo | **Last Amended**: 2026-12-01
+**Version**: 0.2.0 | **Ratified**: pendiente de aprobación del equipo | **Last Amended**: 2026-12-01
