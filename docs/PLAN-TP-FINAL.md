@@ -10,7 +10,7 @@ La primera PR reúne Spec Kit, las reglas compartidas y [la spec 001](../specs/0
 
 ## Arquitectura propuesta
 
-- **Transporte**. Apollo Server 4 sobre Express 4 con `expressMiddleware`, GraphQL 16 y versiones fijadas. `POST /graphql` sirve operaciones de negocio. `GET /api/salud` y `POST /api/admin/imagenes` son las excepciones REST previstas. El parser de GraphQL se configura antes del middleware de Apollo y tiene un límite propio.
+- **Transporte**. Apollo Server 4 sobre Express 4 con `expressMiddleware`, GraphQL 16 y versiones fijadas. `POST /graphql` sirve operaciones de negocio. Su parser de 100 KiB va antes de los parsers globales y de Apollo. `GET /api/salud` y `POST /api/admin/imagenes` conservan su transporte REST. [Diseño de montaje y build](../specs/002-endpoint/plan.md)
 - **Contrato**. `src/graphql/schema.graphql` define la API. Codegen genera los tipos con TypeScript estricto. Contexto por petición con sesión y loaders. Los resolvers validan mutaciones con Zod, verifican permisos y delegan en servicios. Los errores de negocio se exponen en castellano con `extensions.code`.
 - **Dominio y datos**. Reutilizar catálogo, precio, sesión y servicios del TP4. Agregar la relación opcional de pedido a mesa y validar las transiciones en el servicio. Mantener el precio unitario histórico de cada ítem y SQL parametrizado. Instrumentar las lecturas en lote de pedidos, productos y mesas.
 - **Frontend**. Compartir `src/public/js/graphql.js` para las llamadas de red. Usar documentos nombrados, variables y campos necesarios. Conservar carrito, filtros y formularios cuando falle una operación. La cola pide pendientes y en preparación con ítems y mesa en una operación y refresca cada 10 segundos.
@@ -85,6 +85,8 @@ El agente comprueba el fallo esperado antes de implementar la funcionalidad, agr
 
 Versión común propuesta y probada en esta fase: **1.4.6**. Se puede instalar con `uv tool install specify-cli==1.4.6`. El scaffold ya se inicializó con integración `generic` y scripts Python. Usar Python 3.11 o superior desde el entorno de Specify y trabajar con los [comandos genéricos](speckit-comandos/). Para seleccionar una spec, usar `SPECIFY_FEATURE_DIRECTORY` en la sesión de terminal. Si el CLI conserva una selección local en `.specify/feature.json`, la exclusión de Spec Kit la mantiene fuera de Git.
 
+Cada spec exige pruebas para todos sus CA. La [plantilla de tareas del proyecto](../.specify/templates/tasks-template.md) registra los ciclos RED y GREEN y los refactors aplicables. Al actualizar la integración, verificar que Spec Kit siga resolviendo esta plantilla.
+
 ## Secuencia de trabajo y dependencias
 
 Cada funcionalidad avanza según sus dependencias. Las que cuentan con una spec aprobada y contratos acordados pueden desarrollarse en paralelo. La integración y las pruebas de conjunto se coordinan cuando están disponibles los módulos que intervienen.
@@ -106,11 +108,13 @@ Cada funcionalidad avanza según sus dependencias. Las que cuentan con una spec 
 
 ## Decisiones para el equipo
 
-- **P-01**. Ratificar los nombres y nulabilidad del SDL y el tratamiento de producto y pedido inexistentes.
-- **P-02**. Aprobar el catálogo de mesas, la equivalencia de ID y número, el mapeo histórico, el dato `cliente` y el procedimiento para volúmenes previos.
-- **P-03**. Ratificar el reparto, la rotación, roles de cola y cambio, guardias por campo y camino para marcar `ENTREGADO`.
-- **P-04**. Definir la paridad administrativa, el alcance de baja de reseñas y el mecanismo de CSRF para GraphQL y la subida.
-- **P-05**. Acordar pesos y valores históricos, semántica de fechas del reporte y tratamiento de pedidos cancelados.
-- **P-06**. Acordar paginación, presupuestos de seguridad, codes de protocolo y conteo SQL verificable.
-- **P-07**. Elegir el motor sin Docker y el aislamiento de fixtures y datos E2E.
-- **P-08**. Ratificar ramas y política de integración, versión común de Spec Kit y distribución de la consigna en la PR documental.
+Estas propuestas técnicas son el punto de partida de las specs y están pendientes de aprobación. La primera PR revisa las firmas, nulabilidad, resultados, permisos y límites compartidos. Los responsables concretan los detalles internos y adjuntan las mediciones en las PRs de sus specs. [Contrato común 001](../specs/001-contratos-comunes/spec.md)
+
+- **P-01 · SDL y errores.** Conservar el SDL de referencia como base y aplicar las extensiones de 001 para paridad y límites. Usar los códigos públicos de 001 y mensajes en castellano. Para un ID válido inexistente, `producto` devuelve `null` sin error y `pedido` devuelve `data.pedido: null` con `NOT_FOUND`.
+- **P-02 · Mesas y datos históricos.** Usar el número entero positivo de mesa como PK y serializarlo como `Mesa.id`. `mesaId` referencia ese número y la FK nula representa retiro. Inventariar mesas históricas, incorporar sus números válidos al catálogo y revisar los valores sin equivalencia antes de migrar. Conservar `cliente` opcional para el panel de `ADMIN`.
+- **P-03 · Estados y permisos.** Mapear `abierto`, `preparando`, `listo` y `entregado` a los estados de 001. Aplicar la secuencia definida, con cancelación sólo desde `PENDIENTE`. `BARISTA`, `MOZO` y `ADMIN` leen la cola. `BARISTA` y `ADMIN` cambian el estado. El panel de `ADMIN` puede completar `ENTREGADO`. Confirmar las guardias de cada campo en la matriz y seguir el reparto propuesto.
+- **P-04 · Paridad y CSRF.** Conservar menús, pedidos, reseñas y las acciones reales del panel mediante la matriz de 001. Retirar el diagnóstico. Habilitar `csrfPrevention`, exigir JSON y validar origen. Enviar el token sincronizado de `csrfToken` en mutaciones distintas de login y en la subida de imágenes. La excepción de login sólo aplica si la operación ejecuta exclusivamente `login`.
+- **P-05 · Fechas e importes.** Emitir UTC en ISO 8601 y filtrar reportes por `[desde, hasta)`. Usar pesos enteros y el precio unitario histórico del ítem. Verificar decimales y rango de `Int` antes de migrar. El conteo de pedidos registrados incluye los cancelados y los indicadores de venta los excluyen. El ticket promedio admite fracciones.
+- **P-06 · Límites y medición.** Proponer 20 resultados por defecto y 50 como máximo por página, con orden estable, `limit` entre 1 y 50 y `offset` no negativo. Usar profundidad 6 y hasta 5 alias por operación. Ponderar el costo por campo y cardinalidad y calibrar el umbral de 028 con las operaciones legítimas medidas. Deshabilitar batching y limitar el JSON de GraphQL a 100 KiB, con HTTP `413` ante exceso. Comparar SQL real con 1 y 20 pedidos para verificar la carga por lotes. El conteo inicial de diseño sirve como referencia.
+- **P-07 · Pruebas sin Docker.** Usar PostgreSQL local dedicado a pruebas con el driver existente y fixtures aisladas. Ejecutar unitarios y resolvers con dependencias controladas, Supertest contra la app de prueba y Playwright con API real, base descartable separada y `resetear` y `sembrar` exclusivos del esquema de test.
+- **P-08 · Revisión e integración.** Usar Spec Kit 1.4.6 con integración genérica y referenciar la consigna incluida en la rama documental. Proponer esa PR a `main`. Revisar y aprobar cada spec de funcionalidad antes de su implementación, conservar los commits RED y GREEN al integrar y registrar los refactors aplicables por separado.

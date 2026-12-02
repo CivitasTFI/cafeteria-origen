@@ -9,7 +9,11 @@ description: "Task list template for feature implementation"
 
 **Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
 
-**Tests**: The examples below include test tasks. Tests are OPTIONAL - only include them if explicitly requested in the feature specification.
+**Tests (required in this project)**: Link every acceptance criterion (`CA-N`) to at least one named test task with its file path. Follow the TDD rules in `AGENTS.md` and the constitution. Related criteria in the same feature may share a cycle when all their tests are identifiable and checked.
+
+- **RED**. Write and run the tests before implementing the behavior. Record the command and the failure caused by the pending behavior, then record a RED commit.
+- **GREEN**. Implement the behavior, rerun the same tests and the required checks, and record a separate GREEN commit after they pass.
+- **REFACTOR (if needed)**. Preserve behavior, rerun the relevant tests, and record a separate commit after they pass.
 
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
 
@@ -32,6 +36,7 @@ description: "Task list template for feature implementation"
 
   The /speckit.tasks command MUST replace these with actual tasks based on:
   - User stories from spec.md (with their priorities P1, P2, P3...)
+  - Acceptance criteria from spec.md (test coverage and RED/GREEN evidence)
   - Feature requirements from plan.md
   - Entities from data-model.md
   - Endpoints from contracts/
@@ -80,21 +85,21 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 1 (OPTIONAL - only if tests requested) ⚠️
+### RED — Tests for User Story 1 (required)
 
-> **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
+- [ ] T010 [P] [US1] Write the [test name] contract test for CA-[N] in tests/contract/test_[name].py
+- [ ] T011 [P] [US1] Write the [test name] integration test for CA-[N] in tests/integration/test_[name].py
+- [ ] T012 [US1] Run the CA tests, record each expected failure and record the RED commit
 
-- [ ] T010 [P] [US1] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T011 [P] [US1] Integration test for [user journey] in tests/integration/test_[name].py
+### GREEN — Implementation for User Story 1
 
-### Implementation for User Story 1
-
-- [ ] T012 [P] [US1] Create [Entity1] model in src/models/[entity1].py
-- [ ] T013 [P] [US1] Create [Entity2] model in src/models/[entity2].py
-- [ ] T014 [US1] Implement [Service] in src/services/[service].py (depends on T012, T013)
-- [ ] T015 [US1] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T016 [US1] Add validation and error handling
-- [ ] T017 [US1] Add logging for user story 1 operations
+- [ ] T013 [P] [US1] Create [Entity1] model in src/models/[entity1].py
+- [ ] T014 [P] [US1] Create [Entity2] model in src/models/[entity2].py
+- [ ] T015 [US1] Implement [Service] in src/services/[service].py (depends on T013, T014)
+- [ ] T016 [US1] Implement [endpoint/feature] in src/[location]/[file].py
+- [ ] T017 [US1] Add validation and error handling
+- [ ] T018 [US1] Add logging for user story 1 operations
+- [ ] T019 [US1] Rerun the same CA tests and required checks, record the results and the GREEN commit
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
 
@@ -106,17 +111,19 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 2 (OPTIONAL - only if tests requested) ⚠️
+### RED — Tests for User Story 2 (required)
 
-- [ ] T018 [P] [US2] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T019 [P] [US2] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T020 [P] [US2] Write the [test name] contract test for CA-[N] in tests/contract/test_[name].py
+- [ ] T021 [P] [US2] Write the [test name] integration test for CA-[N] in tests/integration/test_[name].py
+- [ ] T022 [US2] Run the CA tests, record each expected failure and record the RED commit
 
-### Implementation for User Story 2
+### GREEN — Implementation for User Story 2
 
-- [ ] T020 [P] [US2] Create [Entity] model in src/models/[entity].py
-- [ ] T021 [US2] Implement [Service] in src/services/[service].py
-- [ ] T022 [US2] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T023 [US2] Integrate with User Story 1 components (if needed)
+- [ ] T023 [P] [US2] Create [Entity] model in src/models/[entity].py
+- [ ] T024 [US2] Implement [Service] in src/services/[service].py
+- [ ] T025 [US2] Implement [endpoint/feature] in src/[location]/[file].py
+- [ ] T026 [US2] Integrate with User Story 1 components (if needed)
+- [ ] T027 [US2] Rerun the same CA tests and required checks, record the results and the GREEN commit
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
 
@@ -128,16 +135,18 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 3 (OPTIONAL - only if tests requested) ⚠️
+### RED — Tests for User Story 3 (required)
 
-- [ ] T024 [P] [US3] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T025 [P] [US3] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T028 [P] [US3] Write the [test name] contract test for CA-[N] in tests/contract/test_[name].py
+- [ ] T029 [P] [US3] Write the [test name] integration test for CA-[N] in tests/integration/test_[name].py
+- [ ] T030 [US3] Run the CA tests, record each expected failure and record the RED commit
 
-### Implementation for User Story 3
+### GREEN — Implementation for User Story 3
 
-- [ ] T026 [P] [US3] Create [Entity] model in src/models/[entity].py
-- [ ] T027 [US3] Implement [Service] in src/services/[service].py
-- [ ] T028 [US3] Implement [endpoint/feature] in src/[location]/[file].py
+- [ ] T031 [P] [US3] Create [Entity] model in src/models/[entity].py
+- [ ] T032 [US3] Implement [Service] in src/services/[service].py
+- [ ] T033 [US3] Implement [endpoint/feature] in src/[location]/[file].py
+- [ ] T034 [US3] Rerun the same CA tests and required checks, record the results and the GREEN commit
 
 **Checkpoint**: All user stories should now be independently functional
 
@@ -152,9 +161,8 @@ Examples of foundational tasks (adjust based on your project):
 **Purpose**: Improvements that affect multiple user stories
 
 - [ ] TXXX [P] Documentation updates in docs/
-- [ ] TXXX Code cleanup and refactoring
+- [ ] TXXX REFACTOR if justified after GREEN, rerun the relevant tests and record a separate commit
 - [ ] TXXX Performance optimization across all stories
-- [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
 - [ ] TXXX Security hardening
 - [ ] TXXX Run quickstart.md validation
 
@@ -179,10 +187,11 @@ Examples of foundational tasks (adjust based on your project):
 
 ### Within Each User Story
 
-- Tests (if included) MUST be written and FAIL before implementation
+- Complete RED with the expected failures and its commit before implementing the corresponding behavior. Apply the same order to CA covered by Setup, Foundational or cross-cutting tasks.
 - Models before services
 - Services before endpoints
 - Core implementation before integration
+- Complete GREEN with the same tests and required checks passing before an optional REFACTOR
 - Story complete before moving to next priority
 
 ### Parallel Opportunities
@@ -199,9 +208,9 @@ Examples of foundational tasks (adjust based on your project):
 ## Parallel Example: User Story 1
 
 ```bash
-# Launch all tests for User Story 1 together (if tests requested):
-Task: "Contract test for [endpoint] in tests/contract/test_[name].py"
-Task: "Integration test for [user journey] in tests/integration/test_[name].py"
+# Prepare independent RED tests for User Story 1:
+Task: "Write the [test name] contract test for CA-[N] in tests/contract/test_[name].py"
+Task: "Write the [test name] integration test for CA-[N] in tests/integration/test_[name].py"
 
 # Launch all models for User Story 1 together:
 Task: "Create [Entity1] model in src/models/[entity1].py"
@@ -246,7 +255,7 @@ With multiple developers:
 - [P] tasks = different files, no dependencies
 - [Story] label maps task to specific user story for traceability
 - Each user story should be independently completable and testable
-- Verify tests fail before implementing
-- Commit after each task or logical group
+- Verify every CA has a test and a recorded RED and GREEN, before marking its implementation complete
+- Preserve separate RED, GREEN and applicable REFACTOR commits per cycle
 - Stop at any checkpoint to validate story independently
 - Avoid: vague tasks, same file conflicts, cross-story dependencies that break independence
