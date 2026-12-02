@@ -61,6 +61,11 @@ Marcar cada punto cuando se haya revisado su evidencia. La presencia de una plan
 - [ ] Conservar RED antes de GREEN por funcionalidad y registrar el refactor por separado si corresponde.
 - [ ] Verificar rama por funcionalidad, PR a `main` revisada por otro integrante y contribuciones identificables del equipo.
 - [ ] Completar [REST-VS-GRAPHQL.md](../REST-VS-GRAPHQL.md) con caché, estados, subida y el conteo antes/después medido con DevTools.
+  - [x] Capturar la medición REST en DevTools y registrar los valores observados.
+  - [x] Incorporar y verificar el PNG auténtico en `docs/evidencias/rest/panel-pedidos-network.png`.
+  - [x] Documentar la arquitectura REST, la caché HTTP, los estados, la subida de imágenes y las solicitudes observadas.
+  - [ ] Medir en DevTools los recorridos equivalentes de GraphQL.
+  - [ ] Completar y revisar la comparación y la conclusión final con ambas mediciones.
 - [ ] Completar el [README final](../README.md) con las secciones de arranque, comandos por nivel de pruebas, esquema GraphQL final y un ejemplo por operación.
 - [ ] Entregar el enlace al repositorio en el Google Sheet de la materia hasta el **21 de diciembre de 2026**.
 
