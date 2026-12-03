@@ -1,10 +1,12 @@
-# ☕ Cafetería Origen — TP4 de Ciberseguridad
+# ☕ Cafetería Origen — TP Final de Programación IV
 
-Sitio web y API de una cafetería de especialidad para el práctico de **Redes y Seguridad (Programación IV)**. El ejercicio parte del sistema de Valentina y consiste en corregir fallas de seguridad conservando catálogo, pedidos, reseñas, reportes y administración.
+El [TP Final](TP_final_GraphQL.pdf) migra a GraphQL el catálogo, los pedidos, las reseñas y el panel de una cafetería de especialidad. El código que hoy se puede ejecutar corresponde a la base REST del TP4 de Ciberseguridad. La implementación GraphQL está pendiente.
+
+El [plan general](docs/PLAN-TP-FINAL.md) y los [contratos comunes 001](specs/001-contratos-comunes/spec.md) reúnen las propuestas para la primera PR. Las otras 18 especificaciones son borradores que requieren aprobación antes de implementar cada funcionalidad.
 
 ---
 
-## 1. Levantar el proyecto
+## 1. Levantar la base REST del TP4
 
 Para iniciar, necesitás **Docker Desktop** en ejecución (o Docker Engine con Compose v2) y un puerto HTTP local disponible. Ejecutá los comandos desde la raíz del repositorio.
 
@@ -48,7 +50,7 @@ docker compose exec app npm run typecheck
 docker compose exec app npm run check:security
 ```
 
-La consigna incluye la batería `test:seguridad` y el script combinado `test:todo`. Registrá qué verificaciones de la rúbrica ejecutaste y cuáles quedan pendientes. El checker analiza código y devuelve `1` si falla un control crítico. `AUTH-02` reconoce el uso de `hashPassword()` en `inicializar.ts`. En una base nueva, el seed almacena los hashes bcrypt generados por el servicio de usuarios.
+La base REST también incluye la batería `test:seguridad` y el script combinado `test:todo`. Registrá qué verificaciones de la rúbrica ejecutaste y cuáles quedan pendientes. El checker analiza código y devuelve `1` si falla un control crítico. `AUTH-02` reconoce el uso de `hashPassword()` en `inicializar.ts`. En una base nueva, el seed almacena los hashes bcrypt generados por el servicio de usuarios.
 
 ---
 
@@ -93,7 +95,7 @@ cafeteria-origen/
 
 ---
 
-## 4. API
+## 4. API REST del TP4
 
 | Método | Ruta | Descripción |
 |---|---|---|
@@ -112,7 +114,6 @@ cafeteria-origen/
 | GET | `/api/comentarios` · POST `/api/comentarios` | Reseñas |
 | POST | `/api/auth/login` · `/api/auth/logout` · GET `/api/auth/yo` | Sesión |
 | — | `/api/admin/*` | Panel (usuarios, productos, conexión, subida de archivos) |
-| GET | `/api/_diagnostico` | Diagnóstico del servidor |
 
 ### Reglas de negocio
 
@@ -126,71 +127,10 @@ El catálogo son **20 productos**: 9 espressos + 9 filtrados + 2 de pastelería.
 
 ---
 
-## 5. Las fallas que hay que encontrar
+## 5. Planificación y entregables del TP Final
 
-Están alineadas con las planillas de seguridad del apunte y con OWASP Top 10.
-La tabla es un resumen; el **inventario detallado con archivo y línea** está en
-[`VULNERABILIDADES.md`](VULNERABILIDADES.md).
+- [Guía SDD y ciclo TDD](AGENTS.md) y [comandos de Spec Kit](docs/speckit-comandos/).
+- [Constitución del proyecto](.specify/memory/constitution.md).
+- [Checklist de entregables y evidencias](docs/ENTREGABLES.md).
 
-| # | Falla | Dónde | Control del checklist |
-|---|---|---|---|
-| 1 | **Inyección SQL** en el login | `services/usuarios.service.ts` | SQLI-01/02 |
-| 2 | **Inyección SQL** en los filtros del catálogo | `services/catalogo.service.ts` | SQLI-01/02 |
-| 3 | **Inyección SQL** en el filtro por mesa | `services/pedidos.service.ts` | SQLI-01/02 |
-| 4 | **Inyección SQL** en el reporte por origen | `services/reportes.service.ts` | SQLI-01/02 |
-| 5 | **XSS reflejado** en el buscador y en los mensajes de error | `public/js/app.js`, `routes/` | XSS-01/02 |
-| 6 | **XSS almacenado** en las reseñas | `public/js/app.js` | XSS-01/02 |
-| 7 | **XSS de DOM** en el panel | `public/js/admin.js` | XSS-01 |
-| 8 | **CSRF** en todos los formularios que cambian estado | `routes/` | CSRF-01/02 |
-| 9 | **Validación débil**: cantidades negativas, sin límites | `services/pedidos.service.ts` | VAL-01/02/03 |
-| 10 | **Subida de archivos sin restricciones** (ni extensión, ni MIME, ni tamaño) | `routes/admin.routes.ts` | VAL-04/05 |
-| 11 | **Contraseñas en texto plano** | `services/usuarios.service.ts`, `inicializar.ts` | AUTH-01/02/03 |
-| 12 | **Sin protección contra fuerza bruta** | `routes/auth.routes.ts` | AUTH-04 |
-| 13 | **Cookie de sesión sin HttpOnly/Secure/SameSite** | `middleware/sesion.ts` | AUTH-05/06 |
-| 14 | **ID de sesión predecible** (contador) | `middleware/sesion.ts` | AUTH-07/08 |
-| 15 | **Sesiones que nunca expiran** | `middleware/sesion.ts` | AUTH-09/10 |
-| 16 | **Logout que no invalida la sesión en el servidor** | `routes/auth.routes.ts` | AUTH-11 |
-| 17 | **Enumeración de usuarios** en el login | `routes/auth.routes.ts` | AUTH-12 |
-| 18 | **Autorización ausente**: cualquier usuario entra al panel | `routes/admin.routes.ts` | AUTH-14 |
-| 19 | **Escalada de privilegios**: cualquiera se cambia el rol a admin | `routes/admin.routes.ts` | AUTH-15 |
-| 20 | **Inyección de comandos** en "probar conexión" | `routes/admin.routes.ts` | CMD-01/02/03 |
-| 21 | **Exposición de secretos** por `/api/_diagnostico` | `routes/debug.routes.ts` | CFG-03/04 |
-| 22 | **Stack traces al cliente** | `middleware/errores.ts` | VAL-06 |
-| 23 | **Sin cabeceras de seguridad** (helmet, CSP) | `app.ts` | XSS-03 / CFG-01 |
-| 24 | **Base de datos sin contraseña y con el superusuario** | `docker-compose.yml` | SQLI-03/05 |
-
-Los detalle de cada falla, cómo observarlas **sin automatizar** y cómo
-corregirlas están en:
-
-- **[`VULNERABILIDADES.md`](VULNERABILIDADES.md)** — **catálogo completo** con la
-  ubicación exacta (archivo y línea) de las 28 fallas, por qué ocurre cada una,
-  cómo se observa a mano y qué control del checklist cubre.
-- **[`GUIA-PRACTICA.md`](GUIA-PRACTICA.md)** — para los alumnos.
-
-
-La tabla describe la versión inicial del práctico. El mapeo de los casos de seguridad está en
-[`VULNERABILIDADES.md`](VULNERABILIDADES.md) (columna *Test que la detecta*).
-
----
-
-## 6. Reglas de la práctica
-
-El apunte es explícito: **se observa y se defiende, no se automatiza**.
-
-- Todo se hace **contra la instalación local** (`localhost`). Nunca contra sistemas ajenos.
-- **No se escriben scripts que automatiquen ataques** (ni de fuerza bruta, ni de CSRF).
-  La observación es manual, desde la interfaz.
-- Cada práctica va acompañada de una **reflexión**: ¿qué habría que cambiar en un
-  proyecto real para que esto no pasara?
-
----
-
-## 7. Entregables del alumno
-
-Copiar el link del repositorio en [`Documento de Google Sheet`](https://docs.google.com/spreadsheets/d/1pDqMmQXn5BgECrv8xF_jXD2uE_Iyz9xq38HmnOxnvBU/edit?gid=0#gid=0)
-
-## TP4 — Organización del equipo
-
-La distribución aprobada, los contratos compartidos y la guía para comenzar están en la [planificación del TP4](docs/planificacion-tp4.md).
-
-Especificaciones por bloque: [Homero — administración e infraestructura](docs/bloques/homero.md), [Federico — consultas y validación](docs/bloques/federico.md), [Nicolás — autenticación y sesiones](docs/bloques/nicolas.md) y [Matías — frontend, CSRF y cabeceras](docs/bloques/matias.md).
+El README de GraphQL se completará después de verificar la implementación.
