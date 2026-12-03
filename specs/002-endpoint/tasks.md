@@ -2,27 +2,32 @@
 
 **Estado** — BORRADOR — NO APROBADO.
 
-**Entradas** — [spec.md](spec.md) y [plan.md](plan.md).
+**Entradas** — [Spec 002](spec.md) · [Plan 002](plan.md)
 
 ## Formato y alcance
 
-Usar identificadores `TNNN` y nombrar las pruebas con la spec y el CA. Ejecutar cada prueba antes de implementar y registrar el fallo esperado en un commit RED. Repetir la misma prueba y los controles exigidos para registrar un commit GREEN separado. Un refactor justificado se comprueba después y se registra por separado. Aplicar [AGENTS.md](../../AGENTS.md) al agrupar CA relacionados.
+Las tareas empiezan después de la aprobación de 002. Registrar cada test por spec y CA. El commit RED evidencia el fallo por el comportamiento pendiente y el commit GREEN registra los mismos tests en verde. Mantener los ciclos de 029 y 032 separados aunque acrediten criterios transversales de 002. Aplicar las reglas de [AGENTS.md](../../AGENTS.md).
 
 ## Preparación y base compartida
 
-- [ ] T001 Revisar el contrato 001 y conseguir aprobación de la spec 002. Acordar las dependencias con 009, 010, 029 y 032.
-- [ ] T002 [P] Preparar los datos aislados de Supertest, un directorio temporal de imágenes y un checkout descartable para la prueba de build.
+- [ ] T001 Registrar en la revisión conjunta el resultado individual de las siete specs. Confirmar la aprobación de 002, verificar la rama de trabajo y alinear los contratos de contexto, sesión y subida con 009 y 010.
+- [ ] T002 Preparar, con la autorización de implementación correspondiente, las dependencias y fixtures de Vitest, Supertest y Codegen. Conservar las suites TP4. Identificar el entorno PostgreSQL de test y el directorio de subidas descartables.
 
 ## Ciclo TDD por escenario
 
-- [ ] T003 [US1] **RED CA-1 y CA-2**. Ejecutar `monta la API y conserva salud y estáticos` y `limita a 100 KiB antes de ejecutar` mediante Supertest. Cubrir POST, `405`, bytes exactos y un byte extra, `413` con `BAD_USER_INPUT`, rechazo de arreglos con `400` y ausencia de invocaciones al rechazar. Registrar los fallos esperados y la regresión REST.
-- [ ] T004 [US1] **GREEN CA-1 y CA-2**. Montar la ruta con el parser JSON de 102 400 bytes y su mapeo de errores antes de los parsers globales. Conectar Apollo y el SDL de 001, deshabilitar batching y conservar salud y estáticos. Repetir los tests y verificar los tipos generados.
-- [ ] T005 [US1] **RED CA-3 y CA-4**. Ejecutar `mantiene el límite REST de imágenes` y `aplica origen y CSRF antes de mutar`. Comprobar el JSON de imagen superior a 100 KiB, el tope de 512 KiB decodificados, las guardias, la cookie y el rechazo de origen o token antes de escrituras.
-- [ ] T006 [US1] **GREEN CA-3 y CA-4**. Conservar el parser REST de 1 MB, los validadores de imagen, el permiso `ADMIN` y la protección de origen y CSRF. Integrar contexto y token de sesión con 009 y comprobar los mismos casos.
-- [ ] T007 [P] [US1] **RED CA-5**. Ejecutar `instala con el lockfile` sobre el build con un lockfile válido y una fixture descartable con lockfile ausente o incompatible. Observar que el build actual no rechaza la ausencia o incompatibilidad del lockfile como exige el criterio.
-- [ ] T008 [US1] **GREEN CA-5**. Fijar versiones compatibles de Apollo Server 4, GraphQL 16 y Express 4 en `package.json` y `package-lock.json`. Ajustar el Dockerfile para copiar ambos antes de ejecutar `npm ci` y conservar las dependencias que necesita la imagen. Repetir la prueba del lockfile y verificar `docker compose build app`, `docker compose up -d`, `docker compose ps`, salud y versiones instaladas.
+- [ ] T003 [US1] **RED CA-1, CA-6**. Ejecutar `002 CA-1 · sirve GraphQL por POST y conserva salud y estáticos` y `002 CA-6 · compone el SDL y el contexto tipado` en `tests/graphql/transporte.test.ts` y `tests/graphql/contrato-base.test.ts`. Registrar qué comportamiento de montaje y composición falta.
+- [ ] T004 [US1] **GREEN CA-1, CA-6**. Montar la fábrica Express y el SDL inicial con `csrfToken`. Validar método, formato y JSON. Preparar el registro de resolvers y Codegen con el contexto tipado. Repetir las pruebas y verificar `npm run codegen` y `npm run typecheck`.
+- [ ] T005 [US2] **RED CA-4, CA-7**. Ejecutar `002 CA-4 · reconoce sesión y exige CSRF según la operación` y `002 CA-7 · conserva errores públicos y oculta internos` en `tests/graphql/csrf.test.ts` y `tests/graphql/errores.test.ts`. Comprobar la política antes de resolver, datos parciales y códigos públicos.
+- [ ] T006 [US2] **GREEN CA-4, CA-7**. Adaptar contexto, origen y token utilizando sesión y CSRF existentes. Integrar el formateador común y repetir los mismos casos.
+- [ ] T007 [US1] **RED CA-3**. Ejecutar `002 CA-3 · conserva la subida REST y sus guardias` en `tests/graphql/imagenes-rest.test.ts`. Cubrir la ruta final, sesión, origen, CSRF, formatos y URL.
+- [ ] T008 [US1] **GREEN CA-3**. Montar la ruta final con el mismo handler y protecciones, mantener el uso por el panel REST durante la transición y repetir el test. Acreditar el aislamiento de tamaños en 032.
+- [ ] T009 [US3] **RED CA-5**. Ejecutar `002 CA-5 · exige lockfile y arranca en Compose` en un checkout descartable. Observar el incumplimiento del contrato del lockfile en el build actual.
+- [ ] T010 [US3] **GREEN CA-5**. Copiar el lockfile antes de `npm ci` y conservar los archivos de arranque. Repetir la prueba de instalación y verificar `docker compose build app`, `docker compose up -d`, `docker compose ps`, salud, GraphQL y las versiones instaladas.
+- [ ] T011 [US1] **RED CA-2**. Vincular los casos `029 CA-1 · rechaza arrays antes de Apollo`, `032 CA-1 · admite exactamente 100 KiB` y `032 CA-2 · rechaza un byte adicional antes de Apollo`. Cada caso se ejecuta antes del cambio de su propia spec.
+- [ ] T012 [US1] **GREEN CA-2**. Registrar las pruebas verdes de 029 y 032 y repetirlas juntas contra el montaje final. El rechazo por tamaño y batching conserva códigos y precedencia.
+- [ ] T013 Aplicar **REFACTOR** si está justificado, repetir las pruebas del ciclo y registrar la fase por separado.
 
 ## Dependencias y verificación final
 
-- Resolver el transporte y sus parsers antes de verificar las rutas juntas. Coordinar CSRF y subida con 009 y 010. Reutilizar la cobertura HTTP de CA-2 y CA-3 en 029 y 032.
-- [ ] T009 Integrar la app con sus dependencias y verificar las pruebas HTTP, Codegen, TypeScript y el arranque mediante Compose con las dos rutas REST previstas. Registrar resultados de pruebas y de build en la PR de la spec.
+- [ ] T014 Verificar el montaje completo con `npm run codegen`, `npm run typecheck`, `npm test`, `npm run test:seguridad` y `npm run check:security`. Registrar los resultados de Docker y la evidencia de los CA. Documentar las regresiones REST y la coordinación de las rutas que quedan para el corte final.
+- Mantener pendientes los resultados de pruebas, commits, bitácora y sesiones de agentes hasta que exista la ejecución correspondiente.
