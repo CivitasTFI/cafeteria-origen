@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { NOTAS_ORIGEN } from '../../catalogo';
-import { seleccionarCatalogoPublico, type FiltrosCatalogoPublico } from '../../services/catalogo.service';
+import { obtenerProductoPublico, seleccionarCatalogoPublico, type FiltrosCatalogoPublico } from '../../services/catalogo.service';
 import type { ProductoConPrecio, TipoProducto as TipoPersistido } from '../../tipos';
 import type { ContextoGraphQL } from '../contexto';
 import { validarEntrada } from '../errores';
@@ -32,6 +32,9 @@ const esquemaLista = z.object({
   offset: z.number().int().nonnegative().nullish(),
 });
 const esquemaConteo = esquemaLista.pick({ filtro: true });
+const esquemaDetalle = z.object({
+  id: z.string().regex(/^[0-9]+$/).transform(Number).pipe(z.number().int().min(1).max(2_147_483_647)),
+});
 
 // Lista y total comparten la consulta para el mismo filtro dentro de la petición.
 const selecciones = new WeakMap<ContextoGraphQL, Map<string, Promise<ProductoConPrecio[]>>>();
@@ -65,6 +68,10 @@ export const resolversCatalogo = {
       const desde = offset ?? 0;
       const candidatos = await seleccionarEnPeticion(contexto, filtro);
       return candidatos.slice(desde, desde + (limit ?? 20));
+    },
+    producto: (_padre, args) => {
+      const { id } = validarEntrada(esquemaDetalle, args, 'El ID del producto no es válido.');
+      return obtenerProductoPublico(id);
     },
     totalProductos: async (_padre, args, contexto) => {
       const { filtro } = validarEntrada(esquemaConteo, args, 'Los filtros del catálogo no son válidos.');

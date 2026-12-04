@@ -3,6 +3,7 @@ import type { ProductoConPrecio } from '../../tipos';
 import type { ContextoGraphQL } from '../contexto';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
+export type RequireFields<T, K extends keyof T> = Omit<T, K> & { [P in K]-?: NonNullable<T[P]> };
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
   ID: { input: string; output: string; }
@@ -34,8 +35,14 @@ export type Producto = {
 export type Query = {
   __typename?: 'Query';
   csrfToken: Scalars['String']['output'];
+  producto?: Maybe<Producto>;
   productos: Array<Producto>;
   totalProductos: Scalars['Int']['output'];
+};
+
+
+export type QueryProductoArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -171,6 +178,7 @@ export type ProductoResolvers<ContextType = ContextoGraphQL, ParentType extends 
 
 export type QueryResolvers<ContextType = ContextoGraphQL, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
   csrfToken?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  producto?: Resolver<Maybe<ResolversTypes['Producto']>, ParentType, ContextType, RequireFields<QueryProductoArgs, 'id'>>;
   productos?: Resolver<Array<ResolversTypes['Producto']>, ParentType, ContextType, Partial<QueryProductosArgs>>;
   totalProductos?: Resolver<ResolversTypes['Int'], ParentType, ContextType, Partial<QueryTotalProductosArgs>>;
 };

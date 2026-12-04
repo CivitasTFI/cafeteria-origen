@@ -29,5 +29,6 @@ input FiltroProductos {
 
 extend type Query {
   productos(filtro: FiltroProductos, limit: Int, offset: Int): [Producto!]!
+  producto(id: ID!): Producto
   totalProductos(filtro: FiltroProductos): Int!
 }

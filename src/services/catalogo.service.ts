@@ -94,6 +94,11 @@ export async function obtener(id: Id): Promise<ProductoConPrecio | null> {
   return { ...rows[0], precio: calcularPrecio(rows[0]) };
 }
 
+export async function obtenerProductoPublico(id: number): Promise<ProductoConPrecio | null> {
+  const producto = await obtener(id);
+  return producto?.activo === true ? producto : null;
+}
+
 /** Crea un producto nuevo. */
 export async function crear(datos: DatosProductoEntrada): Promise<Producto> {
   const { rows } = await db.query<Producto>(
