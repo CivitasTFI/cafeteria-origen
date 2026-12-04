@@ -1,5 +1,5 @@
 import * as db from '../db';
-import { calcularPrecio, validarPrecioProducto } from '../catalogo';
+import { conPrecioCalculado, validarPrecioProducto } from '../catalogo';
 import type { DatosProducto, Producto, ProductoConPrecio } from '../tipos';
 
 /** Filtros del menú, tal como llegan en la query string. */
@@ -71,7 +71,7 @@ export async function listar(filtros: FiltrosCatalogo = {}): Promise<ProductoCon
 
   const { rows } = await db.query<Producto>(sql, parametros);
 
-  return rows.map((p) => ({ ...p, precio: calcularPrecio(p) }));
+  return rows.map(conPrecioCalculado);
 }
 
 export async function seleccionarCatalogoPublico({ precioMax, ...filtros }: FiltrosCatalogoPublico): Promise<ProductoConPrecio[]> {
@@ -91,7 +91,7 @@ export async function obtener(id: Id): Promise<ProductoConPrecio | null> {
   }
   const { rows } = await db.query<Producto>(`SELECT * FROM productos WHERE id = $1`, [id]);
   if (!rows[0]) return null;
-  return { ...rows[0], precio: calcularPrecio(rows[0]) };
+  return conPrecioCalculado(rows[0]);
 }
 
 export async function obtenerProductoPublico(id: number): Promise<ProductoConPrecio | null> {
