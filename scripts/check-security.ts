@@ -647,6 +647,26 @@ const CONTROLES: Control[] = [
     patron: /\bnodeEnv\s*===\s*['"]production['"]\s*\?\s*mensajesProtocoloProduccion\.get\s*\(/,
     critico: true,
   },
+  {
+    id: 'V32-01',
+    categoria: 'GraphQL',
+    titulo: 'El parser JSON de GraphQL limita el cuerpo a 100 KiB',
+    detalle: 'Configurar el límite numérico de 102 400 bytes en el parser del router GraphQL.',
+    tipo: 'presente',
+    archivos: ['src/graphql/transporte.ts'],
+    patron: /\bconst\s+parsearJson\s*=\s*express\.json\s*\(\s*\{\s*limit\s*:\s*100\s*\*\s*1024\s*\}\s*\)/,
+    critico: true,
+  },
+  {
+    id: 'V32-02',
+    categoria: 'GraphQL',
+    titulo: 'El router GraphQL se monta antes del parser JSON global',
+    detalle: 'Registrar routerGraphQL en /graphql antes de app.use(express.json(...)).',
+    tipo: 'presente',
+    archivos: ['src/app.ts'],
+    patron: /\bapp\.use\s*\(\s*['"]\/graphql['"]\s*,\s*routerGraphQL\s*\)[\s\S]*?\bapp\.use\s*\(\s*express\.json\s*\(/,
+    critico: true,
+  },
 ];
 
 /* ============================== evaluación ============================== */
