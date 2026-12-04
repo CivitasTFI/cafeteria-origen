@@ -1,0 +1,32 @@
+import type { ApolloServerOptionsWithTypeDefs } from '@apollo/server';
+import { buildSchema } from 'graphql';
+
+import type { ContextoGraphQL } from '../contexto';
+import { resolversCsrf } from './csrf';
+
+type ResolversApollo = NonNullable<ApolloServerOptionsWithTypeDefs<ContextoGraphQL>['resolvers']>;
+export type ModuloResolvers = Exclude<ResolversApollo, readonly unknown[]>;
+
+export function componerResolvers(typeDefs: string, adicionales: readonly ModuloResolvers[]): ModuloResolvers[] {
+  const modulos: ModuloResolvers[] = [resolversCsrf, ...adicionales];
+  const esquema = buildSchema(typeDefs);
+  const tiposRaiz = [esquema.getQueryType(), esquema.getMutationType(), esquema.getSubscriptionType()];
+
+  for (const tipo of tiposRaiz) {
+    if (!tipo) continue;
+    for (const campo of Object.keys(tipo.getFields())) {
+      const cantidad = modulos.filter(modulo => {
+        const resolvers = modulo[tipo.name];
+        if (!resolvers) return false;
+        const resolver: unknown = Object.getOwnPropertyDescriptor(resolvers, campo)?.value;
+        return typeof resolver === 'function' || (resolver !== null && typeof resolver === 'object' &&
+          (('resolve' in resolver && typeof resolver.resolve === 'function') ||
+            ('subscribe' in resolver && typeof resolver.subscribe === 'function')));
+      }).length;
+      if (cantidad === 0) throw new Error(`Falta el resolver de ${tipo.name}.${campo}.`);
+      if (cantidad > 1) throw new Error(`Resolver duplicado para ${tipo.name}.${campo}.`);
+    }
+  }
+
+  return modulos;
+}

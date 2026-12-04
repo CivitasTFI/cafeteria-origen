@@ -27,7 +27,7 @@ function opcionesCookie() {
 }
 
 /** Clave interna: sid:<id> | anon:<csrf_ctx> */
-function resolverClave(req: Request): string | null {
+function resolverClave(req: Pick<Request, 'headers'>): string | null {
   const cookies = leerCookies(req);
   const sesion = obtenerSesion(req);
   if (sesion && cookies.sid) return `sid:${cookies.sid}`;
@@ -36,7 +36,7 @@ function resolverClave(req: Request): string | null {
 }
 
 /** Crea cookie de contexto anónimo si hace falta; devuelve la clave del store. */
-function asegurarClave(req: Request, res: Response): string {
+function asegurarClave(req: Pick<Request, 'headers'>, res: Pick<Response, 'cookie'>): string {
   const existente = resolverClave(req);
   if (existente) return existente;
 
@@ -136,12 +136,20 @@ function rechazarOrigenCruzado(req: Request, res: Response): boolean {
   return false;
 }
 
-/** GET /api/csrf-token — expone el token del contexto actual. */
-export function entregarCsrfToken(req: Request, res: Response): void {
+/** Emite el token sincronizado del contexto y evita que se almacene en caché. */
+export function obtenerTokenCsrf(
+  req: Pick<Request, 'headers'>,
+  res: Pick<Response, 'cookie' | 'set'>,
+): string {
   const clave = asegurarClave(req, res);
   const token = obtenerOCrearToken(clave);
   res.set('Cache-Control', 'no-store');
-  res.json({ token });
+  return token;
+}
+
+/** GET /api/csrf-token — expone el token del contexto actual. */
+export function entregarCsrfToken(req: Request, res: Response): void {
+  res.json({ token: obtenerTokenCsrf(req, res) });
 }
 
 /** Valida token en escrituras bajo /api (montado desde app.ts). */

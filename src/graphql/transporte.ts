@@ -1,0 +1,61 @@
+import type { ApolloServer } from '@apollo/server';
+import { expressMiddleware } from '@apollo/server/express4';
+import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
+
+import { crearContexto, type ContextoGraphQL } from './contexto';
+import { responderErrorGraphQL } from './errores';
+
+const validarMetodo: RequestHandler = (req, res, next) => {
+  if (req.method !== 'POST') {
+    res.set('Allow', 'POST');
+    responderErrorGraphQL(res, 405, 'BAD_USER_INPUT', 'El endpoint GraphQL requiere POST.');
+    return;
+  }
+  next();
+};
+
+const validarContenido: RequestHandler = (req, res, next) => {
+  const tipo = req.get('Content-Type')?.split(';', 1)[0].trim().toLowerCase();
+  if (tipo !== 'application/json') {
+    responderErrorGraphQL(res, 415, 'BAD_USER_INPUT', 'El endpoint GraphQL requiere application/json.');
+    return;
+  }
+  next();
+};
+
+const manejarErrorHttp: ErrorRequestHandler = (error: unknown, _req, res, next) => {
+  if (res.headersSent) {
+    next(new Error('Error interno después de iniciar la respuesta GraphQL.'));
+    return;
+  }
+
+  const estado = error && typeof error === 'object' && 'status' in error ? error.status : undefined;
+  switch (estado) {
+    case 400:
+      responderErrorGraphQL(res, 400, 'BAD_USER_INPUT', 'El cuerpo de la solicitud no es JSON válido.');
+      break;
+    case 413:
+      responderErrorGraphQL(res, 413, 'BAD_USER_INPUT', 'El cuerpo de la solicitud es demasiado grande.');
+      break;
+    case 415:
+      responderErrorGraphQL(res, 415, 'BAD_USER_INPUT', 'La codificación del cuerpo no está admitida.');
+      break;
+    default:
+      responderErrorGraphQL(res, 500, 'INTERNAL_SERVER_ERROR', 'Error interno.');
+  }
+};
+
+export function crearRouterGraphQL(servidor: ApolloServer<ContextoGraphQL>) {
+  const router = express.Router();
+  // El parser de GraphQL precede a los de REST. Este tope se ajusta en la spec 032.
+  const parsearJson = express.json({ limit: '1mb' });
+  router.all(
+    '/',
+    validarMetodo,
+    validarContenido,
+    parsearJson,
+    expressMiddleware(servidor, { context: async entrada => crearContexto(entrada) }),
+  );
+  router.use(manejarErrorHttp);
+  return router;
+}
