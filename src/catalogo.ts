@@ -98,7 +98,7 @@ type Decimal = { coeficiente: bigint; escala: number };
 const precioEnteroExacto = Symbol('precioEnteroExacto');
 
 function descomponerDecimal(valor: Numerico): Decimal | undefined {
-  const partes = /^(-?\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/.exec(String(valor));
+  const partes = String(valor).match(/^(-?\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/);
   if (!partes || (typeof valor === 'string' && partes[3] !== undefined) || !Number.isFinite(Number(valor))) return undefined;
   const [, entera, decimales = '', exponente = '0'] = partes;
   return { coeficiente: BigInt(entera + decimales), escala: decimales.length - Number(exponente) };
