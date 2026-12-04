@@ -1,6 +1,6 @@
 import * as db from '../db';
-import { conPrecioCalculado, validarPrecioProducto } from '../catalogo';
-import type { DatosProducto, Producto, ProductoConPrecio } from '../tipos';
+import { conPrecioCalculado, NOTAS_ORIGEN, validarPrecioProducto } from '../catalogo';
+import type { DatosProducto, Producto, ProductoConPrecio, TipoProducto } from '../tipos';
 
 /** Filtros del menú, tal como llegan en la query string. */
 export interface FiltrosCatalogo {
@@ -18,6 +18,20 @@ export type DatosProductoEntrada = Partial<DatosProducto> & { activo?: boolean }
 
 /** Id tal como llega en la URL (texto) o ya convertido. */
 type Id = number | string;
+
+const tiposPermitidos: ReadonlySet<string> = new Set<TipoProducto>(['espresso', 'filtrado', 'pasteleria']);
+
+function validarTipo(tipo: unknown): void {
+  if (typeof tipo !== 'string' || !tiposPermitidos.has(tipo)) {
+    throw Object.assign(new Error('Tipo de producto inválido'), { status: 400 });
+  }
+}
+
+function validarVariedad(variedad: unknown): void {
+  if (typeof variedad !== 'string' || (variedad !== '' && !Object.hasOwn(NOTAS_ORIGEN, variedad))) {
+    throw Object.assign(new Error('Variedad inválida'), { status: 400 });
+  }
+}
 
 /**
  * Servicio de catálogo.
@@ -38,15 +52,8 @@ type Id = number | string;
 /** Lista productos aplicando los filtros del menú. */
 export async function listar(filtros: FiltrosCatalogo = {}): Promise<ProductoConPrecio[]> {
   const { tipo, variedad, q } = filtros;
-  const tiposPermitidos = ['espresso', 'filtrado', 'pasteleria'];
-  const variedadesPermitidas = ['Brasil', 'Colombia', 'Etiopía'];
-
-  if (tipo !== undefined && tipo !== '' && !tiposPermitidos.includes(tipo)) {
-    throw Object.assign(new Error('Tipo de producto inválido'), { status: 400 });
-  }
-  if (variedad!==undefined && variedad !== '' && !variedadesPermitidas.includes(variedad)) {
-    throw Object.assign(new Error('Variedad inválida'), { status: 400 });
-  }
+  if (tipo !== undefined && tipo !== '') validarTipo(tipo);
+  if (variedad !== undefined) validarVariedad(variedad);
   if (q !== undefined && (typeof q !== 'string' || q.length > 100)) {
     throw Object.assign(new Error('Búsqueda no válida'), {status: 400});
   }
@@ -101,6 +108,8 @@ export async function obtenerProductoPublico(id: number): Promise<ProductoConPre
 
 /** Crea un producto nuevo. */
 export async function crear(datos: DatosProductoEntrada): Promise<Producto> {
+  validarTipo(datos.tipo);
+  validarVariedad(datos.variedad ?? '');
   const { rows } = await db.query<Producto>(
     `INSERT INTO productos (nombre, tipo, variedad, tamano, gramos, precio_base, precio_por_gramo, descripcion)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
@@ -121,6 +130,8 @@ export async function crear(datos: DatosProductoEntrada): Promise<Producto> {
 
 /** Actualiza un producto. */
 export async function actualizar(id: Id, datos: DatosProductoEntrada): Promise<Producto | null> {
+  validarTipo(datos.tipo);
+  validarVariedad(datos.variedad ?? '');
   const { rows } = await db.query<Producto>(
     `UPDATE productos
         SET nombre = $1, tipo = $2, variedad = $3, tamano = $4, gramos = $5,
