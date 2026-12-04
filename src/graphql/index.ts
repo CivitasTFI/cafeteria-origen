@@ -23,6 +23,7 @@ export async function crearServidorGraphQL(opciones: OpcionesGraphQL = {}) {
   const servidor = new ApolloServer<ContextoGraphQL>({
     typeDefs,
     resolvers,
+    allowBatchedHttpRequests: false,
     introspection: nodeEnv !== 'production',
     csrfPrevention: true,
     includeStacktraceInErrorResponses: false,

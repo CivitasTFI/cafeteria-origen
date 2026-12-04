@@ -607,6 +607,26 @@ const CONTROLES: Control[] = [
     patron: /\bplugins\s*:\s*\[[^\]]*\bApolloServerPluginLandingPageDisabled\s*\(/,
     critico: true,
   },
+  {
+    id: 'V29-01',
+    categoria: 'GraphQL',
+    titulo: 'Apollo deshabilita el batching HTTP',
+    detalle: 'Configurar allowBatchedHttpRequests en false al crear Apollo Server.',
+    tipo: 'presente',
+    archivos: ['src/graphql/index.ts'],
+    patron: /\ballowBatchedHttpRequests\s*:\s*false\b/,
+    critico: true,
+  },
+  {
+    id: 'V29-02',
+    categoria: 'GraphQL',
+    titulo: 'El transporte GraphQL rechaza arreglos raíz antes de Apollo',
+    detalle: 'Montar rechazarBatching entre el parser JSON y expressMiddleware.',
+    tipo: 'presente',
+    archivos: ['src/graphql/transporte.ts'],
+    patron: /\bparsearJson\s*,\s*rechazarBatching\s*,\s*expressMiddleware\s*\(/,
+    critico: true,
+  },
 ];
 
 /* ============================== evaluación ============================== */

@@ -33,6 +33,14 @@ const validarOrigen: RequestHandler = (req, res, next) => {
   next();
 };
 
+const rechazarBatching: RequestHandler = (req, res, next) => {
+  if (Array.isArray(req.body)) {
+    responderErrorGraphQL(res, 400, 'BAD_USER_INPUT', 'Enviá una sola operación GraphQL por petición');
+    return;
+  }
+  next();
+};
+
 const manejarErrorHttp: ErrorRequestHandler = (error: unknown, _req, res, next) => {
   if (res.headersSent) {
     next(new Error('Error interno después de iniciar la respuesta GraphQL.'));
@@ -65,6 +73,7 @@ export function crearRouterGraphQL(servidor: ApolloServer<ContextoGraphQL>) {
     validarOrigen,
     validarContenido,
     parsearJson,
+    rechazarBatching,
     expressMiddleware(servidor, { context: async entrada => crearContexto(entrada) }),
   );
   router.use(manejarErrorHttp);
