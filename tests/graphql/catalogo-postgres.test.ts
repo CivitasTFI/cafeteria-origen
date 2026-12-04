@@ -32,6 +32,8 @@ describe.skipIf(puerto === undefined && clave === undefined)('003 · integració
   let aplicacion: Awaited<ReturnType<typeof montarAplicacion>>;
   let porNombre: number;
   let porDescripcion: number;
+  let cabecerasAdmin: Record<string, string>;
+  let cerrarSesionAdmin: (() => void) | undefined;
 
   beforeAll(async () => {
     const port = Number(puerto);
@@ -58,6 +60,23 @@ describe.skipIf(puerto === undefined && clave === undefined)('003 · integració
 
     consultas = vi.spyOn(db, 'query').mockImplementation((sql, parametros) => cliente.query(sql, parametros));
     aplicacion = await montarAplicacion();
+
+    const { sesiones } = await import('../../src/middleware/sesion');
+    const { revocarCsrfSesion } = await import('../../src/middleware/csrf');
+    const sid = randomUUID();
+    sesiones.set(sid, {
+      usuario: { id: 1, username: 'admin-prueba', nombre: 'Admin de prueba', rol: 'admin' },
+      creadaEn: Date.now(), expiraEn: Date.now() + 60_000,
+    });
+    cerrarSesionAdmin = () => {
+      revocarCsrfSesion(sid);
+      sesiones.delete(sid);
+    };
+    const cookie = `sid=${sid}`;
+    const csrf = await request(aplicacion.http).get('/api/csrf-token').set('Cookie', cookie).expect(200);
+    const token: unknown = csrf.body.token;
+    if (typeof token !== 'string') throw new Error('Falta el token CSRF de la sesión de prueba.');
+    cabecerasAdmin = { Cookie: cookie, 'X-CSRF-Token': token };
   });
 
   beforeEach(() => {
@@ -69,6 +88,7 @@ describe.skipIf(puerto === undefined && clave === undefined)('003 · integració
       await aplicacion?.cerrar();
       await cliente?.query('ROLLBACK');
     } finally {
+      cerrarSesionAdmin?.();
       vi.restoreAllMocks();
       cliente?.release();
       try {
@@ -186,5 +206,78 @@ describe.skipIf(puerto === undefined && clave === undefined)('003 · integració
       errors: [{ message: 'Error interno.', path: ['totalProductos'], locations: expect.any(Array),
         extensions: { code: 'INTERNAL_SERVER_ERROR' } }],
     });
+  });
+
+  test.each([
+    { campo: 'tipo', cambios: { tipo: 'temporada' } },
+    { campo: 'variedad', cambios: { variedad: 'Perú' } },
+  ])('003 CA-1 · rechaza $campo incompatible en el alta REST antes de insertar', async ({ cambios }) => {
+    const nombre = `Alta ${randomUUID()}`;
+    const respuesta = await request(aplicacion.http).post('/api/admin/productos').set(cabecerasAdmin)
+      .send({ ...semilla, nombre, ...cambios });
+
+    expect.soft(respuesta.status).toBe(400);
+    expect.soft(respuesta.body).toEqual({ error: 'Solicitud inválida.' });
+    expect.soft(consultas.mock.calls.length).toBe(0);
+    const { rowCount } = await cliente.query('SELECT id FROM productos WHERE nombre = $1', [nombre]);
+    expect(rowCount).toBe(0);
+  });
+
+  test.each([
+    { campo: 'tipo', cambios: { tipo: 'temporada' } },
+    { campo: 'variedad', cambios: { variedad: 'Perú' } },
+  ])('003 CA-5 · rechaza $campo incompatible en la edición REST sin cambiar la fila', async ({ cambios }) => {
+    const nombre = `Edición ${randomUUID()}`;
+    const id = await insertar(cliente, { nombre });
+    const respuesta = await request(aplicacion.http).put(`/api/admin/productos/${id}`).set(cabecerasAdmin)
+      .send({ ...semilla, nombre, ...cambios });
+
+    expect.soft(respuesta.status).toBe(400);
+    expect.soft(respuesta.body).toEqual({ error: 'Solicitud inválida.' });
+    expect.soft(consultas.mock.calls.length).toBe(0);
+    const { rows } = await cliente.query('SELECT tipo, variedad FROM productos WHERE id = $1', [id]);
+    expect(rows).toEqual([{ tipo: 'espresso', variedad: 'Colombia' }]);
+  });
+
+  test('003 CA-1 y CA-5 · lista y detalle reflejan un alta y una edición REST admitidas', async () => {
+    const nombre = `Carta ${randomUUID()}`;
+    const http = request(aplicacion.http);
+    const alta = await http.post('/api/admin/productos').set(cabecerasAdmin)
+      .send({ ...semilla, nombre, tipo: 'pasteleria', variedad: '', gramos: null, tamano: null }).expect(201);
+    expect(alta.body.variedad).toBeNull();
+    const id: string = String(alta.body.id);
+    const leer = () => http.post('/graphql').send({
+      query: `query CartaEditada($id: ID!, $filtro: FiltroProductos) {
+        productos(filtro: $filtro) { id tipo variedad { nombre } }
+        producto(id: $id) { id tipo variedad { nombre } }
+      }`,
+      variables: { id, filtro: { texto: nombre } },
+    }).expect(200);
+
+    const original = { id, tipo: 'PASTELERIA', variedad: null };
+    expect((await leer()).body).toEqual({ data: { productos: [original], producto: original } });
+
+    await http.put(`/api/admin/productos/${id}`).set(cabecerasAdmin)
+      .send({ ...semilla, nombre, tipo: 'filtrado', variedad: 'Etiopía' }).expect(200);
+    const editado = { id, tipo: 'FILTRADO', variedad: { nombre: 'Etiopía' } };
+    expect((await leer()).body).toEqual({ data: { productos: [editado], producto: editado } });
+  });
+
+  test('003 CA-5 · una fila histórica incompatible conserva el error genérico y la nulabilidad', async () => {
+    const nombre = `Histórico ${randomUUID()}`;
+    const id = await insertar(cliente, { nombre });
+    await cliente.query('UPDATE productos SET tipo = $1 WHERE id = $2', ['temporada', id]);
+    const http = request(aplicacion.http);
+    const detalle = await http.post('/graphql').send({
+      query: 'query Historico($id: ID!) { producto(id: $id) { tipo } }', variables: { id: String(id) },
+    }).expect(200);
+    const listado = await http.post('/graphql').send({
+      query: 'query Carta($filtro: FiltroProductos) { productos(filtro: $filtro) { tipo } }',
+      variables: { filtro: { texto: nombre } },
+    }).expect(200);
+
+    const error = { message: 'Error interno.', locations: expect.any(Array), extensions: { code: 'INTERNAL_SERVER_ERROR' } };
+    expect(detalle.body).toEqual({ data: { producto: null }, errors: [{ ...error, path: ['producto', 'tipo'] }] });
+    expect(listado.body).toEqual({ data: null, errors: [{ ...error, path: ['productos', 0, 'tipo'] }] });
   });
 });
