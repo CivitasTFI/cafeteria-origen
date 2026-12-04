@@ -17,7 +17,7 @@
 ## Dependencias y verificación final
 
 - [x] T005 Repetir las pruebas de productos y pedidos del TP4 con PostgreSQL de test. Verificar lista y detalle de la fixture sobre filas reales, Codegen y typecheck.
-- [ ] T006 Al integrar 003, incorporar las consultas públicas y el mapper de `Producto` a `ProductoConPrecio`. Reutilizar `validarPrecioProducto` para `precioMax`, volver a ejecutar CA-4 con las lecturas del catálogo y repetir Codegen y typecheck. [Plan de 003](../003-catalogo/plan.md).
+- [x] T006 Integrar las consultas y el mapper de `Producto` a `ProductoConPrecio` en `f69a1ec` y `4e1dc15`. Reutilizar `validarPrecioProducto` para `precioMax`, verificar CA-4 en HTTP con PostgreSQL y repetir Codegen y typecheck. [Evidencia de 003](../003-catalogo/tasks.md#evidencia-de-ejecución).
 
 ## Evidencia de ejecución
 
@@ -35,3 +35,14 @@
 - `npm run check:security` pasó 45 de 45 controles críticos. `npm run codegen` reprodujo los tipos del SDL ejecutable de 002. También pasaron `npm run typecheck` y `git diff --check`.
 
 El precio se valida tal como lo calcula el servicio, en pesos enteros y sin redondeo. El inventario de decimales y desbordes históricos corresponde a la migración de datos prevista en P-05.
+
+## Integración con el catálogo público
+
+| Criterio | Evidencia con el SDL ejecutable de 003 |
+|---|---|
+| CA-1 | El expreso mediano de Colombia devuelve el entero `7360`. Una pieza de pastelería sin gramos devuelve su precio base `2500`. |
+| CA-2 | `pg` devuelve las columnas `NUMERIC` como `"2500.00"` y `"180.00"`. Las pruebas de lista y filtro usan el precio validado y cubren `0` y `2147483647`, además de los importes numéricos y decimales de la suite de 004. |
+| CA-3 | Una fila con precio fraccionario produce `INTERNAL_SERVER_ERROR`, «Error interno.» y `path` de precio. El detalle queda en `null` y el detalle hermano válido conserva `7360`. Un precio negativo propaga `data: null` al seleccionar `productos { precio }` y se rechaza también al contar con `precioMax`. |
+| CA-4 | Un mismo `POST /graphql` con una fila de PostgreSQL obtiene `7360` en `productos` y `producto`. `precioMax: 7360` incluye esa fila y `totalProductos` usa el mismo conjunto filtrado. |
+
+El ciclo de detalle observó RED en `52ffc53` y GREEN en `4e1dc15`. La suite de catálogo y precio pasó 45 de 45. El comando `npm run test:graphql -- tests/graphql/catalogo.test.ts tests/graphql/catalogo-postgres.test.ts` pasó 30 de 30 con PostgreSQL 16.16 descartable. También pasaron `npm run codegen` en dos ejecuciones idénticas y `npm run typecheck`. [Pruebas de catálogo](../../tests/graphql/catalogo.test.ts) · [Pruebas HTTP con PostgreSQL](../../tests/graphql/catalogo-postgres.test.ts).

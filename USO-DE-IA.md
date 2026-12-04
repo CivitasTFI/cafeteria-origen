@@ -107,3 +107,16 @@ Completar al menos cinco entradas con experiencias reales y referencias verifica
 - **Cómo se detectó**. El RED de `tests/graphql/precio.test.ts` mostró diez fallos de validación y propagación del error, con el cálculo REST de productos y pedidos como regresión.
 - **Cómo se corrigió**. Se validaron los componentes persistidos y el resultado de `calcularPrecio()` al proyectar el campo. Se mantuvo el cálculo del servicio y la prueba HTTP con una fila real de PostgreSQL confirmó el mismo precio en la lista y el detalle de test.
 - **Referencias a tests, commits, PR o sesiones**. RED `71d707e`, GREEN `322f03b` y [evidencia de F3](specs/004-precio/tasks.md#evidencia-de-ejecución).
+
+## Entrada 9 — Catálogo público e integración de precio
+
+- **Fecha**. 2026-12-04.
+- **Integrante responsable**. Homero.
+- **Agente utilizado**. Codex.
+- **Funcionalidad o vulnerabilidad**. 003, catálogo público, e integración de 004 CA-4.
+- **Qué se solicitó al agente**. Implementar catálogo y detalle en dos ciclos TDD, verificar precio en el SDL público con PostgreSQL y repetir las regresiones del bloque.
+- **Qué produjo**. Tres consultas públicas tipadas, pruebas sobre el SDL ejecutable y cuatro pruebas HTTP con PostgreSQL descartable.
+- **Qué error, deficiencia o riesgo se detectó**. Lista y total podían repetir la consulta para el mismo filtro. Paginar antes de aplicar `precioMax` podía devolver un total incoherente. La primera validación de F3 todavía dependía del esquema de prueba.
+- **Cómo se detectó**. El primer ciclo verificó la selección y el conteo juntos con un contador de SQL. El segundo RED hizo visible la ausencia de `producto` en el SDL público al ejecutar lista y detalle por HTTP.
+- **Cómo se corrigió**. Lista y total comparten la selección por filtro dentro de una petición. El servicio compara el precio validado antes de contar y paginar. Con los importes `NUMERIC` de PostgreSQL, ambas consultas devolvieron `7360`. Una fila con un precio inválido produjo el error interno genérico y la nulabilidad prevista.
+- **Referencias a tests, commits, PR o sesiones**. RED `c0cd1de` y `52ffc53`, GREEN `f69a1ec` y `4e1dc15`. [Evidencia de 003](specs/003-catalogo/tasks.md#evidencia-de-ejecución) · [Integración de 004](specs/004-precio/tasks.md#integración-con-el-catálogo-público).

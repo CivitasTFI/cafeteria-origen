@@ -63,7 +63,13 @@ npm run typecheck
 npm run test:graphql
 ```
 
-La proyección `Producto.precio: Int!` consume el precio calculado por el servicio de catálogo y se verifica con el esquema de prueba de 002. Al integrar el catálogo público de 003, `precioMax` usará la misma validación. [Precio de dominio](specs/004-precio/tasks.md) · [Catálogo](specs/003-catalogo/plan.md).
+`POST /graphql` expone `productos(filtro, limit, offset)`, `producto(id)` y `totalProductos(filtro)` sin sesión. Las lecturas muestran sólo productos activos. `producto` devuelve `null` para un ID válido que no existe o está inactivo. Los filtros por `tipo`, `origen`, `texto` y `precioMax` se combinan antes de paginar. `limit` vale 20 por defecto y admite hasta 50. `totalProductos` cuenta todas las coincidencias y `precioMax` usa el mismo importe validado que `Producto.precio: Int!`. [SDL](src/graphql/schema.graphql) · [Contrato de catálogo](specs/003-catalogo/spec.md) · [Integración de precio](specs/004-precio/tasks.md#integración-con-el-catálogo-público).
+
+Para verificar el catálogo por HTTP con PostgreSQL, usá una base descartable `origen_catalogo_test` en loopback con `01-esquema.sql` y los permisos de `02-usuario-aplicacion.sql` para `origen_app`. Al preparar la base de catálogo, reemplazá `ON DATABASE origen` por `ON DATABASE origen_catalogo_test` en una copia del segundo script. Configurá `ORIGEN_CATALOGO_TEST_PORT` y `ORIGEN_CATALOGO_TEST_PASSWORD` con el puerto y la contraseña del rol de prueba. La suite revierte los datos que inserta.
+
+```bash
+npm run test:graphql -- tests/graphql/catalogo.test.ts tests/graphql/catalogo-postgres.test.ts
+```
 
 `npm test` y `npm run test:seguridad` también ejecutan las suites REST. Para correrlas sin Docker, usá una instancia PostgreSQL 16 descartable en loopback con la base `origen`. Ejecutá `docker/initdb/01-esquema.sql` y `docker/initdb/02-usuario-aplicacion.sql` en ese orden con el rol propietario. El segundo script usa la variable `DB_PASSWORD` para configurar el rol restringido `origen_app`.
 
