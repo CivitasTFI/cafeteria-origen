@@ -132,6 +132,30 @@ describe.skipIf(puerto === undefined && clave === undefined)('003 · integració
     expect(respuesta.body).toEqual({ data: { productos: [{ id: String(porNombre), precio: 7360 }] } });
   });
 
+  test('003 CA-3 · PostgreSQL ordena páginas por tipo, origen con nulos primero e ID', async () => {
+    const nombre = `Orden ${randomUUID()}`;
+    const colombia1 = await insertar(cliente, { nombre: `${nombre} Colombia 1` });
+    const filtrado = await insertar(cliente, { nombre: `${nombre} Filtrado`, tipo: 'filtrado', variedad: null });
+    const sinOrigen = await insertar(cliente, { nombre: `${nombre} Sin origen`, variedad: null });
+    const colombia2 = await insertar(cliente, { nombre: `${nombre} Colombia 2` });
+    const pasteleria = await insertar(cliente, { nombre: `${nombre} Pastelería`, tipo: 'pasteleria', variedad: null, gramos: null });
+    const brasil = await insertar(cliente, { nombre: `${nombre} Brasil`, variedad: 'Brasil' });
+    await insertar(cliente, { nombre: `${nombre} Inactivo`, variedad: null, activo: false });
+
+    const leer = (offset: number) => request(aplicacion.http).post('/graphql').send({
+      query: `query Pagina($filtro: FiltroProductos, $offset: Int!) {
+        productos(filtro: $filtro, limit: 3, offset: $offset) { id }
+        totalProductos(filtro: $filtro)
+      }`,
+      variables: { filtro: { texto: nombre }, offset },
+    }).expect(200);
+
+    const ids = (valores: number[]) => valores.map(id => ({ id: String(id) }));
+    expect((await leer(0)).body).toEqual({ data: { productos: ids([sinOrigen, brasil, colombia1]), totalProductos: 6 } });
+    expect((await leer(3)).body).toEqual({ data: { productos: ids([colombia2, filtrado, pasteleria]), totalProductos: 6 } });
+    expect((await leer(6)).body).toEqual({ data: { productos: [], totalProductos: 6 } });
+  });
+
   test('004 CA-4 · publica el mismo precio en lista y detalle del catálogo real', async () => {
     const { rows: [componentes] } = await cliente.query<Pick<Producto, 'precio_base' | 'precio_por_gramo'>>(
       'SELECT precio_base, precio_por_gramo FROM productos WHERE id = $1', [porNombre],
