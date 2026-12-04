@@ -425,8 +425,8 @@ const formatosDeImagen = new Map([
   ['.webp', { extension: '.webp', validar: esWebp }],
 ]);
 
-/** POST /api/admin/subir-archivo */
-router.post('/subir-archivo', (req, res, next) => {
+/** POST /api/admin/imagenes y el acceso que usa el panel REST. */
+router.post(['/imagenes', '/subir-archivo'], (req, res, next) => {
   try {
     const { nombre, contenidoBase64 } = req.body || {};
 
