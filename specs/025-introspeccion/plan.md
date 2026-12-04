@@ -1,27 +1,34 @@
-# Plan 025 — Introspección abierta en producción
+# Plan 025 — Introspección y herramientas de producción
 
 **Estado** — BORRADOR — NO APROBADO.
 
-**Entrada** — [spec.md](spec.md).
+**Entradas** — [Spec 025](spec.md) · [Plan 002](../002-endpoint/plan.md)
 
 ## Resumen y contexto técnico
 
-Pendiente de definir el enfoque, las dependencias y los límites del cambio con la spec revisada.
+Configurar explícitamente `introspection: false` cuando el modo de la app es producción y habilitarlo en desarrollo. Usar el valor de `nodeEnv` de [config.ts](../../src/config.ts) al crear Apollo. Montar `ApolloServerPluginLandingPageDisabled` de `@apollo/server/plugin/disabled` en ambos modos. Para el trabajo legítimo de desarrollo alcanza con un cliente local por `POST /graphql`. [Configuración de Apollo 4](https://github.com/apollographql/apollo-server/blob/f85d742/packages/server/src/ApolloServer.ts) · [Exports de Apollo 4](https://github.com/apollographql/apollo-server/blob/f85d742/packages/server/package.json)
 
 ## Revisión de la constitución
 
-Pendiente de contrastar el plan con la [constitución](../../.specify/memory/constitution.md) y [001-contratos-comunes](../001-contratos-comunes/spec.md).
+El control sigue el contrato de 001 y el filtro de métodos de 002. Los tests sobre una misma fixture cubren rechazo y trabajo legítimo. Mantener el formateador de errores compartido de 031.
 
 ## Diseño y estructura del proyecto
 
-- SDL, tipos, resolvers, servicios, loaders y Zod que correspondan. Pendiente.
-- Archivos afectados, datos y dependencias con otras specs. Pendiente.
-- Autorización, riesgos, controles y casos de error. Pendiente.
+- Ajustar `src/graphql/index.ts` dentro de la fábrica de 002. Usar la validación de Apollo y su plugin incluido. El tipo `ContextoGraphQL`, el SDL y los servicios de datos se conservan.
+- Conservar el método POST de `src/graphql/transporte.ts` y servir la página estática por Express. El perfil de producción verifica la ausencia de la interfaz interactiva por HTTP.
+- Crear instancias separadas para test, con entorno pasado a la fábrica. Evitar cambiar `process.env.NODE_ENV` entre tests compartidos.
+- Incorporar el control V25 en [el checker](../../scripts/check-security.ts) y cubrirlo en `npm run test:seguridad`.
 
 ## Estrategia de pruebas
 
-Pendiente de vincular cada CA con su prueba, datos aislados y evidencia de RED y GREEN. Definir los niveles de prueba aplicables.
+Archivo previsto `tests/graphql/seguridad/introspeccion.test.ts`.
 
-## Complejidad y decisiones abiertas
+| CA | Prueba prevista |
+|---|---|
+| CA-1 | `025 CA-1 · bloquea introspección en producción`, con `executeOperation` y perfil explícito. Confirmar el error y la ausencia de datos del esquema. |
+| CA-2 | `025 CA-2 · habilita introspección en desarrollo`, con el mismo documento y una instancia separada. |
+| CA-3 | `025 CA-3 · conserva POST legítimo y rechaza la interfaz interactiva`, mediante Supertest, incluido el campo de tipo legítimo. |
 
-Pendiente de justificar el alcance y resolver los puntos de revisión antes de programar.
+## Dependencias y riesgos
+
+El defecto que debe observar RED es la diferencia entre la configuración explícita de la app y el default ligado al entorno global de Apollo. Si un caso ya pasa con el default, registrar esa parte como regresión. La redacción pública final de los errores se comprueba al integrar 031. La prueba de GET se ejecuta contra la app Express real.

@@ -1,27 +1,34 @@
-# Plan 032 — Tamaño de petición sin límite
+# Plan 032 — Límite del body de GraphQL
 
 **Estado** — BORRADOR — NO APROBADO.
 
-**Entrada** — [spec.md](spec.md).
+**Entradas** — [Spec 032](spec.md) · [Plan 002](../002-endpoint/plan.md)
 
 ## Resumen y contexto técnico
 
-Pendiente de definir el enfoque, las dependencias y los límites del cambio con la spec revisada.
+Fijar el tope en bytes del parser propio de GraphQL. En la app actual, [app.ts](../../src/app.ts) monta `express.json({ limit: '1mb' })` y `express.urlencoded(...)` antes de las rutas REST. El router GraphQL queda antes de ambos y el rechazo temprano se maneja dentro de esa ruta. [Errores del parser de Express](https://expressjs.com/en/resources/middleware/body-parser/#request-entity-too-large)
 
 ## Revisión de la constitución
 
-Pendiente de contrastar el plan con la [constitución](../../.specify/memory/constitution.md) y [001-contratos-comunes](../001-contratos-comunes/spec.md).
+Verificar el límite con Supertest y el contrato de errores de 001. Conservar sesión, origen, CSRF y validación de imágenes. Ejecutar la prueba de frontera antes de implementar y repetirla en GREEN.
 
 ## Diseño y estructura del proyecto
 
-- SDL, tipos, resolvers, servicios, loaders y Zod que correspondan. Pendiente.
-- Archivos afectados, datos y dependencias con otras specs. Pendiente.
-- Autorización, riesgos, controles y casos de error. Pendiente.
+- En `src/graphql/transporte.ts`, aplicar el parser numérico después de validar método, origen y tipo de contenido, y antes del rechazo de batching y del middleware de Apollo.
+- En el manejador de errores del router, reconocer `entity.too.large` del parser específico para responder `413` con el mensaje y código fijos. La regla sigue vigente cuando el tamaño se detecta leyendo el cuerpo. El manejador de errores REST atiende las demás rutas.
+- En [las rutas administrativas](../../src/routes/admin.routes.ts), reutilizar el límite de 512 KiB decodificados y el parser REST de 1 MB. Coordinar el nombre de la ruta futura con 002 y 010.
+- Añadir V32 al [checker](../../scripts/check-security.ts). La verificación debe comprobar el límite activo y el orden efectivo mediante tests, además del código revisado.
 
 ## Estrategia de pruebas
 
-Pendiente de vincular cada CA con su prueba, datos aislados y evidencia de RED y GREEN. Definir los niveles de prueba aplicables.
+Archivo previsto `tests/graphql/seguridad/tamano-body.test.ts`. Medir el JSON serializado con `Buffer.byteLength` y usar una operación legítima del esquema de test. Registrar las invocaciones del middleware, del contexto y del resolver.
 
-## Complejidad y decisiones abiertas
+| CA | Prueba prevista |
+|---|---|
+| CA-1 | `032 CA-1 · admite exactamente 100 KiB`, con una fixture UTF-8 en el límite y conteo de ejecución. |
+| CA-2 | `032 CA-2 · rechaza un byte adicional antes de Apollo`, con `413`, código, texto público y cero invocaciones. Verificar precedencia sobre batching. |
+| CA-3 | `032 CA-3 · conserva el límite REST de imágenes`, con archivo válido en directorio temporal y el caso que supera el máximo decodificado. Comprobar escritura, URL y ausencia de escritura al rechazar. |
 
-Pendiente de justificar el alcance y resolver los puntos de revisión antes de programar.
+## Dependencias y riesgos
+
+Montar un parser después del global deja el cuerpo consumido y el límite ineficaz. El caso CA-2 prueba el montaje real para detectar esa regresión. Las fixtures de imágenes usan sesión y token de prueba y un directorio descartable. Repetir los casos con 029 para conservar el orden de controles.
