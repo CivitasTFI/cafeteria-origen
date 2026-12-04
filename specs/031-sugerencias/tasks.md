@@ -1,6 +1,6 @@
 # Tareas 031 — Errores de validación y sugerencias
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
 
 **Entradas** — [Spec 031](spec.md) · [Plan 031](plan.md)
 

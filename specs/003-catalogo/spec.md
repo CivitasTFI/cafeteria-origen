@@ -1,6 +1,6 @@
 # Especificación 003 — Catálogo y filtros
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
 
 **Referencia** — F2, CA-5 y CA-13 de [001](../001-contratos-comunes/spec.md). [Consigna](../../TP_final_GraphQL.pdf)
 

@@ -1,6 +1,6 @@
 # Plan 002 — Endpoint y transporte GraphQL
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
 
 **Entradas** — [Spec 002](spec.md) · [Plan 001](../001-contratos-comunes/plan.md) · [Plan general](../../docs/PLAN-TP-FINAL.md)
 
