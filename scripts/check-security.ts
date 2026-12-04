@@ -627,6 +627,26 @@ const CONTROLES: Control[] = [
     patron: /\bparsearJson\s*,\s*rechazarBatching\s*,\s*expressMiddleware\s*\(/,
     critico: true,
   },
+  {
+    id: 'V31-01',
+    categoria: 'GraphQL',
+    titulo: 'El formateador GraphQL recibe el perfil de la instancia',
+    detalle: 'Pasar nodeEnv al formateador central desde formatError de Apollo.',
+    tipo: 'presente',
+    archivos: ['src/graphql/index.ts'],
+    patron: /\bformatError\s*:\s*\([^)]*\)\s*=>\s*formatearError\s*\([^)]*\bnodeEnv\s*\)/,
+    critico: true,
+  },
+  {
+    id: 'V31-02',
+    categoria: 'GraphQL',
+    titulo: 'La redacción del protocolo GraphQL se aplica en producción',
+    detalle: 'Usar los mensajes públicos por código para el perfil production.',
+    tipo: 'presente',
+    archivos: ['src/graphql/errores.ts'],
+    patron: /\bnodeEnv\s*===\s*['"]production['"]\s*\?\s*mensajesProtocoloProduccion\.get\s*\(/,
+    critico: true,
+  },
 ];
 
 /* ============================== evaluación ============================== */

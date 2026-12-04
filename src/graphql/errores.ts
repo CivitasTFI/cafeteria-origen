@@ -1,4 +1,4 @@
-import { ApolloServerErrorCode, ApolloServerValidationErrorCode } from '@apollo/server/errors';
+import { ApolloServerErrorCode, ApolloServerValidationErrorCode, unwrapResolverError } from '@apollo/server/errors';
 import type { Response } from 'express';
 import { GraphQLError, type GraphQLFormattedError } from 'graphql';
 import type { ZodType } from 'zod';
@@ -10,6 +10,13 @@ export const mensajeErrorInterno = 'Error interno.';
 const codigosProtocolo = new Set<string>([
   ...Object.values(ApolloServerErrorCode).filter(codigo => codigo !== ApolloServerErrorCode.INTERNAL_SERVER_ERROR),
   ...Object.values(ApolloServerValidationErrorCode),
+]);
+
+const mensajeOperacionInvalida = 'La operación GraphQL no es válida.';
+const mensajesProtocoloProduccion = new Map<string, string>([
+  [ApolloServerErrorCode.GRAPHQL_PARSE_FAILED, mensajeOperacionInvalida],
+  [ApolloServerErrorCode.GRAPHQL_VALIDATION_FAILED, mensajeOperacionInvalida],
+  [ApolloServerErrorCode.BAD_USER_INPUT, 'Las variables de la operación no son válidas.'],
 ]);
 
 export class ErrorPublicoGraphQL extends GraphQLError {
@@ -26,9 +33,15 @@ export function validarEntrada<T>(esquema: ZodType<T>, entrada: unknown, mensaje
   return resultado.data;
 }
 
-export function formatearError(formateado: GraphQLFormattedError, error: unknown): GraphQLFormattedError {
+export function formatearError(
+  formateado: GraphQLFormattedError,
+  error: unknown,
+  nodeEnv?: string,
+): GraphQLFormattedError {
+  const causa = unwrapResolverError(error);
+  // Apollo también puede envolver los errores de guardia sin un path.
   const original = error && typeof error === 'object' && 'originalError' in error ? error.originalError : undefined;
-  const publico = error instanceof ErrorPublicoGraphQL ? error : original;
+  const publico = causa instanceof ErrorPublicoGraphQL ? causa : original;
   const { path, locations } = formateado;
   if (publico instanceof ErrorPublicoGraphQL) {
     return { message: publico.message, path, locations, extensions: { code: publico.codigo } };
@@ -36,6 +49,8 @@ export function formatearError(formateado: GraphQLFormattedError, error: unknown
 
   const codigo = formateado.extensions?.code;
   if (!path && typeof codigo === 'string' && codigosProtocolo.has(codigo)) {
+    const mensaje = nodeEnv === 'production' ? mensajesProtocoloProduccion.get(codigo) : undefined;
+    if (mensaje !== undefined) return { message: mensaje, extensions: { code: codigo } };
     return { message: formateado.message, locations, extensions: { code: codigo } };
   }
 

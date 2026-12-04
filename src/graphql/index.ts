@@ -28,7 +28,7 @@ export async function crearServidorGraphQL(opciones: OpcionesGraphQL = {}) {
     csrfPrevention: true,
     includeStacktraceInErrorResponses: false,
     status400ForVariableCoercionErrors: true,
-    formatError: formatearError,
+    formatError: (formateado, error) => formatearError(formateado, error, nodeEnv),
     plugins: [controlarCsrf, ApolloServerPluginLandingPageDisabled()],
   });
 

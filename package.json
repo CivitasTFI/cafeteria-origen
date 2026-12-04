@@ -13,7 +13,7 @@
     "test:graphql": "vitest run",
     "test:rest": "node --import tsx --test --test-concurrency=1 tests/productos.test.ts tests/pedidos.test.ts tests/auth.test.ts tests/reportes.test.ts",
     "test:compose": "node --import tsx --test tests/compose/endpoint.test.ts",
-    "test:seguridad": "npm run test:graphql -- tests/graphql/csrf.test.ts tests/graphql/errores.test.ts tests/graphql/imagenes-rest.test.ts tests/graphql/seguridad/introspeccion.test.ts tests/graphql/seguridad/batching.test.ts && npm run test:seguridad:rest",
+    "test:seguridad": "npm run test:graphql -- tests/graphql/csrf.test.ts tests/graphql/errores.test.ts tests/graphql/imagenes-rest.test.ts tests/graphql/seguridad/introspeccion.test.ts tests/graphql/seguridad/batching.test.ts tests/graphql/seguridad/sugerencias.test.ts && npm run test:seguridad:rest",
     "test:seguridad:rest": "node --import tsx --test --test-concurrency=1 tests/seguridad.test.ts tests/seguridad-login.test.ts tests/seguridad-fuerza-bruta.test.ts",
     "test:todo": "npm run test:graphql && node --import tsx --test --test-concurrency=1 \"tests/*.test.ts\"",
     "check:security": "node --import tsx scripts/check-security.ts"
