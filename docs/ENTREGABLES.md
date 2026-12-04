@@ -15,8 +15,8 @@ Marcar cada punto cuando se haya revisado su evidencia. La presencia de una plan
 - [ ] **F1** · [Endpoint y transporte GraphQL](../specs/002-endpoint/spec.md). Verificar que las operaciones de negocio usen `POST /graphql`, que las mutaciones por GET se rechacen y que sigan disponibles el healthcheck y la subida REST.
   - [x] Verificar transporte, subida, sesión y CSRF, build, composición y errores de 002. [Evidencia de CA-1 y CA-3 a CA-7](../specs/002-endpoint/tasks.md#evidencia-de-ejecución).
   - [x] Acreditar CA-2 con la frontera de 100 KiB y la precedencia sobre batching. [Evidencia conjunta de 029 y 032](../specs/002-endpoint/tasks.md#evidencia-de-ejecución).
-- [x] **F2** · Catálogo público con lista, detalle y total. Se verificaron los seis CA, incluidos los filtros parametrizados en PostgreSQL y el detalle `null` para un producto inactivo o inexistente. [Spec 003](../specs/003-catalogo/spec.md) · [Evidencia TDD](../specs/003-catalogo/tasks.md#evidencia-de-ejecución).
-- [x] **F3** · Precio de dominio integrado en las consultas públicas. Se verificaron los cuatro CA, incluida la igualdad entre lista y detalle por HTTP con PostgreSQL. [Spec 004](../specs/004-precio/spec.md) · [Evidencia de integración](../specs/004-precio/tasks.md#integración-con-el-catálogo-público).
+- [x] **F2** · Catálogo público con lista, detalle y total. PostgreSQL verifica filtros parametrizados, orden mixto, paginación y representabilidad de altas y ediciones REST válidas. [Spec 003](../specs/003-catalogo/spec.md) · [Verificación posterior a la auditoría](../specs/003-catalogo/tasks.md#verificación-posterior-a-la-auditoría).
+- [x] **F3** · Precio de dominio verificado en las consultas públicas y el filtro, con aritmética decimal exacta y casos `NUMERIC` de PostgreSQL. [Spec 004](../specs/004-precio/spec.md) · [Verificación posterior a la auditoría](../specs/004-precio/tasks.md#verificación-posterior-a-la-auditoría).
 - [ ] **F4** · [Creación de pedidos](../specs/005-crear-pedido/spec.md). Crear en `PENDIENTE` con mesa opcional, validación de 1–20 ítems y cantidades enteras de 1–20, precio y total en servidor y transacción. Verificar `BAD_USER_INPUT` ante mesas o productos inexistentes.
 - [ ] **F5** · [Seguimiento de pedidos](../specs/006-seguimiento/spec.md). Consultar por ID el estado, los ítems y el total de un pedido sin exigir sesión.
 - [ ] **F6** · [Cola de la barra y transiciones](../specs/007-cola/spec.md). Reservar la cola y el cambio de estado al personal según el contrato y verificar `PENDIENTE → EN_PREPARACION → LISTO → ENTREGADO` y la cancelación sólo desde `PENDIENTE`.
@@ -62,6 +62,8 @@ Marcar cada punto cuando se haya revisado su evidencia. La presencia de una plan
 
 - [ ] Conservar RED antes de GREEN por funcionalidad y registrar el refactor por separado si corresponde.
 - [ ] Verificar rama por funcionalidad, PR a `main` revisada por otro integrante y contribuciones identificables del equipo.
+  - [ ] Acordar con el equipo cómo presentar la rama única `feature/bloque-homero-graphql` frente al criterio de rama por funcionalidad de la consigna. Conservar los ciclos locales y la PR previa de 002 durante la coordinación.
+  - [ ] Inventariar tipos, orígenes e importes históricos antes de habilitar el catálogo GraphQL sobre datos existentes. Acordar el tratamiento de filas incompatibles si aparecen. [003](../specs/003-catalogo/tasks.md#verificación-posterior-a-la-auditoría) · [P-05](PLAN-TP-FINAL.md#decisiones-para-el-equipo).
 - [ ] Completar [REST-VS-GRAPHQL.md](../REST-VS-GRAPHQL.md) con caché, estados, subida y el conteo antes/después medido con DevTools.
   - [x] Capturar la medición REST en DevTools y registrar los valores observados.
   - [x] Incorporar y verificar el PNG auténtico en `docs/evidencias/rest/panel-pedidos-network.png`.

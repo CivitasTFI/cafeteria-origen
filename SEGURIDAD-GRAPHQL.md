@@ -91,3 +91,17 @@ Completar cada reflexión con observaciones reales de localhost y referencias a 
 - **Cómo se corrigió**. El parser de `/graphql` mide bytes y limita el JSON a 102 400, antes de batching y Apollo. El manejador HTTP traduce el exceso a `413 BAD_USER_INPUT`. Las imágenes usan su límite propio de 512 KiB decodificados.
 - **Qué test la verifica**. Los casos comprueban la frontera UTF-8, el rechazo durante la lectura, la precedencia con 029 y el aislamiento de las dos rutas REST de imágenes. [Resultados RED y GREEN](specs/032-tamano-body/tasks.md#evidencia-de-ejecución).
 - **Qué cambiaría en un proyecto real**. Alinearía los límites de cada ruta con los del proxy de entrada y mediría los `413` por ruta.
+
+## Comprobación HTTP posterior a la auditoría
+
+El 2026-12-04 se ejecutó una sonda puntual contra la fábrica por defecto de Express y Apollo, en `127.0.0.1` con puerto efímero y PostgreSQL 16.16 descartable. Se usó un proceso separado por perfil y el SDL público. Se registraron estados, códigos y atributos de cookie. Las aserciones automatizadas de Vitest se ejecutaron aparte.
+
+| Control observado | Desarrollo | Producción |
+|---|---|---|
+| V25 · Introspección y acceso válido | Introspección `200` con los metadatos esperados. Lectura pública `200`, GET `405` con `Allow: POST`. | Introspección `400 GRAPHQL_VALIDATION_FAILED` sin metadatos. Lectura pública `200`, GET `405` con `Allow: POST`. |
+| V29 · Arreglo raíz | `400 BAD_USER_INPUT`. | `400 BAD_USER_INPUT`. |
+| V31 · Error de validación | `400` con diagnóstico local y ubicación. | `400 GRAPHQL_VALIDATION_FAILED` con «La operación GraphQL no es válida.». |
+| V32 · Frontera UTF-8 | `200` con 102 400 bytes y `413 BAD_USER_INPUT` con 102 401. | `200` con 102 400 bytes y `413 BAD_USER_INPUT` con 102 401. |
+| 002 CA-4 · Cookies y caché | Login REST y lectura de `csrfToken` con `200`. `sid` y `csrf_ctx` tienen `HttpOnly` y `SameSite=Lax`. La lectura del token lleva `no-store`. | Mismos estados y atributos, con `Secure` en ambas cookies. |
+
+Las pruebas de 029 y 032 miden aparte las invocaciones a Apollo, contexto y resolvers. La prueba de perfil integra las cookies con el montaje público y el login de fixture. [Batería y resultados](specs/002-endpoint/tasks.md#verificación-posterior-a-la-auditoría) · [Prueba de perfil](tests/graphql/seguridad/perfil-efectivo.test.ts).

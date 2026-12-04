@@ -12,7 +12,7 @@
 
 - [x] T002 [US1] **RED CA-1, CA-2, CA-3, CA-4**. Registrar los fallos de validación y los controles positivos en `71d707e`. La fixture ejecuta `listar` y `obtener` sobre filas controladas y usa la resolución de campo de GraphQL disponible en cada fase. [Pruebas de F3](../../tests/graphql/precio.test.ts).
 - [x] T003 [US1] **GREEN CA-1, CA-2, CA-3, CA-4**. Validar los componentes y el precio calculado de `ProductoConPrecio` en `322f03b`. El resolver tipado se compone cuando el SDL declara `Producto.precio`. Los datos inválidos se enmascaran con el error interno de 002.
-- [x] T004 Evaluar **REFACTOR**. `calcularPrecio()` sigue siendo el único cálculo. El resolver y el futuro filtro `precioMax` pueden usar la misma validación de dominio.
+- [x] T004 Evaluar **REFACTOR**. En el ciclo inicial se conservó `calcularPrecio()` y se preparó la validación de dominio que hoy comparten el resolver y `precioMax`.
 
 ## Dependencias y verificación final
 
@@ -46,3 +46,11 @@ El precio se valida tal como lo calcula el servicio, en pesos enteros y sin redo
 | CA-4 | Un mismo `POST /graphql` con una fila de PostgreSQL obtiene `7360` en `productos` y `producto`. `precioMax: 7360` incluye esa fila y `totalProductos` usa el mismo conjunto filtrado. |
 
 El ciclo de detalle observó RED en `52ffc53` y GREEN en `4e1dc15`. La suite de catálogo y precio pasó 45 de 45. El comando `npm run test:graphql -- tests/graphql/catalogo.test.ts tests/graphql/catalogo-postgres.test.ts` pasó 30 de 30 con PostgreSQL 16.16 descartable. También pasaron `npm run codegen` en dos ejecuciones idénticas y `npm run typecheck`. [Pruebas de catálogo](../../tests/graphql/catalogo.test.ts) · [Pruebas HTTP con PostgreSQL](../../tests/graphql/catalogo-postgres.test.ts).
+
+## Verificación posterior a la auditoría
+
+- **RED A-01 · CA-2 a CA-4** en `bcd129c`. `npm run test:graphql -- tests/graphql/precio.test.ts tests/graphql/catalogo-postgres.test.ts` con PostgreSQL devolvió 1 con cuatro fallos y 23 aprobadas. `0.07 × 100` devolvía `7.000000000000001` en REST y un error en GraphQL. También se aceptaba como entero un componente fraccionario que `Number` perdía al sumarlo a `1`.
+- **GREEN** en `3be6e1c`. El cálculo compartido alinea escalas decimales con `BigInt` y comprueba el resto antes de publicar un `Int`. El servicio conserva la condición de entero exacto mediante un símbolo del dominio que se omite en el JSON REST. El detalle REST y la lista y el detalle GraphQL devuelven `7`. El filtro incluye la fila con máximo `7` y la excluye con `6`. Siguen cubiertos cero, máximo de `Int`, desborde, fracciones y nulabilidad. Pasaron 53 casos de precio y catálogo con PostgreSQL y 14 REST de productos y pedidos.
+- **Refactor** en `dbdcd30`. Se mantuvo el patrón decimal y se cambió `RegExp.exec` por `String.match` para resolver el falso positivo de `CMD-01`. Pasaron 48 casos de catálogo y precio, TypeScript y 45 controles críticos.
+
+El chequeo de composición verifica que el SDL público tiene un solo resolver de `Producto.precio`. El inventario propuesto en P-05 conserva su alcance sobre datos históricos. [Pruebas del contrato](../../tests/graphql/contrato-base.test.ts) · [Verificación integral](../002-endpoint/tasks.md#verificación-posterior-a-la-auditoría).

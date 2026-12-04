@@ -32,3 +32,7 @@
 - `npm run test:graphql` pasó 68 de 68. La selección de transporte, contrato base, CSRF, errores e imágenes de 002 pasó 33 de 33. Con `NODE_ENV=production`, `npm run test:graphql -- tests/graphql/seguridad` pasó 35 de 35 entre 025, 029 y 031.
 - `npm test` pasó 68 GraphQL y 28 REST. `npm run test:seguridad` pasó 55 GraphQL y 29 REST. Las suites REST usaron PostgreSQL 16.16 descartable en loopback, el rol restringido `origen_app` y subidas temporales.
 - `npm run check:security` pasó 43 de 43 controles críticos. También pasaron `npm run typecheck` y `git diff --check`.
+
+## Verificación posterior a la auditoría
+
+`OPERATION_RESOLUTION_FAILURE` recibe un mensaje fijo en producción con el código y estado originales. La prueba de 029 CA-3 cubre la selección ausente y desconocida, el diagnóstico local y la ausencia de ejecuciones. RED `be9da04` observó los dos mensajes originales en producción. GREEN `c6f6593` pasó los 26 casos de 029 y 031. Se repitieron los cuatro CA de 031 en la batería y se observó la diferencia de diagnóstico en el SDL público de ambos perfiles. [Evidencia conjunta](../029-batching/tasks.md#verificación-posterior-a-la-auditoría) · [Sonda HTTP](../../SEGURIDAD-GRAPHQL.md#comprobación-http-posterior-a-la-auditoría).

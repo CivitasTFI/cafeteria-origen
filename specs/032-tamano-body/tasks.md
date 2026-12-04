@@ -34,3 +34,7 @@
 - `npm run test:graphql` pasó 75 de 75. Con `NODE_ENV=production`, `npm run test:graphql -- tests/graphql/seguridad` pasó 42 de 42 entre V25, V29, V31 y V32.
 - `npm test` pasó 75 GraphQL y 28 REST. `npm run test:seguridad` pasó 62 GraphQL y 29 REST. Las suites REST usaron PostgreSQL 16.16 descartable en loopback, el rol restringido `origen_app` y subidas temporales.
 - `npm run check:security` pasó 45 de 45 controles críticos, incluidos `V32-01` y `V32-02`. También pasaron `npm run typecheck` y `git diff --check`.
+
+## Verificación posterior a la auditoría
+
+La batería volvió a verificar los tres CA, incluido el exceso sin `Content-Length`, la precedencia sobre batching y el tope de 512 KiB en ambas rutas REST. Una sonda HTTP del SDL público en desarrollo y producción observó `200` con 102 400 bytes y `413 BAD_USER_INPUT` al superar ese límite en un byte. [Resultados integrales](../002-endpoint/tasks.md#verificación-posterior-a-la-auditoría) · [Sonda HTTP](../../SEGURIDAD-GRAPHQL.md#comprobación-http-posterior-a-la-auditoría).

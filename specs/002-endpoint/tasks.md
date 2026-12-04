@@ -30,7 +30,7 @@ Las tareas empiezan después de la aprobación de 002. Registrar cada test por s
 ## Dependencias y verificación final
 
 - [x] T014 Verificar el montaje completo con `npm run codegen`, `npm run typecheck`, `npm test`, `npm run test:seguridad` y `npm run check:security`. Registrar los resultados de Docker y la evidencia de los CA. Documentar las regresiones REST y la coordinación de las rutas que quedan para el corte final.
-- Mantener pendientes los resultados de pruebas, commits, bitácora y sesiones de agentes hasta que exista la ejecución correspondiente.
+- Las ejecuciones y sus commits se registran abajo. Las exportaciones de sesiones corresponden a la entrega final.
 
 ## Evidencia de ejecución
 
@@ -46,3 +46,22 @@ Las tareas empiezan después de la aprobación de 002. Registrar cada test por s
 - **REFACTOR y cierre de 002**. Las fixtures llaman directamente a la fábrica y al validador implementados. Pasaron `npm run codegen`, `npm run typecheck`, `npm test` (33 GraphQL y 28 REST), `npm run test:seguridad` (20 GraphQL y 29 REST), `npm run check:security` (37/37), `npm run test:compose` (3/3) y `git diff --check`. La salida de Codegen y el lockfile coincidieron con los registrados en Git.
 - **Cierre de CA-2**. La ejecución conjunta de las pruebas de 029, 032 e imágenes pasó 29 de 29. Un objeto UTF-8 de 102 400 bytes llega al resolver una vez. Un arreglo de ese tamaño recibe `400 BAD_USER_INPUT` de V29. Con 102 401 bytes, ambas formas reciben `413 BAD_USER_INPUT` de V32. Todas las solicitudes rechazadas registran cero llamadas a Apollo, contexto y resolvers. [Evidencia de V29](../029-batching/tasks.md#evidencia-de-ejecución) · [Evidencia de V32](../032-tamano-body/tasks.md#evidencia-de-ejecución).
 - **Integración pendiente**. El panel REST usa `/api/admin/subir-archivo` durante la transición. El retiro del alias se coordina con 010 y la migración del panel.
+
+## Verificación posterior a la auditoría
+
+| Corrección | RED observado | GREEN y regresiones |
+|---|---|---|
+| M-01 · CA-4 · Lectura de cookies | `37d4d0c`. Cuatro fallos y 20 aprobadas al ejecutar `npm run test:graphql -- tests/graphql/csrf.test.ts tests/graphql/catalogo-postgres.test.ts` con PostgreSQL. GraphQL y REST devolvían `500` por una cookie ilegible. | `57fc0ec`. La cookie ajena se descarta y la sesión válida se reconoce. Una cookie de sesión ilegible, incluso como última aparición del nombre, deja al visitante anónimo. Pasaron 35 casos de CSRF, catálogo PostgreSQL, contrato e imágenes, 28 REST y la batería de seguridad. |
+| M-02 · CA-4 · Contexto CSRF | `8982fbe`. Dos fallos y 12 aprobadas en `npm run test:graphql -- tests/graphql/csrf.test.ts tests/graphql/csrf-caducidad.test.ts`. Una petición con dos selecciones produjo dos tokens y dos cookies. El reloj de la prueba mostró que un contexto abandonado permanecía vencido en el store. | `a21bd06`. Se reutiliza un token dentro de la petición. El siguiente cliente anónimo recibe su propio contexto. Un barrido retira los tokens caducados y conserva los vigentes. Pasaron 64 casos de CSRF, imágenes y seguridad GraphQL, 6 de autenticación y 29 de seguridad REST. |
+| M-03 · CA-6 · Tipos y composición | Ampliación de cobertura de comportamiento existente en `43a2c94`. | `contrato-base.test.ts` genera los tipos con la configuración real en un directorio temporal, compara el contenido y verifica que `Producto.precio` se registre una sola vez. Dos ejecuciones de `npm run codegen` dieron la misma huella SHA-256 y coincidieron con el archivo versionado. Pasó `npm run typecheck`. |
+
+| Verificación integral | Resultado |
+|---|---|
+| `npm run test:graphql` con `ORIGEN_CATALOGO_TEST_PORT` y `ORIGEN_CATALOGO_TEST_PASSWORD` | 145 aprobadas, incluidas las 13 de PostgreSQL. Se usó PostgreSQL 16.16 descartable en loopback con `origen_app`. |
+| `npm test` | 132 GraphQL y 28 REST aprobadas. Las 13 GraphQL con PostgreSQL se ejecutaron en el comando dedicado. |
+| `npm run test:seguridad` | 69 GraphQL y 29 REST aprobadas. |
+| `npm run test:graphql -- tests/graphql/seguridad tests/graphql/errores.test.ts tests/graphql/catalogo.test.ts tests/graphql/precio.test.ts` con `NODE_ENV=production` | 95 aprobadas. |
+| `npm run check:security`, `npm run codegen`, `npm run typecheck` y `git diff --check` | 45 controles críticos aprobados, generación reproducible y comprobaciones de tipos y diff aprobadas. |
+| `npm run test:compose` | 3 de 3 con Compose 5.1.3. Lockfile ausente e incompatible rechazados. App y base saludables en el arranque válido. |
+
+La sonda HTTP local del perfil efectivo registró `HttpOnly` y `SameSite=Lax` en las cookies de sesión y contexto, con `Secure` en producción. También volvió a comprobar CA-2. [Sonda HTTP](../../SEGURIDAD-GRAPHQL.md#comprobación-http-posterior-a-la-auditoría)

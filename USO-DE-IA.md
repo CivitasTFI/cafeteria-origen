@@ -15,7 +15,7 @@ Completar al menos cinco entradas con experiencias reales y referencias verifica
 - **Qué error, deficiencia o riesgo se detectó**. En el primer intento de GREEN, tres rechazos devolvieron HTTP 403 con `INTERNAL_SERVER_ERROR`. El formateador perdió el código público cuando Apollo envolvió el error del guardia.
 - **Cómo se detectó**. `npm run test:graphql -- tests/graphql/csrf.test.ts tests/graphql/errores.test.ts` comparó el sobre y encontró el código incorrecto.
 - **Cómo se corrigió**. El formateador reconoce el error público directo o en `originalError`. Los 12 casos del ciclo pasaron al repetir el comando.
-- **Referencias a tests, commits, PR o sesiones**. RED `6796264`, GREEN `2658b84` y [evidencia de 002](specs/002-endpoint/tasks.md#evidencia-de-ejecución).
+- **Referencias a tests, commits, PR o sesiones**. RED `8cd8635`, GREEN `335739d` y [evidencia de 002](specs/002-endpoint/tasks.md#evidencia-de-ejecución).
 
 ## Entrada 2
 
@@ -120,3 +120,16 @@ Completar al menos cinco entradas con experiencias reales y referencias verifica
 - **Cómo se detectó**. El primer ciclo verificó la selección y el conteo juntos con un contador de SQL. El segundo RED hizo visible la ausencia de `producto` en el SDL público al ejecutar lista y detalle por HTTP.
 - **Cómo se corrigió**. Lista y total comparten la selección por filtro dentro de una petición. El servicio compara el precio validado antes de contar y paginar. Con los importes `NUMERIC` de PostgreSQL, ambas consultas devolvieron `7360`. Una fila con un precio inválido produjo el error interno genérico y la nulabilidad prevista.
 - **Referencias a tests, commits, PR o sesiones**. RED `c0cd1de` y `52ffc53`, GREEN `f69a1ec` y `4e1dc15`. [Evidencia de 003](specs/003-catalogo/tasks.md#evidencia-de-ejecución) · [Integración de 004](specs/004-precio/tasks.md#integración-con-el-catálogo-público).
+
+## Entrada 10 — Correcciones posteriores a la auditoría
+
+- **Fecha**. 2026-12-04.
+- **Integrante responsable**. Homero.
+- **Agente utilizado**. Codex.
+- **Funcionalidad o vulnerabilidad**. Precio, representabilidad del catálogo, contexto de sesión y CSRF, y mensajes públicos de selección de operación.
+- **Qué se solicitó al agente**. Reproducir los defectos con TDD, corregirlos y acreditar el orden real y la salida de Codegen manteniendo la rama local.
+- **Qué produjo**. Cinco ciclos RED/GREEN, pruebas sobre PostgreSQL descartable y una sonda HTTP de ambos perfiles con el SDL público.
+- **Qué error, deficiencia o riesgo se detectó**. El checker interpretó `RegExp.exec` del analizador decimal como una llamada a un comando. La primera prueba de reproducibilidad excedió su tiempo al cargar Codegen dentro de Vitest. El intento con `tsx` en el subproceso falló al consultar los datos de usuario del entorno Windows.
+- **Cómo se detectó**. `npm run check:security` señaló `CMD-01` en `src/catalogo.ts`. `contrato-base.test.ts` registró primero el vencimiento y luego `uv_os_get_passwd` en el cargador de `tsx`. Estos incidentes quedaron fuera de la evidencia RED funcional.
+- **Cómo se corrigió**. Se empleó `String.match` con la misma expresión y el checker volvió a 45/45. La prueba de Codegen ejecuta Node 22 sobre la configuración vigente y genera el archivo en un directorio temporal. La comprobación de perfiles registra estados y atributos de cookies sin guardar sus valores.
+- **Referencias a tests, commits, PR o sesiones**. Cobertura `43a2c94`, refactor `dbdcd30`. [Precio](specs/004-precio/tasks.md#verificación-posterior-a-la-auditoría) · [Resultados integrales](specs/002-endpoint/tasks.md#verificación-posterior-a-la-auditoría) · [Sonda HTTP](SEGURIDAD-GRAPHQL.md#comprobación-http-posterior-a-la-auditoría).

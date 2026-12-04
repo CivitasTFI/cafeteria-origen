@@ -31,3 +31,7 @@
 - `npm run test:graphql` pasó 56 de 56. Con `NODE_ENV=production`, `npm run test:graphql -- tests/graphql/seguridad/batching.test.ts tests/graphql/seguridad/introspeccion.test.ts` pasó 23 de 23.
 - `npm test` pasó 56 casos GraphQL y 28 REST. `npm run test:seguridad` pasó 43 GraphQL y 29 REST. Las suites REST usaron PostgreSQL 16.16 descartable en loopback, el rol restringido `origen_app` y subidas temporales.
 - `npm run check:security` pasó 41 de 41 controles críticos, incluidos `V29-01` y `V29-02`. También pasaron `npm run typecheck` y `git diff --check`.
+
+## Verificación posterior a la auditoría
+
+El ciclo B-01 complementa CA-3. `npm run test:graphql -- tests/graphql/seguridad/batching.test.ts tests/graphql/seguridad/sugerencias.test.ts` devolvió 1 en `be9da04` con dos fallos y 24 aprobadas. En producción, la selección ausente o desconocida conservaba el diagnóstico original de Apollo. En `c6f6593` pasaron los 26 casos. El mensaje público es «No se pudo seleccionar la operación GraphQL.» y se conservan `400 OPERATION_RESOLUTION_FAILURE` y cero ejecuciones. Desarrollo conserva el diagnóstico local. La sonda HTTP recibió `400 BAD_USER_INPUT` ante un arreglo en ambos perfiles. [Política de mensajes 031](../031-sugerencias/tasks.md#verificación-posterior-a-la-auditoría) · [Sonda HTTP](../../SEGURIDAD-GRAPHQL.md#comprobación-http-posterior-a-la-auditoría).

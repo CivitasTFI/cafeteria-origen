@@ -31,3 +31,7 @@
 - `npm run test:graphql` pasó 42 de 42. `npm test` pasó 42 GraphQL y 28 REST. `npm run test:seguridad` pasó 29 GraphQL y 29 REST. Las suites REST usaron PostgreSQL 16.16 descartable en loopback con el rol restringido `origen_app`.
 - `npm run check:security` pasó 39 de 39 controles críticos, incluidos `V25-01` y `V25-02`. También pasó `npm run typecheck`.
 - Con `node --import tsx -` se verificó la fábrica por defecto, usando el SDL de 002 y Supertest en loopback. La introspección respondió 200 en desarrollo y 400 con `GRAPHQL_VALIDATION_FAILED` en producción. El POST válido respondió 200 y GET respondió 405 con `Allow: POST` en los dos entornos.
+
+## Verificación posterior a la auditoría
+
+Se repitieron los tres CA en la batería de seguridad. `perfil-efectivo.test.ts`, incorporada en `43a2c94`, verifica la fábrica por defecto con el SDL público y `NODE_ENV` sin pasar un perfil de instancia. La sonda HTTP local recibió `200` con metadatos en desarrollo y `400 GRAPHQL_VALIDATION_FAILED` sin metadatos en producción. En ambos perfiles la consulta legítima respondió `200` y GET devolvió `405` con `Allow: POST`. [Prueba de perfil](../../tests/graphql/seguridad/perfil-efectivo.test.ts) · [Sonda HTTP](../../SEGURIDAD-GRAPHQL.md#comprobación-http-posterior-a-la-auditoría).
