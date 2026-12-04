@@ -63,6 +63,8 @@ npm run typecheck
 npm run test:graphql
 ```
 
+La proyección `Producto.precio: Int!` consume el precio calculado por el servicio de catálogo y se verifica con el esquema de prueba de 002. Al integrar el catálogo público de 003, `precioMax` usará la misma validación. [Precio de dominio](specs/004-precio/tasks.md) · [Catálogo](specs/003-catalogo/plan.md).
+
 `npm test` y `npm run test:seguridad` también ejecutan las suites REST. Para correrlas sin Docker, usá una instancia PostgreSQL 16 descartable en loopback con la base `origen`. Ejecutá `docker/initdb/01-esquema.sql` y `docker/initdb/02-usuario-aplicacion.sql` en ese orden con el rol propietario. El segundo script usa la variable `DB_PASSWORD` para configurar el rol restringido `origen_app`.
 
 Configurá `DB_HOST=127.0.0.1`, el `DB_PORT` de la instancia de prueba, `DB_NAME=origen`, `DB_USER=origen_app`, `DB_PASSWORD`, `ADMIN_PASSWORD` y un `UPLOADS_DIR` temporal.

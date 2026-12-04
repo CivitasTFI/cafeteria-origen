@@ -94,3 +94,16 @@ Completar al menos cinco entradas con experiencias reales y referencias verifica
 - **Cómo se detectó**. La prueba midió el JSON serializado con `Buffer.byteLength`. En RED, el objeto excedido llegó al resolver con y sin `Content-Length` y el arreglo excedido recibió `400` de batching.
 - **Cómo se corrigió**. Se configuró el límite numérico sólo en el parser de GraphQL y se reutilizó el sobre HTTP para `entity.too.large`. La prueba conjunta de 029, 032 e imágenes pasó 29 de 29.
 - **Referencias a tests, commits, PR o sesiones**. RED `b14d357`, GREEN `b89e889` y [evidencia de V32](specs/032-tamano-body/tasks.md#evidencia-de-ejecución).
+
+## Entrada 8 — Precio de dominio
+
+- **Fecha**. 2026-12-04.
+- **Integrante responsable**. Homero.
+- **Agente utilizado**. Codex.
+- **Funcionalidad o vulnerabilidad**. 004, proyección GraphQL del precio de dominio.
+- **Qué se solicitó al agente**. Verificar y validar el precio en pesos enteros con TDD, reutilizar `calcularPrecio()` y respetar la integración de catálogo asignada a 003.
+- **Qué produjo**. Pruebas con el SDL de test, un validador de `ProductoConPrecio` y un resolver tipado compuesto por la fábrica de 002.
+- **Qué error, deficiencia o riesgo se detectó**. La resolución por defecto publicaba importes de filas inválidas cuando el cálculo daba un entero. Por ejemplo, un dato de precio ausente terminaba tratándose como cero al calcular.
+- **Cómo se detectó**. El RED de `tests/graphql/precio.test.ts` mostró diez fallos de validación y propagación del error, con el cálculo REST de productos y pedidos como regresión.
+- **Cómo se corrigió**. Se validaron los componentes persistidos y el resultado de `calcularPrecio()` al proyectar el campo. Se mantuvo el cálculo del servicio y la prueba HTTP con una fila real de PostgreSQL confirmó el mismo precio en la lista y el detalle de test.
+- **Referencias a tests, commits, PR o sesiones**. RED `71d707e`, GREEN `322f03b` y [evidencia de F3](specs/004-precio/tasks.md#evidencia-de-ejecución).

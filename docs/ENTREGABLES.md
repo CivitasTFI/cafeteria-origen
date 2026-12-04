@@ -16,7 +16,7 @@ Marcar cada punto cuando se haya revisado su evidencia. La presencia de una plan
   - [x] Verificar transporte, subida, sesión y CSRF, build, composición y errores de 002. [Evidencia de CA-1 y CA-3 a CA-7](../specs/002-endpoint/tasks.md#evidencia-de-ejecución).
   - [x] Acreditar CA-2 con la frontera de 100 KiB y la precedencia sobre batching. [Evidencia conjunta de 029 y 032](../specs/002-endpoint/tasks.md#evidencia-de-ejecución).
 - [ ] **F2** · [Catálogo y filtros](../specs/003-catalogo/spec.md). Verificar filtros por tipo, origen, texto y precio máximo con SQL parametrizado, y `null` para un producto inexistente.
-- [ ] **F3** · [Precio de dominio](../specs/004-precio/spec.md). Exponer el resultado de `calcularPrecio()` como precio del dominio.
+- [x] **F3** · [Precio de dominio](../specs/004-precio/spec.md). Precio calculado y validado en el esquema de prueba. La incorporación a las consultas públicas corresponde a 003. [Evidencia TDD](../specs/004-precio/tasks.md#evidencia-de-ejecución).
 - [ ] **F4** · [Creación de pedidos](../specs/005-crear-pedido/spec.md). Crear en `PENDIENTE` con mesa opcional, validación de 1–20 ítems y cantidades enteras de 1–20, precio y total en servidor y transacción. Verificar `BAD_USER_INPUT` ante mesas o productos inexistentes.
 - [ ] **F5** · [Seguimiento de pedidos](../specs/006-seguimiento/spec.md). Consultar por ID el estado, los ítems y el total de un pedido sin exigir sesión.
 - [ ] **F6** · [Cola de la barra y transiciones](../specs/007-cola/spec.md). Reservar la cola y el cambio de estado al personal según el contrato y verificar `PENDIENTE → EN_PREPARACION → LISTO → ENTREGADO` y la cancelación sólo desde `PENDIENTE`.
