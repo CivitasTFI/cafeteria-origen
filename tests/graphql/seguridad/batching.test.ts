@@ -110,5 +110,16 @@ describe.each(['development', 'production'])('029 · perfil %s', nodeEnv => {
     expect(respuesta.body).not.toHaveProperty('data');
     expect(estado.mock.calls.length, 'ejecuciones de la consulta').toBe(0);
     expect(guardar.mock.calls.length, 'ejecuciones de la mutación').toBe(0);
+    if (nodeEnv === 'production') {
+      expect(respuesta.body).toEqual({
+        errors: [{
+          message: 'No se pudo seleccionar la operación GraphQL.',
+          extensions: { code: 'OPERATION_RESOLUTION_FAILURE' },
+        }],
+      });
+    } else {
+      const detalleLocal = operationName ?? 'operation name';
+      expect(respuesta.body.errors[0].message).toContain(detalleLocal);
+    }
   });
 });
