@@ -121,6 +121,17 @@ describe.skipIf(puerto === undefined && clave === undefined)('003 · integració
     expect(consultas.mock.calls[0][0]).not.toContain(texto);
   });
 
+  test('002 CA-4 y 003 CA-1 · una cookie ajena ilegible no interrumpe la carta pública', async () => {
+    const preferencia = encodeURIComponent('café').slice(0, -1);
+    const respuesta = await request(aplicacion.http).post('/graphql').set('Cookie', `preferencia=${preferencia}`).send({
+      query: 'query Carta($filtro: FiltroProductos) { productos(filtro: $filtro, limit: 1) { id precio } }',
+      variables: { filtro: { tipo: 'EXPRESO', origen: 'Colombia', texto: etiqueta } },
+    });
+
+    expect.soft(respuesta.status).toBe(200);
+    expect(respuesta.body).toEqual({ data: { productos: [{ id: String(porNombre), precio: 7360 }] } });
+  });
+
   test('004 CA-4 · publica el mismo precio en lista y detalle del catálogo real', async () => {
     const { rows: [componentes] } = await cliente.query<Pick<Producto, 'precio_base' | 'precio_por_gramo'>>(
       'SELECT precio_base, precio_por_gramo FROM productos WHERE id = $1', [porNombre],

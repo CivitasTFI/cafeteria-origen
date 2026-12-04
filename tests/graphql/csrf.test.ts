@@ -66,6 +66,23 @@ test('002 CA-4 · reconoce la sesión del TP4 y permite lectura sin token', asyn
   expect(cliente.body).toEqual({ data: { identidad: 'prueba-csrf', csrfToken: await tokenDeSesion() } });
 });
 
+const valorIncompleto = encodeURIComponent('café').slice(0, -1);
+
+test.each([
+  { caso: 'conserva la sesión válida junto a una cookie ajena ilegible', cabecera: `${cookie}; preferencia=${valorIncompleto}`, identidad: 'prueba-csrf', estadoRest: 200 },
+  { caso: 'trata una cookie de sesión ilegible como anónima', cabecera: `sid=${valorIncompleto}`, identidad: null, estadoRest: 401 },
+  { caso: 'trata una última cookie de sesión ilegible como anónima', cabecera: `${cookie}; sid=${valorIncompleto}`, identidad: null, estadoRest: 401 },
+])('002 CA-4 · $caso', async ({ cabecera, identidad: esperada, estadoRest }) => {
+  const http = request(aplicacion.http);
+  const respuesta = await http.post('/graphql').set('Cookie', cabecera).send({ query: 'query Identidad { identidad }' });
+  expect.soft(respuesta.status).toBe(200);
+  expect.soft(respuesta.body).toEqual({ data: { identidad: esperada } });
+
+  const rest = await http.get('/api/auth/yo').set('Cookie', cabecera);
+  expect(rest.status).toBe(estadoRest);
+  if (esperada !== null) expect(rest.body.usuario.username).toBe(esperada);
+});
+
 test('002 CA-4 · emite una cookie anónima y comparte el token con REST', async () => {
   const http = request.agent(aplicacion.http);
   const graphql = await http.post('/graphql').set('Origin', origen).send({ query: 'query Token { csrfToken }' });
