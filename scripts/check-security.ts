@@ -583,6 +583,30 @@ const CONTROLES: Control[] = [
     patron: /^\s*USER\s+\w+/m,
     critico: false,
   },
+
+  // -------------------------------------------------------------------------
+  // 8. GRAPHQL
+  // -------------------------------------------------------------------------
+  {
+    id: 'V25-01',
+    categoria: 'GraphQL',
+    titulo: 'La introspección está deshabilitada en producción',
+    detalle: 'Configurar introspection según el modo de la aplicación al crear Apollo Server.',
+    tipo: 'presente',
+    archivos: ['src/graphql/index.ts'],
+    patron: /\bintrospection\s*:\s*nodeEnv\s*!==\s*['"]production['"]/,
+    critico: true,
+  },
+  {
+    id: 'V25-02',
+    categoria: 'GraphQL',
+    titulo: 'Apollo no ofrece una página interactiva',
+    detalle: 'Agregar ApolloServerPluginLandingPageDisabled() a los plugins de Apollo Server.',
+    tipo: 'presente',
+    archivos: ['src/graphql/index.ts'],
+    patron: /\bplugins\s*:\s*\[[^\]]*\bApolloServerPluginLandingPageDisabled\s*\(/,
+    critico: true,
+  },
 ];
 
 /* ============================== evaluación ============================== */
