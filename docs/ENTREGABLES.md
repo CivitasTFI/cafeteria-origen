@@ -14,7 +14,7 @@ Marcar cada punto cuando se haya revisado su evidencia. La presencia de una plan
 
 - [ ] **F1** · [Endpoint y transporte GraphQL](../specs/002-endpoint/spec.md). Verificar que las operaciones de negocio usen `POST /graphql`, que las mutaciones por GET se rechacen y que sigan disponibles el healthcheck y la subida REST.
   - [x] Verificar transporte, subida, sesión y CSRF, build, composición y errores de 002. [Evidencia de CA-1 y CA-3 a CA-7](../specs/002-endpoint/tasks.md#evidencia-de-ejecución).
-  - [ ] Completar CA-2 con las pruebas de [029](../specs/029-batching/spec.md) y [032](../specs/032-tamano-body/spec.md).
+  - [ ] Completar CA-2 con el límite de 100 KiB y su precedencia en [032](../specs/032-tamano-body/spec.md). [V29 ya acredita el rechazo de arreglos](../specs/029-batching/tasks.md#evidencia-de-ejecución).
 - [ ] **F2** · [Catálogo y filtros](../specs/003-catalogo/spec.md). Verificar filtros por tipo, origen, texto y precio máximo con SQL parametrizado, y `null` para un producto inexistente.
 - [ ] **F3** · [Precio de dominio](../specs/004-precio/spec.md). Exponer el resultado de `calcularPrecio()` como precio del dominio.
 - [ ] **F4** · [Creación de pedidos](../specs/005-crear-pedido/spec.md). Crear en `PENDIENTE` con mesa opcional, validación de 1–20 ítems y cantidades enteras de 1–20, precio y total en servidor y transacción. Verificar `BAD_USER_INPUT` ante mesas o productos inexistentes.
@@ -35,7 +35,7 @@ Marcar cada punto cuando se haya revisado su evidencia. La presencia de una plan
 - [ ] **V26** · [Abuso de alias](../specs/026-alias-y-login/spec.md).
 - [ ] **V27** · [Consultas profundas](../specs/027-profundidad/spec.md).
 - [ ] **V28** · [Consultas costosas](../specs/028-complejidad/spec.md).
-- [ ] **V29** · [Batching sin límite](../specs/029-batching/spec.md).
+- [x] **V29** · [Batching sin límite](../specs/029-batching/spec.md) · [Evidencia TDD](../specs/029-batching/tasks.md#evidencia-de-ejecución).
 - [ ] **V30** · [Ausencia de autorización por campo](../specs/030-autorizacion-por-campo/spec.md).
 - [ ] **V31** · [Mensajes que revelan el esquema](../specs/031-sugerencias/spec.md).
 - [ ] **V32** · [Tamaño de petición sin límite](../specs/032-tamano-body/spec.md).

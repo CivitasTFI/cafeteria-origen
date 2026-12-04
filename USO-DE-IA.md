@@ -58,13 +58,13 @@ Completar al menos cinco entradas con experiencias reales y referencias verifica
 
 ## Entrada 5 — Vulnerabilidad GraphQL (25–32)
 
-- **Fecha**. Pendiente.
-- **Integrante responsable**. Pendiente.
-- **Agente utilizado**. Pendiente.
-- **Funcionalidad o vulnerabilidad**. Pendiente.
-- **Qué se solicitó al agente**. Pendiente.
-- **Qué produjo**. Pendiente.
-- **Qué error, deficiencia o riesgo se detectó**. Pendiente.
-- **Cómo se detectó**. Pendiente.
-- **Cómo se corrigió**. Pendiente.
-- **Referencias a tests, commits, PR o sesiones**. Pendiente.
+- **Fecha**. 2026-12-04.
+- **Integrante responsable**. Homero.
+- **Agente utilizado**. Codex.
+- **Funcionalidad o vulnerabilidad**. V29, rechazo temprano de batching HTTP.
+- **Qué se solicitó al agente**. Cubrir los tres criterios de 029 con TDD, conservar las regresiones de 002 y V25 y documentar el avance de 002 CA-2.
+- **Qué produjo**. Pruebas de transporte con Supertest, el guardia de forma raíz y los controles de V29 en el checker y la batería de seguridad.
+- **Qué error, deficiencia o riesgo se detectó**. En el primer RED, Vitest imprimió la cookie y el token CSRF efímeros de la fixture al detallar las llamadas a Apollo.
+- **Cómo se detectó**. El diagnóstico del espía incluyó las cabeceras de las peticiones de prueba.
+- **Cómo se corrigió**. Las aserciones comparan conteos de invocación. Al repetir RED se observaron los mismos seis fallos y ocho casos aprobados con diagnósticos de conteo. Se registró la prueba con ese ajuste.
+- **Referencias a tests, commits, PR o sesiones**. RED `471f59d`, GREEN `61d2c14` y [evidencia de V29](specs/029-batching/tasks.md#evidencia-de-ejecución).

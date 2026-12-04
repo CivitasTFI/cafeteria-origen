@@ -52,12 +52,12 @@ Completar cada reflexión con observaciones reales de localhost y referencias a 
 
 [Especificación 029](specs/029-batching/spec.md)
 
-- **Qué es la vulnerabilidad**. Pendiente.
-- **Cómo se observó en localhost**. Pendiente.
-- **Qué riesgo representa**. Pendiente.
-- **Cómo se corrigió**. Pendiente.
-- **Qué test la verifica**. Pendiente.
-- **Qué cambiaría en un proyecto real**. Pendiente.
+- **Qué es la vulnerabilidad**. Con batching HTTP habilitado, una sola petición con un arreglo de solicitudes GraphQL puede iniciar varias ejecuciones.
+- **Cómo se observó en localhost**. En RED, Apollo ya rechazaba los arreglos con `400 BAD_REQUEST`, después de crear el contexto. Los resolvers registraron cero invocaciones.
+- **Qué riesgo representa**. El rechazo tardío consume trabajo de preparación para solicitudes que están fuera del contrato. Si se habilitara batching, una petición también podría multiplicar el trabajo de ejecución.
+- **Cómo se corrigió**. El router de GraphQL rechaza los arreglos JSON de nivel raíz después del parser y antes de Apollo. Devuelve `400 BAD_USER_INPUT` con el mensaje público de 029. Apollo mantiene `allowBatchedHttpRequests: false` explícito.
+- **Qué test la verifica**. CA-1 mide cero llamadas a Apollo, al contexto y a los resolvers, incluida la mutación de prueba. CA-2 y CA-3 verifican los campos, alias, variables y selección válidos. [Resultados RED y GREEN](specs/029-batching/tasks.md#evidencia-de-ejecución).
+- **Qué cambiaría en un proyecto real**. Mediría los rechazos del transporte por motivo con un contador agregado que omita el contenido de las peticiones.
 
 ## 30. Ausencia de autorización por campo
 
