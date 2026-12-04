@@ -94,6 +94,30 @@ test('002 CA-4 · emite una cookie anónima y comparte el token con REST', async
   expect(rest.body.token).toBe(graphql.body.data.csrfToken);
 });
 
+test('002 CA-4 · comparte un solo contexto y token entre selecciones anónimas', async () => {
+  const http = request(aplicacion.http);
+  const pedir = () => http.post('/graphql').set('Origin', origen)
+    .send({ query: 'query Tokens { primero: csrfToken segundo: csrfToken }' }).expect(200);
+  const respuesta = await pedir();
+  const { primero, segundo } = respuesta.body.data;
+  const cookies: unknown = respuesta.headers['set-cookie'];
+  const contextos = Array.isArray(cookies)
+    ? cookies.filter((valor: unknown): valor is string => typeof valor === 'string' && valor.startsWith('csrf_ctx='))
+    : [];
+
+  expect.soft(typeof primero === 'string' && primero === segundo).toBe(true);
+  expect.soft(contextos.length).toBe(1);
+  expect(respuesta.headers['cache-control']).toBe('no-store');
+
+  const contexto = contextos.at(-1)?.split(';', 1)[0];
+  if (!contexto) throw new Error('Falta la cookie de contexto anónimo.');
+  const rest = await http.get('/api/csrf-token').set('Cookie', contexto).expect(200);
+  expect.soft(rest.body.token === primero).toBe(true);
+
+  const otra = await pedir();
+  expect(otra.body.data.primero !== primero).toBe(true);
+});
+
 test('002 CA-4 · permite el login aislado de la operación seleccionada', async () => {
   const respuesta = await request(aplicacion.http).post('/graphql').set('Origin', origen).send({
     query: 'mutation Acceder { ingreso: login } mutation Guardar { guardar }',
