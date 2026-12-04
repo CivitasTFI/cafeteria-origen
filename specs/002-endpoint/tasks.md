@@ -25,11 +25,11 @@ Las tareas empiezan después de la aprobación de 002. Registrar cada test por s
 - [x] T010 [US3] **GREEN CA-5**. Copiar el lockfile antes de `npm ci` y conservar los archivos de arranque. Repetir la prueba de instalación y verificar `docker compose build app`, `docker compose up -d`, `docker compose ps`, salud, GraphQL y las versiones instaladas.
 - [ ] T011 [US1] **RED CA-2**. Vincular los casos `029 CA-1 · rechaza arrays antes de Apollo`, `032 CA-1 · admite exactamente 100 KiB` y `032 CA-2 · rechaza un byte adicional antes de Apollo`. Cada caso se ejecuta antes del cambio de su propia spec.
 - [ ] T012 [US1] **GREEN CA-2**. Registrar las pruebas verdes de 029 y 032 y repetirlas juntas contra el montaje final. El rechazo por tamaño y batching conserva códigos y precedencia.
-- [ ] T013 Aplicar **REFACTOR** si está justificado, repetir las pruebas del ciclo y registrar la fase por separado.
+- [x] T013 Aplicar **REFACTOR** si está justificado, repetir las pruebas del ciclo y registrar la fase por separado.
 
 ## Dependencias y verificación final
 
-- [ ] T014 Verificar el montaje completo con `npm run codegen`, `npm run typecheck`, `npm test`, `npm run test:seguridad` y `npm run check:security`. Registrar los resultados de Docker y la evidencia de los CA. Documentar las regresiones REST y la coordinación de las rutas que quedan para el corte final.
+- [x] T014 Verificar el montaje completo con `npm run codegen`, `npm run typecheck`, `npm test`, `npm run test:seguridad` y `npm run check:security`. Registrar los resultados de Docker y la evidencia de los CA. Documentar las regresiones REST y la coordinación de las rutas que quedan para el corte final.
 - Mantener pendientes los resultados de pruebas, commits, bitácora y sesiones de agentes hasta que exista la ejecución correspondiente.
 
 ## Evidencia de ejecución
@@ -43,3 +43,5 @@ Las tareas empiezan después de la aprobación de 002. Registrar cada test por s
 - **GREEN CA-3**. El mismo comando pasó 8/8. Ambas rutas guardaron y sirvieron el PNG de 512 KiB con un JSON mayor a 100 KiB. Un byte adicional obtuvo 413 y los casos inválidos no escribieron archivos. Pasaron `npm run typecheck`, `npm test`, `npm run test:seguridad` y `npm run check:security`. La comprobación conjunta con el límite definitivo de GraphQL corresponde a 032.
 - **RED CA-5**. `npm run test:compose` devolvió 1 (2 fallaron, 1 pasó). `docker compose build app` terminó con código 0 en las copias con lockfile ausente e incompatible. El control con lockfile válido inició app y PostgreSQL saludables y verificó salud, `csrfToken` y las tres versiones fijadas en el contenedor.
 - **GREEN CA-5**. El mismo comando pasó 3/3. El build sin lockfile falló en `COPY` y `npm ci` rechazó el lockfile que omitía GraphQL. Con el lockfile válido, `docker compose up -d --wait` y `docker compose ps` mostraron app y PostgreSQL saludables. Salud y `csrfToken` obtuvieron 200. Las versiones instaladas en el contenedor fueron Apollo 4.13.0, GraphQL 16.14.2 y Express 4.22.3. En el host, `npm ci` conservó el lockfile y pasaron Codegen y TypeScript.
+- **REFACTOR y cierre de 002**. Las fixtures llaman directamente a la fábrica y al validador implementados. Pasaron `npm run codegen`, `npm run typecheck`, `npm test` (33 GraphQL y 28 REST), `npm run test:seguridad` (20 GraphQL y 29 REST), `npm run check:security` (37/37), `npm run test:compose` (3/3) y `git diff --check`. La salida de Codegen y el lockfile coincidieron con los registrados en Git.
+- **Integración pendiente**. CA-2 espera el rechazo de arreglos previo a Apollo en 029 y el tope de 100 KiB en 032. Durante la transición, el parser GraphQL conserva 1 MiB y el panel REST usa `/api/admin/subir-archivo`. El retiro del alias se coordina con 010 y la migración del panel.

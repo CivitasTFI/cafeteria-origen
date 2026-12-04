@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 import { crearServidorGraphQL } from '../../src/graphql';
 import type { ContextoGraphQL } from '../../src/graphql/contexto';
-import * as errores from '../../src/graphql/errores';
+import { validarEntrada } from '../../src/graphql/errores';
 import { montarAplicacion } from './servidor-prueba';
 
 const esquemaCantidad = z.number().int().min(1).max(20);
@@ -24,10 +24,7 @@ test('002 CA-7 · comunica el rechazo de Zod antes de invocar el servicio', asyn
     modulos: [{
       Mutation: {
         login: (_padre, { cantidad }: { cantidad: number }) => {
-          // La base de este ciclo ya valida con Zod y carece del contrato de errores públicos.
-          const validada = 'validarEntrada' in errores
-            ? errores.validarEntrada(esquemaCantidad, cantidad, mensajeCantidad)
-            : esquemaCantidad.parse(cantidad);
+          const validada = validarEntrada(esquemaCantidad, cantidad, mensajeCantidad);
           return servicio(validada);
         },
       },
