@@ -1,3 +1,33 @@
 type Query {
   csrfToken: String!
 }
+
+enum TipoProducto { EXPRESO FILTRADO PASTELERIA }
+
+type Variedad {
+  nombre: String!
+  descripcion: String!
+}
+
+type Producto {
+  id: ID!
+  tipo: TipoProducto!
+  nombre: String!
+  tamanio: String
+  gramosCafe: Int
+  variedad: Variedad
+  precio: Int!
+  descripcion: String
+}
+
+input FiltroProductos {
+  tipo: TipoProducto
+  origen: String
+  texto: String
+  precioMax: Int
+}
+
+extend type Query {
+  productos(filtro: FiltroProductos, limit: Int, offset: Int): [Producto!]!
+  totalProductos(filtro: FiltroProductos): Int!
+}

@@ -1,5 +1,5 @@
 import * as db from '../db';
-import { calcularPrecio } from '../catalogo';
+import { calcularPrecio, validarPrecioProducto } from '../catalogo';
 import type { DatosProducto, Producto, ProductoConPrecio } from '../tipos';
 
 /** Filtros del menú, tal como llegan en la query string. */
@@ -7,6 +7,10 @@ export interface FiltrosCatalogo {
   tipo?: string;
   variedad?: string;
   q?: string;
+}
+
+export interface FiltrosCatalogoPublico extends FiltrosCatalogo {
+  precioMax?: number;
 }
 
 /** Datos que manda el panel de administración al crear o editar. */
@@ -68,6 +72,13 @@ export async function listar(filtros: FiltrosCatalogo = {}): Promise<ProductoCon
   const { rows } = await db.query<Producto>(sql, parametros);
 
   return rows.map((p) => ({ ...p, precio: calcularPrecio(p) }));
+}
+
+export async function seleccionarCatalogoPublico({ precioMax, ...filtros }: FiltrosCatalogoPublico): Promise<ProductoConPrecio[]> {
+  const candidatos = await listar(filtros);
+  return precioMax === undefined
+    ? candidatos
+    : candidatos.filter(producto => validarPrecioProducto(producto) <= precioMax);
 }
 
 /** Obtiene un producto por id. */
