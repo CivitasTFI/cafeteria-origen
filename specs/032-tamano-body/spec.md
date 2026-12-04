@@ -1,26 +1,28 @@
-# Especificación 032 — Tamaño de petición sin límite
+# Especificación 032 — Límite del body de GraphQL
 
 **Estado** — BORRADOR — NO APROBADO.
 
-**Referencia** — V32 en el [Inventario del TP Final](../../docs/PLAN-TP-FINAL.md#inventario-de-especificaciones).
+**Referencia** — V32. [Contrato común 001](../001-contratos-comunes/spec.md#seguridad-y-datos-de-prueba) · [Transporte 002](../002-endpoint/spec.md)
 
-## Alcance y dependencias
+## Objetivo, alcance y dependencias
 
-Parser de GraphQL y excepción de imágenes. 002 Los contratos compartidos se revisan en [001-contratos-comunes](../001-contratos-comunes/spec.md).
+Limitar a 100 KiB el JSON que recibe `POST /graphql` y rechazar cuerpos superiores antes de Apollo. La ruta GraphQL usa el montaje específico de 002. La subida de imágenes conserva el parser JSON y el límite propio de 512 KiB decodificados del TP4.
 
 ## Escenarios y criterios de aceptación
 
-- Usuarios, condiciones y escenarios. Pendiente de diseñar.
-- CA numerados en formato Dado/Cuando/Entonces. Pendiente de definir.
-- Casos límite. Pendiente de relevar.
+### US1 — Aplicar el tope antes de resolver (P1)
+
+- **CA-1**. **Dado** un cuerpo JSON válido y una operación individual admitida con origen permitido, **cuando** el JSON mide exactamente 102 400 bytes, **entonces** se procesa y su resolver se ejecuta una vez. La prueba verifica bytes UTF-8 con datos que incluyan caracteres multibyte.
+- **CA-2**. **Dadas** las mismas condiciones con 102 401 bytes, **cuando** llega la petición, **entonces** responde HTTP `413` con `errors[].extensions.code=BAD_USER_INPUT` y «El cuerpo de la solicitud supera 100 KiB». Apollo, el contexto y los resolvers quedan sin invocarse. El sobre omite datos de ejecución y detalles internos.
+
+### US2 — Mantener el límite propio de imágenes (P1)
+
+- **CA-3**. **Dada** una sesión de administrador y una imagen válida de hasta 512 KiB decodificados, **cuando** se sube por la ruta REST prevista en un JSON superior a 100 KiB, **entonces** la app permite la subida y devuelve la URL. Al superar 512 KiB decodificados, responde `413` con el error REST previsto y evita guardar el archivo.
 
 ## Requisitos y contratos
 
-- Requisitos y entidades involucradas. Pendiente.
-- Fragmento SDL afectado o indicación de que el SDL no cambia. Pendiente.
-- Errores y `extensions.code`. Pendiente.
-- Permisos y riesgos de seguridad. Pendiente.
+Mantener el SDL de 001. Configurar `express.json({ limit: 100 * 1024 })` sólo para el POST de GraphQL. Leer el cuerpo allí, antes de los parsers globales. La respuesta del exceso usa el sobre acordado sin depender del formato de errores de ejecución de Apollo.
 
-## Resultados medibles y decisiones
+## Casos límite y resultado medible
 
-Pendiente de acordar qué se verificará, con qué evidencia y qué decisiones se someterán a revisión en la PR de la spec.
+El límite considera los bytes que procesa el parser y no la longitud en caracteres. Ante un arreglo admitido por tamaño se aplica 029. Un cuerpo que excede el límite se rechaza primero por tamaño. Comprobar que la ruta REST queda detrás de su parser y de las validaciones, autorización y CSRF de 002 y del TP4. Los tests CA-1, CA-2 y CA-3 acreditan también los casos de tamaño y subida de 002.

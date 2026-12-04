@@ -1,23 +1,19 @@
-# Tareas 031 — Mensajes que revelan el esquema
+# Tareas 031 — Errores de validación y sugerencias
 
 **Estado** — BORRADOR — NO APROBADO.
 
-**Entradas** — [spec.md](spec.md) y [plan.md](plan.md).
-
-## Formato y alcance
-
-Al desglosar el plan, usar identificadores `TNNN`, indicar el escenario y vincular cada tarea de prueba con su CA. Registrar los resultados del ciclo según [AGENTS.md](../../AGENTS.md).
+**Entradas** — [Spec 031](spec.md) · [Plan 031](plan.md)
 
 ## Preparación y base compartida
 
-Pendiente de identificar las tareas pequeñas y sus dependencias después de revisar la spec y el plan.
+- [ ] T001 Registrar aprobación individual de 031. Usar el formateador, el contexto y la fábrica de 002, y coordinar la política de entorno con 025.
 
 ## Ciclo TDD por escenario
 
-- **RED**. Pendiente de indicar el test, su CA y el fallo esperado.
-- **GREEN**. Pendiente de indicar el cambio y la comprobación del mismo test.
-- **REFACTOR**. Pendiente de identificar mejoras justificadas y sus pruebas, si corresponde.
+- [ ] T002 [US1] **RED CA-1, CA-2, CA-3, CA-4**. Ejecutar `oculta nombres y sugerencias en producción`, `conserva diagnóstico útil en desarrollo`, `sanitiza coerción de variables` y `conserva datos y errores públicos de dominio` en `tests/graphql/seguridad/sugerencias.test.ts`. Registrar el detalle público inesperado, sin guardar entradas o datos sensibles.
+- [ ] T003 [US1] **GREEN CA-1, CA-2, CA-3, CA-4**. Integrar la política de validación y coerción en el formateador central. Repetir los casos y verificar la presentación de producción, desarrollo y el código de dominio.
+- [ ] T004 Registrar **REFACTOR** separado sólo si hace falta y los tests siguen en verde.
 
 ## Dependencias y verificación final
 
-Pendiente de ordenar tareas, identificar trabajo en paralelo y definir las pruebas y evidencias de cierre.
+- [ ] T005 Incorporar el control al checker, repetir `npm run test:seguridad` y `npm run check:security`, y comprobar la respuesta de validación usada por 025. Vincular los resultados reales a sus CA.

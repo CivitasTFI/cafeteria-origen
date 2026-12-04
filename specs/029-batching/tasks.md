@@ -1,23 +1,19 @@
-# Tareas 029 — Batching sin límite
+# Tareas 029 — Rechazo de batching HTTP
 
 **Estado** — BORRADOR — NO APROBADO.
 
-**Entradas** — [spec.md](spec.md) y [plan.md](plan.md).
-
-## Formato y alcance
-
-Al desglosar el plan, usar identificadores `TNNN`, indicar el escenario y vincular cada tarea de prueba con su CA. Registrar los resultados del ciclo según [AGENTS.md](../../AGENTS.md).
+**Entradas** — [Spec 029](spec.md) · [Plan 029](plan.md)
 
 ## Preparación y base compartida
 
-Pendiente de identificar las tareas pequeñas y sus dependencias después de revisar la spec y el plan.
+- [ ] T001 Registrar aprobación individual de 029 y usar el parser y la fábrica de app de 002.
 
 ## Ciclo TDD por escenario
 
-- **RED**. Pendiente de indicar el test, su CA y el fallo esperado.
-- **GREEN**. Pendiente de indicar el cambio y la comprobación del mismo test.
-- **REFACTOR**. Pendiente de identificar mejoras justificadas y sus pruebas, si corresponde.
+- [ ] T002 [US1] **RED CA-1, CA-2, CA-3**. Ejecutar `rechaza arrays antes de Apollo`, `admite campos, alias y listas en variables` y `ejecuta sólo la operación seleccionada` en `tests/graphql/seguridad/batching.test.ts`. Registrar la falta del rechazo temprano y los controles positivos que ya se cumplen.
+- [ ] T003 [US1] **GREEN CA-1, CA-2, CA-3**. Montar el rechazo de la forma raíz antes de Apollo, conservar su batching deshabilitado y repetir los tests. Acreditar el caso común de 002 CA-2.
+- [ ] T004 Registrar **REFACTOR** separado si aporta una mejora revisada y las pruebas pasan.
 
 ## Dependencias y verificación final
 
-Pendiente de ordenar tareas, identificar trabajo en paralelo y definir las pruebas y evidencias de cierre.
+- [ ] T005 Integrar el checker, ejecutar `npm run test:seguridad` y `npm run check:security` y vincular los resultados a los CA de 029 y al CA compartido. Repetir la verificación de tamaño y orden de middlewares al integrar 032.
