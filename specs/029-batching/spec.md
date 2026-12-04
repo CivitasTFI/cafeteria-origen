@@ -1,6 +1,6 @@
 # Especificación 029 — Rechazo de batching HTTP
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
 
 **Referencia** — V29. [Contrato común 001](../001-contratos-comunes/spec.md#seguridad-y-datos-de-prueba) · [002](../002-endpoint/spec.md)
 

@@ -27,7 +27,7 @@ function opcionesCookie() {
 }
 
 /** Clave interna: sid:<id> | anon:<csrf_ctx> */
-function resolverClave(req: Request): string | null {
+function resolverClave(req: Pick<Request, 'headers'>): string | null {
   const cookies = leerCookies(req);
   const sesion = obtenerSesion(req);
   if (sesion && cookies.sid) return `sid:${cookies.sid}`;
@@ -36,7 +36,7 @@ function resolverClave(req: Request): string | null {
 }
 
 /** Crea cookie de contexto anónimo si hace falta; devuelve la clave del store. */
-function asegurarClave(req: Request, res: Response): string {
+function asegurarClave(req: Pick<Request, 'headers'>, res: Pick<Response, 'cookie'>): string {
   const existente = resolverClave(req);
   if (existente) return existente;
 
@@ -117,31 +117,43 @@ function origenesPermitidos(): string[] {
   return lista;
 }
 
-/** Rechaza Fetch Metadata cross-site y Origin ajeno cuando el navegador los envía. */
-function rechazarOrigenCruzado(req: Request, res: Response): boolean {
+/** Evalúa Fetch Metadata y Origin con la política compartida por ambas APIs. */
+export function errorOrigenCruzado(req: Pick<Request, 'headers'>): string | null {
   const fetchSiteRaw = req.headers['sec-fetch-site'];
   const fetchSite = (Array.isArray(fetchSiteRaw) ? fetchSiteRaw[0] : fetchSiteRaw) as string | undefined;
   if (fetchSite === 'cross-site') {
-    res.status(403).json({ error: 'Solicitud cross-site rechazada.' });
-    return true;
+    return 'Solicitud cross-site rechazada.';
   }
 
   const originRaw = req.headers.origin;
   const origin = (Array.isArray(originRaw) ? originRaw[0] : originRaw) as string | undefined;
   if (origin && !origenesPermitidos().includes(origin)) {
-    res.status(403).json({ error: 'Origin no permitido.' });
-    return true;
+    return 'Origin no permitido.';
   }
 
-  return false;
+  return null;
+}
+
+export function tokenCsrfValido(req: Pick<Request, 'headers'>, enviado: string | undefined): boolean {
+  const clave = resolverClave(req);
+  const esperado = clave ? leerTokenAlmacenado(clave) : undefined;
+  return Boolean(enviado && esperado && tokensCoinciden(enviado, esperado));
+}
+
+/** Emite el token sincronizado del contexto y evita que se almacene en caché. */
+export function obtenerTokenCsrf(
+  req: Pick<Request, 'headers'>,
+  res: Pick<Response, 'cookie' | 'set'>,
+): string {
+  const clave = asegurarClave(req, res);
+  const token = obtenerOCrearToken(clave);
+  res.set('Cache-Control', 'no-store');
+  return token;
 }
 
 /** GET /api/csrf-token — expone el token del contexto actual. */
 export function entregarCsrfToken(req: Request, res: Response): void {
-  const clave = asegurarClave(req, res);
-  const token = obtenerOCrearToken(clave);
-  res.set('Cache-Control', 'no-store');
-  res.json({ token });
+  res.json({ token: obtenerTokenCsrf(req, res) });
 }
 
 /** Valida token en escrituras bajo /api (montado desde app.ts). */
@@ -151,7 +163,11 @@ export function validarCsrf(req: Request, res: Response, next: NextFunction): vo
     return;
   }
 
-  if (rechazarOrigenCruzado(req, res)) return;
+  const mensajeOrigen = errorOrigenCruzado(req);
+  if (mensajeOrigen) {
+    res.status(403).json({ error: mensajeOrigen });
+    return;
+  }
 
   // Excepción de login (JSON directo; sin token sincronizador).
   if (req.method === 'POST' && (req.path === '/auth/login' || req.path.endsWith('/auth/login'))) {
@@ -159,16 +175,7 @@ export function validarCsrf(req: Request, res: Response, next: NextFunction): vo
     return;
   }
 
-  const clave = resolverClave(req);
-  if (!clave) {
-    res.status(403).json({ error: 'Token CSRF inválido o faltante' });
-    return;
-  }
-
-  const esperado = leerTokenAlmacenado(clave);
-  const enviado = leerTokenEnviado(req);
-
-  if (!enviado || !esperado || !tokensCoinciden(enviado, esperado)) {
+  if (!tokenCsrfValido(req, leerTokenEnviado(req))) {
     res.status(403).json({ error: 'Token CSRF inválido o faltante' });
     return;
   }

@@ -1,6 +1,6 @@
 # Tareas 029 — Rechazo de batching HTTP
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
 
 **Entradas** — [Spec 029](spec.md) · [Plan 029](plan.md)
 

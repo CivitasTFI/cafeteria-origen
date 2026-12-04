@@ -1,6 +1,6 @@
 # Tareas 004 — Precio de dominio
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
 
 **Entradas** — [Spec 004](spec.md) · [Plan 004](plan.md)
 

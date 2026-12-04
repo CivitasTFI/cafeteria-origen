@@ -1,0 +1,148 @@
+import { randomUUID } from 'node:crypto';
+import request from 'supertest';
+import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
+
+import config from '../../src/config';
+import type { ResolverFn } from '../../src/graphql/generado/resolvers';
+import type { ContextoGraphQL } from '../../src/graphql/contexto';
+import { revocarCsrfSesion } from '../../src/middleware/csrf';
+import { sesiones } from '../../src/middleware/sesion';
+import { montarAplicacion } from './servidor-prueba';
+
+const sid = randomUUID();
+const cookie = `sid=${sid}`;
+const origen = `http://127.0.0.1:${config.port}`;
+const guardar = vi.fn(() => true);
+const login = vi.fn(() => true);
+const identidad: ResolverFn<string | null, unknown, ContextoGraphQL, Record<string, never>> =
+  (_padre, _args, { usuario }) => usuario?.username ?? null;
+const sdl = `
+  type Query { csrfToken: String!, identidad: String }
+  type Mutation { login: Boolean!, guardar: Boolean! }
+`;
+
+let aplicacion: Awaited<ReturnType<typeof montarAplicacion>>;
+
+beforeAll(async () => {
+  sesiones.set(sid, {
+    usuario: { id: 7, username: 'prueba-csrf', nombre: 'Usuario de prueba', rol: 'cliente' },
+    creadaEn: Date.now(),
+    expiraEn: Date.now() + 60_000,
+  });
+  aplicacion = await montarAplicacion({
+    typeDefs: sdl,
+    modulos: [{ Query: { identidad }, Mutation: { login, guardar } }],
+  });
+});
+
+beforeEach(() => {
+  guardar.mockClear();
+  login.mockClear();
+});
+
+afterAll(async () => {
+  revocarCsrfSesion(sid);
+  sesiones.delete(sid);
+  await aplicacion?.cerrar();
+});
+
+async function tokenDeSesion(): Promise<string> {
+  const respuesta = await request(aplicacion.http).get('/api/csrf-token').set('Cookie', cookie).expect(200);
+  const token: unknown = respuesta.body.token;
+  if (typeof token !== 'string') throw new Error('La fixture requiere el token CSRF del TP4.');
+  return token;
+}
+
+test('002 CA-4 · reconoce la sesión del TP4 y permite lectura sin token', async () => {
+  const http = request(aplicacion.http);
+  const visitante = await http.post('/graphql').set('Origin', origen).send({ query: 'query Identidad { identidad }' });
+  expect(visitante.status).toBe(200);
+  expect(visitante.body).toEqual({ data: { identidad: null } });
+
+  const cliente = await http.post('/graphql').set('Origin', origen).set('Cookie', cookie)
+    .send({ query: 'query Identidad { identidad csrfToken }' });
+  expect(cliente.status).toBe(200);
+  expect(cliente.headers['cache-control']).toBe('no-store');
+  expect(cliente.body).toEqual({ data: { identidad: 'prueba-csrf', csrfToken: await tokenDeSesion() } });
+});
+
+test('002 CA-4 · emite una cookie anónima y comparte el token con REST', async () => {
+  const http = request.agent(aplicacion.http);
+  const graphql = await http.post('/graphql').set('Origin', origen).send({ query: 'query Token { csrfToken }' });
+  expect(graphql.status).toBe(200);
+  expect(graphql.headers['cache-control']).toBe('no-store');
+  expect(String(graphql.headers['set-cookie'])).toMatch(/csrf_ctx=.+;.*HttpOnly;.*SameSite=Lax/);
+
+  const rest = await http.get('/api/csrf-token').expect(200);
+  expect(rest.body.token).toBe(graphql.body.data.csrfToken);
+});
+
+test('002 CA-4 · permite el login aislado de la operación seleccionada', async () => {
+  const respuesta = await request(aplicacion.http).post('/graphql').set('Origin', origen).send({
+    query: 'mutation Acceder { ingreso: login } mutation Guardar { guardar }',
+    operationName: 'Acceder',
+  });
+  expect(respuesta.status).toBe(200);
+  expect(respuesta.body).toEqual({ data: { ingreso: true } });
+  expect(login).toHaveBeenCalledTimes(1);
+  expect(guardar).not.toHaveBeenCalled();
+});
+
+test.each([{}, { 'X-CSRF-Token': 'token-inválido' }])(
+  '002 CA-4 · rechaza una escritura con token ausente o inválido (%j)',
+  async cabeceras => {
+    const llamada = request(aplicacion.http).post('/graphql').set('Cookie', cookie).set('Origin', origen);
+    for (const [nombre, valor] of Object.entries(cabeceras)) llamada.set(nombre, valor);
+    const respuesta = await llamada.send({ query: 'mutation Guardar { login: guardar }' });
+
+    expect(respuesta.status).toBe(403);
+    expect(respuesta.body).toMatchObject({ errors: [{ extensions: { code: 'FORBIDDEN' } }] });
+    expect(guardar).not.toHaveBeenCalled();
+  },
+);
+
+test('002 CA-4 · exige token para campos distintos de login dentro de fragmentos', async () => {
+  const respuesta = await request(aplicacion.http).post('/graphql').set('Origin', origen).send({
+    query: `
+      mutation Mixta { ...Campos }
+      fragment Campos on Mutation {
+        ingreso: login
+        ... on Mutation { escritura: guardar @skip(if: true) }
+      }
+    `,
+  });
+  expect(respuesta.status).toBe(403);
+  expect(respuesta.body).toMatchObject({ errors: [{ extensions: { code: 'FORBIDDEN' } }] });
+  expect(login).not.toHaveBeenCalled();
+  expect(guardar).not.toHaveBeenCalled();
+});
+
+test('002 CA-4 · permite la escritura con token de la sesión en X-CSRF-Token', async () => {
+  const token = await tokenDeSesion();
+  const llamar = () => request(aplicacion.http).post('/graphql').set('Cookie', cookie).set('Origin', origen);
+  const soloBody = await llamar().send({ query: 'mutation Guardar { guardar }', _csrf: token });
+  expect(soloBody.status).toBe(403);
+  expect(guardar).not.toHaveBeenCalled();
+
+  const autorizada = await llamar().set('X-CSRF-Token', token).send({ query: 'mutation Guardar { guardar }' });
+  expect(autorizada.status).toBe(200);
+  expect(autorizada.body).toEqual({ data: { guardar: true } });
+  expect(guardar).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  ['Origin', 'https://otro-sitio.test'],
+  ['Sec-Fetch-Site', 'cross-site'],
+] as const)('002 CA-4 · rechaza un origen cruzado señalado por %s', async (cabecera, valor) => {
+  const respuesta = await request(aplicacion.http)
+    .post('/graphql')
+    .set('Cookie', cookie)
+    .set('X-CSRF-Token', await tokenDeSesion())
+    .set('Origin', origen)
+    .set(cabecera, valor)
+    .send({ query: 'mutation Guardar { guardar }' });
+
+  expect(respuesta.status).toBe(403);
+  expect(respuesta.body).toMatchObject({ errors: [{ extensions: { code: 'FORBIDDEN' } }] });
+  expect(guardar).not.toHaveBeenCalled();
+});
