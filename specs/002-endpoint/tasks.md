@@ -10,12 +10,12 @@ Las tareas empiezan después de la aprobación de 002. Registrar cada test por s
 
 ## Preparación y base compartida
 
-- [ ] T001 Registrar en la revisión conjunta el resultado individual de las siete specs. Confirmar la aprobación de 002, verificar la rama de trabajo y alinear los contratos de contexto, sesión y subida con 009 y 010.
-- [ ] T002 Preparar, con la autorización de implementación correspondiente, las dependencias y fixtures de Vitest, Supertest y Codegen. Conservar las suites TP4. Identificar el entorno PostgreSQL de test y el directorio de subidas descartables.
+- [x] T001 Registrar en la revisión conjunta el resultado individual de las siete specs. Confirmar la aprobación de 002, verificar la rama de trabajo y alinear los contratos de contexto, sesión y subida con 009 y 010.
+- [x] T002 Preparar, con la autorización de implementación correspondiente, las dependencias y fixtures de Vitest, Supertest y Codegen. Conservar las suites TP4. Identificar el entorno PostgreSQL de test y el directorio de subidas descartables.
 
 ## Ciclo TDD por escenario
 
-- [ ] T003 [US1] **RED CA-1, CA-6**. Ejecutar `002 CA-1 · sirve GraphQL por POST y conserva salud y estáticos` y `002 CA-6 · compone el SDL y el contexto tipado` en `tests/graphql/transporte.test.ts` y `tests/graphql/contrato-base.test.ts`. Registrar qué comportamiento de montaje y composición falta.
+- [x] T003 [US1] **RED CA-1, CA-6**. Ejecutar `002 CA-1 · sirve GraphQL por POST y conserva salud y estáticos` y `002 CA-6 · compone el SDL y el contexto tipado` en `tests/graphql/transporte.test.ts` y `tests/graphql/contrato-base.test.ts`. Registrar qué comportamiento de montaje y composición falta.
 - [ ] T004 [US1] **GREEN CA-1, CA-6**. Montar la fábrica Express y el SDL inicial con `csrfToken`. Validar método, formato y JSON. Preparar el registro de resolvers y Codegen con el contexto tipado. Repetir las pruebas y verificar `npm run codegen` y `npm run typecheck`.
 - [ ] T005 [US2] **RED CA-4, CA-7**. Ejecutar `002 CA-4 · reconoce sesión y exige CSRF según la operación` y `002 CA-7 · conserva errores públicos y oculta internos` en `tests/graphql/csrf.test.ts` y `tests/graphql/errores.test.ts`. Comprobar la política antes de resolver, datos parciales y códigos públicos.
 - [ ] T006 [US2] **GREEN CA-4, CA-7**. Adaptar contexto, origen y token utilizando sesión y CSRF existentes. Integrar el formateador común y repetir los mismos casos.
@@ -31,3 +31,8 @@ Las tareas empiezan después de la aprobación de 002. Registrar cada test por s
 
 - [ ] T014 Verificar el montaje completo con `npm run codegen`, `npm run typecheck`, `npm test`, `npm run test:seguridad` y `npm run check:security`. Registrar los resultados de Docker y la evidencia de los CA. Documentar las regresiones REST y la coordinación de las rutas que quedan para el corte final.
 - Mantener pendientes los resultados de pruebas, commits, bitácora y sesiones de agentes hasta que exista la ejecución correspondiente.
+
+## Evidencia de ejecución
+
+- **Línea de base TP4 en `5d56798`**. Con Node 22.23.4, PostgreSQL 16.16 en loopback, el rol restringido `origen_app` y subidas temporales, pasaron `npm test` (28), `npm run test:seguridad` (29), `npm run check:security` (37/37) y `npm run typecheck`.
+- **RED CA-1 y CA-6**. `npm run test:graphql -- tests/graphql/transporte.test.ts tests/graphql/contrato-base.test.ts` devolvió 1 (12 fallaron, 1 pasó). REST respondió 404 a las solicitudes GraphQL y el JSON inválido devolvió 400 con el sobre REST. Faltaban el SDL y la fábrica con composición. Salud y estáticos pasaron.
