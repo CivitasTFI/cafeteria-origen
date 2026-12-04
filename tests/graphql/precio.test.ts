@@ -67,6 +67,8 @@ test('004 CA-1 · devuelve 7360 y el precio base de pastelería', async () => {
 test.each([
   { caso: 'componentes decimales de NUMERIC', datos: { gramos: 3, precio_base: '0.50', precio_por_gramo: '1.50' }, precio: 5 },
   { caso: 'componentes numéricos', datos: { gramos: 3, precio_base: 0.5, precio_por_gramo: 1.5 }, precio: 5 },
+  { caso: 'total exacto con centésimas de NUMERIC', datos: { gramos: 100, precio_base: '0.00', precio_por_gramo: '0.07' }, precio: 7 },
+  { caso: 'total exacto con centésimas numéricas', datos: { gramos: 100, precio_base: 0, precio_por_gramo: 0.07 }, precio: 7 },
   { caso: 'cero', datos: { gramos: 0, precio_base: '0.00' }, precio: 0 },
   { caso: 'máximo de Int', datos: { gramos: 21_474_836, precio_base: '47.00', precio_por_gramo: '100.00' }, precio: maximoInt },
 ])('004 CA-2 · admite $caso', async ({ datos, precio }) => {
@@ -87,6 +89,7 @@ test.each([
   { caso: 'importe no finito en pastelería', datos: { ...muffin, precio_base: Number.NaN } },
   { caso: 'precio calculado negativo', datos: { gramos: 0, precio_base: -1 } },
   { caso: 'precio calculado fraccionario', datos: { gramos: 1, precio_base: '0.50', precio_por_gramo: '1.00' } },
+  { caso: 'fracción que Number pierde al sumarla', datos: { gramos: 1, precio_base: 1, precio_por_gramo: 1e-20 } },
   { caso: 'precio calculado no finito', datos: { precio_por_gramo: Number.POSITIVE_INFINITY } },
   { caso: 'precio calculado fuera de Int', datos: { gramos: 21_474_836, precio_base: '48.00', precio_por_gramo: '100.00' } },
 ])('004 CA-3 · rechaza $caso al seleccionar precio', async ({ datos }) => {

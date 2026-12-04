@@ -123,6 +123,27 @@ describe.skipIf(puerto === undefined && clave === undefined)('003 · integració
     expect(consultas).toHaveBeenCalledTimes(2);
   });
 
+  test('004 CA-2 y CA-4 · un total decimal exacto coincide en REST, lista, detalle y precio máximo', async () => {
+    const nombre = `Precio decimal ${randomUUID()}`;
+    const id = String(await insertar(cliente, { nombre, gramos: 100, precio_base: '0.00', precio_por_gramo: '0.07' }));
+    const http = request(aplicacion.http);
+    const rest = await http.get(`/api/productos/${id}`).expect(200);
+    expect.soft(rest.body.precio).toBe(7);
+
+    const respuesta = await http.post('/graphql').send({
+      query: `query PrecioDecimal($id: ID!, $hasta: FiltroProductos, $debajo: FiltroProductos) {
+        productos(filtro: $hasta) { id precio }
+        totalProductos(filtro: $hasta)
+        porDebajo: totalProductos(filtro: $debajo)
+        producto(id: $id) { id precio }
+      }`,
+      variables: { id, hasta: { texto: nombre, precioMax: 7 }, debajo: { texto: nombre, precioMax: 6 } },
+    }).expect(200);
+
+    const esperado = { id, precio: 7 };
+    expect(respuesta.body).toEqual({ data: { productos: [esperado], totalProductos: 1, porDebajo: 0, producto: esperado } });
+  });
+
   test('004 CA-3 · un precio persistido inválido anula el detalle y conserva el dato hermano', async () => {
     const invalido = await insertar(cliente, { nombre: `Fracción ${randomUUID()}`, gramos: 0, precio_base: '0.50' });
     const respuesta = await request(aplicacion.http).post('/graphql').send({
