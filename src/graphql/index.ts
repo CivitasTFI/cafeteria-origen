@@ -3,6 +3,8 @@ import path from 'node:path';
 import { ApolloServer } from '@apollo/server';
 
 import type { ContextoGraphQL } from './contexto';
+import { controlarCsrf } from './csrf';
+import { formatearError } from './errores';
 import { componerResolvers, type ModuloResolvers } from './resolvers';
 import { crearRouterGraphQL } from './transporte';
 
@@ -20,6 +22,8 @@ export async function crearServidorGraphQL(opciones: OpcionesGraphQL = {}) {
     csrfPrevention: true,
     includeStacktraceInErrorResponses: false,
     status400ForVariableCoercionErrors: true,
+    formatError: formatearError,
+    plugins: [controlarCsrf],
   });
 
   await servidor.start();

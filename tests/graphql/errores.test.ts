@@ -35,7 +35,7 @@ test('002 CA-7 · comunica el rechazo de Zod antes de invocar el servicio', asyn
   });
   const contexto: ContextoGraphQL = {
     usuario: null,
-    req: { headers: {}, get: vi.fn<ContextoGraphQL['req']['get']>() },
+    req: { headers: {}, get: () => undefined },
     res: {
       set: vi.fn<ContextoGraphQL['res']['set']>(),
       cookie: vi.fn<ContextoGraphQL['res']['cookie']>(),

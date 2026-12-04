@@ -2,8 +2,9 @@ import type { ApolloServer } from '@apollo/server';
 import { expressMiddleware } from '@apollo/server/express4';
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
 
+import { errorOrigenCruzado } from '../middleware/csrf';
 import { crearContexto, type ContextoGraphQL } from './contexto';
-import { responderErrorGraphQL } from './errores';
+import { mensajeErrorInterno, responderErrorGraphQL } from './errores';
 
 const validarMetodo: RequestHandler = (req, res, next) => {
   if (req.method !== 'POST') {
@@ -18,6 +19,15 @@ const validarContenido: RequestHandler = (req, res, next) => {
   const tipo = req.get('Content-Type')?.split(';', 1)[0].trim().toLowerCase();
   if (tipo !== 'application/json') {
     responderErrorGraphQL(res, 415, 'BAD_USER_INPUT', 'El endpoint GraphQL requiere application/json.');
+    return;
+  }
+  next();
+};
+
+const validarOrigen: RequestHandler = (req, res, next) => {
+  const mensaje = errorOrigenCruzado(req);
+  if (mensaje) {
+    responderErrorGraphQL(res, 403, 'FORBIDDEN', mensaje);
     return;
   }
   next();
@@ -41,7 +51,7 @@ const manejarErrorHttp: ErrorRequestHandler = (error: unknown, _req, res, next) 
       responderErrorGraphQL(res, 415, 'BAD_USER_INPUT', 'La codificación del cuerpo no está admitida.');
       break;
     default:
-      responderErrorGraphQL(res, 500, 'INTERNAL_SERVER_ERROR', 'Error interno.');
+      responderErrorGraphQL(res, 500, 'INTERNAL_SERVER_ERROR', mensajeErrorInterno);
   }
 };
 
@@ -52,6 +62,7 @@ export function crearRouterGraphQL(servidor: ApolloServer<ContextoGraphQL>) {
   router.all(
     '/',
     validarMetodo,
+    validarOrigen,
     validarContenido,
     parsearJson,
     expressMiddleware(servidor, { context: async entrada => crearContexto(entrada) }),
