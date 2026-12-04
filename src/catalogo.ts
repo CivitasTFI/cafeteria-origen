@@ -10,7 +10,7 @@
  * Precio final de un café = gramos x precioPorGramo + precioBase
  */
 
-import type { DatosProducto, Numerico, TipoProducto, Variedad } from './tipos';
+import type { DatosProducto, Numerico, ProductoConPrecio, TipoProducto, Variedad } from './tipos';
 
 interface Tamano {
   tamano: string;
@@ -106,6 +106,29 @@ export function calcularPrecio(producto: {
   const precioPorGramo = Number(producto.precio_por_gramo || 0);
   const precioBase = Number(producto.precio_base || 0);
   return gramos * precioPorGramo + precioBase;
+}
+
+function esImporteValido(valor: Numerico): boolean {
+  if (typeof valor === 'string') {
+    return /^\d+(?:\.\d+)?$/.test(valor) && Number.isFinite(Number(valor));
+  }
+  return Number.isFinite(valor) && valor >= 0;
+}
+
+/** Valida el precio ya calculado para exponerlo como pesos enteros. */
+export function validarPrecioProducto(producto: ProductoConPrecio): number {
+  const { gramos, tipo, precio_base, precio_por_gramo, precio } = producto;
+  const gramosValidos = gramos === null
+    ? tipo === 'pasteleria'
+    : Number.isInteger(gramos) && gramos >= 0;
+
+  if (!gramosValidos || !esImporteValido(precio_base) || !esImporteValido(precio_por_gramo)) {
+    throw new Error('Componentes del precio inválidos.');
+  }
+  if (!Number.isInteger(precio) || precio < 0 || precio > 2_147_483_647) {
+    throw new Error('El precio no se puede representar en pesos enteros dentro del rango de Int.');
+  }
+  return precio;
 }
 
 export const CATALOGO = construirCatalogo();
