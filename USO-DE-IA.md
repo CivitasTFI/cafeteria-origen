@@ -81,3 +81,16 @@ Completar al menos cinco entradas con experiencias reales y referencias verifica
 - **Cómo se detectó**. El nuevo test de producción y tres pruebas de 002 recibieron HTTP `403` y fallaron al comparar `extensions.code` con `FORBIDDEN`.
 - **Cómo se corrigió**. Se recuperó la comprobación de `originalError` de 002 para los errores de guardia y se usó `unwrapResolverError` para los de resolvers. Las pruebas específicas pasaron 12 de 12 y la suite GraphQL pasó 68 de 68.
 - **Referencias a tests, commits, PR o sesiones**. RED `e4c1d17`, GREEN `a8a4347` y [evidencia de V31](specs/031-sugerencias/tasks.md#evidencia-de-ejecución).
+
+## Entrada 7 — Vulnerabilidad GraphQL (25–32)
+
+- **Fecha**. 2026-12-04.
+- **Integrante responsable**. Homero.
+- **Agente utilizado**. Codex.
+- **Funcionalidad o vulnerabilidad**. V32, límite del cuerpo HTTP y cierre de 002 CA-2.
+- **Qué se solicitó al agente**. Fijar la frontera de 100 KiB mediante TDD, verificar la precedencia con V29 y preservar las dos rutas REST de imágenes.
+- **Qué produjo**. Pruebas de frontera y orden con Supertest, el ajuste del parser específico y los controles para `test:seguridad` y el checker.
+- **Qué error, deficiencia o riesgo se detectó**. El tope anterior de 1 MiB seguía activo para GraphQL. La fixture de 102 401 bytes mide 102 400 unidades de cadena, por lo que medir la longitud del texto incumpliría la frontera.
+- **Cómo se detectó**. La prueba midió el JSON serializado con `Buffer.byteLength`. En RED, el objeto excedido llegó al resolver con y sin `Content-Length` y el arreglo excedido recibió `400` de batching.
+- **Cómo se corrigió**. Se configuró el límite numérico sólo en el parser de GraphQL y se reutilizó el sobre HTTP para `entity.too.large`. La prueba conjunta de 029, 032 e imágenes pasó 29 de 29.
+- **Referencias a tests, commits, PR o sesiones**. RED `b14d357`, GREEN `b89e889` y [evidencia de V32](specs/032-tamano-body/tasks.md#evidencia-de-ejecución).

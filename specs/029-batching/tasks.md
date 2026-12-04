@@ -17,7 +17,7 @@
 ## Dependencias y verificación final
 
 - [x] T005 Incorporar la prueba a `test:seguridad` y agregar `V29-01` y `V29-02` al checker. Registrar las ejecuciones y vincular la evidencia con 002 CA-2.
-- [ ] T006 Al integrar 032, verificar que el parser admita 102 400 bytes y devuelva `413` con 102 401 bytes antes de evaluar la forma del cuerpo. Repetir las pruebas de ambas specs para completar [002 CA-2](../002-endpoint/spec.md#escenarios-y-criterios-de-aceptación).
+- [x] T006 Verificar con 032 que un arreglo de 102 400 bytes recibe `400` de batching y uno de 102 401 bytes recibe `413` del parser antes del guardia de forma. [Evidencia conjunta de 002 CA-2](../032-tamano-body/tasks.md#evidencia-de-ejecución).
 
 ## Evidencia de ejecución
 

@@ -85,9 +85,9 @@ Completar cada reflexión con observaciones reales de localhost y referencias a 
 
 [Especificación 032](specs/032-tamano-body/spec.md)
 
-- **Qué es la vulnerabilidad**. Pendiente.
-- **Cómo se observó en localhost**. Pendiente.
-- **Qué riesgo representa**. Pendiente.
-- **Cómo se corrigió**. Pendiente.
-- **Qué test la verifica**. Pendiente.
-- **Qué cambiaría en un proyecto real**. Pendiente.
+- **Qué es la vulnerabilidad**. Un tope superior al contrato permite que GraphQL procese cuerpos HTTP mayores a 100 KiB.
+- **Cómo se observó en localhost**. En RED, los objetos de 102 401 bytes llegaron al resolver de prueba y devolvieron `200`. Un arreglo del mismo tamaño devolvió el `400` de batching.
+- **Qué riesgo representa**. Un cuerpo mayor al previsto consume más memoria durante la lectura y puede agregar trabajo al contexto y a los resolvers.
+- **Cómo se corrigió**. El parser de `/graphql` mide bytes y limita el JSON a 102 400, antes de batching y Apollo. El manejador HTTP traduce el exceso a `413 BAD_USER_INPUT`. Las imágenes usan su límite propio de 512 KiB decodificados.
+- **Qué test la verifica**. Los casos comprueban la frontera UTF-8, el rechazo durante la lectura, la precedencia con 029 y el aislamiento de las dos rutas REST de imágenes. [Resultados RED y GREEN](specs/032-tamano-body/tasks.md#evidencia-de-ejecución).
+- **Qué cambiaría en un proyecto real**. Alinearía los límites de cada ruta con los del proxy de entrada y mediría los `413` por ruta.
