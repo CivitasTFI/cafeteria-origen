@@ -100,4 +100,70 @@ describe.skipIf(puerto === undefined && clave === undefined)('003 · integració
       ['espresso', 'Colombia', `%${texto}%`]);
     expect(consultas.mock.calls[0][0]).not.toContain(texto);
   });
+
+  test('004 CA-4 · publica el mismo precio en lista y detalle del catálogo real', async () => {
+    const { rows: [componentes] } = await cliente.query<Pick<Producto, 'precio_base' | 'precio_por_gramo'>>(
+      'SELECT precio_base, precio_por_gramo FROM productos WHERE id = $1', [porNombre],
+    );
+    expect(componentes).toEqual({ precio_base: '2500.00', precio_por_gramo: '180.00' });
+
+    const id = String(porNombre);
+    const respuesta = await request(aplicacion.http).post('/graphql').send({
+      query: `query Comparar($filtro: FiltroProductos, $id: ID!) {
+        productos(filtro: $filtro, limit: 1) { id precio }
+        totalProductos(filtro: $filtro)
+        producto(id: $id) { id precio }
+      }`,
+      variables: { filtro: { tipo: 'EXPRESO', origen: 'Colombia', texto: etiqueta, precioMax: 7360 }, id },
+    });
+
+    const esperado = { id, precio: 7360 };
+    expect.soft(respuesta.status).toBe(200);
+    expect(respuesta.body).toEqual({ data: { productos: [esperado], totalProductos: 2, producto: esperado } });
+    expect(consultas).toHaveBeenCalledTimes(2);
+  });
+
+  test('004 CA-3 · un precio persistido inválido anula el detalle y conserva el dato hermano', async () => {
+    const invalido = await insertar(cliente, { nombre: `Fracción ${randomUUID()}`, gramos: 0, precio_base: '0.50' });
+    const respuesta = await request(aplicacion.http).post('/graphql').send({
+      query: `query Detalles($invalido: ID!, $valido: ID!) {
+        producto(id: $invalido) { precio }
+        valido: producto(id: $valido) { precio }
+      }`,
+      variables: { invalido: String(invalido), valido: String(porNombre) },
+    });
+
+    expect.soft(respuesta.status).toBe(200);
+    expect(respuesta.body).toEqual({
+      data: { producto: null, valido: { precio: 7360 } },
+      errors: [{ message: 'Error interno.', path: ['producto', 'precio'], locations: expect.any(Array),
+        extensions: { code: 'INTERNAL_SERVER_ERROR' } }],
+    });
+  });
+
+  test('004 CA-3 · el listado y el filtro de precio rechazan importes persistidos inválidos', async () => {
+    const nombre = `Precio inválido ${randomUUID()}`;
+    await insertar(cliente, { nombre, gramos: 0, precio_base: '-1.00' });
+    const listado = await request(aplicacion.http).post('/graphql').send({
+      query: 'query Lista($filtro: FiltroProductos) { productos(filtro: $filtro) { precio } }',
+      variables: { filtro: { texto: nombre } },
+    });
+    expect(listado.status).toBe(200);
+    expect(listado.body).toEqual({
+      data: null,
+      errors: [{ message: 'Error interno.', path: ['productos', 0, 'precio'], locations: expect.any(Array),
+        extensions: { code: 'INTERNAL_SERVER_ERROR' } }],
+    });
+
+    const conteo = await request(aplicacion.http).post('/graphql').send({
+      query: 'query Conteo($filtro: FiltroProductos) { totalProductos(filtro: $filtro) }',
+      variables: { filtro: { texto: nombre, precioMax: 7360 } },
+    });
+    expect(conteo.status).toBe(200);
+    expect(conteo.body).toEqual({
+      data: null,
+      errors: [{ message: 'Error interno.', path: ['totalProductos'], locations: expect.any(Array),
+        extensions: { code: 'INTERNAL_SERVER_ERROR' } }],
+    });
+  });
 });

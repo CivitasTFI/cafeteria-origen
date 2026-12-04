@@ -21,6 +21,7 @@ const consultaLista = `query Lista($filtro: FiltroProductos, $limit: Int, $offse
   productos(filtro: $filtro, limit: $limit, offset: $offset) { id precio }
 }`;
 const consultaConteo = 'query Conteo($filtro: FiltroProductos) { totalProductos(filtro: $filtro) }';
+const consultaDetalle = 'query Detalle($id: ID!) { producto(id: $id) { id nombre tipo precio } }';
 const consultaCombinada = `query Catalogo($filtro: FiltroProductos, $limit: Int, $offset: Int) {
   productos(filtro: $filtro, limit: $limit, offset: $offset) { id precio }
   totalProductos(filtro: $filtro)
@@ -158,3 +159,45 @@ test('003 CA-6 · valida los argumentos del conteo antes de consultar', async ()
   expect(respuesta).toMatchObject({ data: null, errors: [{ path: ['totalProductos'], extensions: { code: 'BAD_USER_INPUT' } }] });
   expect(query).not.toHaveBeenCalled();
 });
+
+test('003 CA-5 · devuelve la proyección de un producto activo', async () => {
+  devolverFilas(espresso);
+  const respuesta = await ejecutar(consultaDetalle, { id: '1' });
+
+  expect(respuesta).toEqual({ data: { producto: { id: '1', nombre: espresso.nombre, tipo: 'EXPRESO', precio: 7360 } } });
+  expect(query).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('WHERE id = $1'), [1]);
+});
+
+test.each([
+  { caso: 'inactivo', id: '1', filas: [{ ...espresso, activo: false }] },
+  { caso: 'inexistente', id: '2147483647', filas: [] },
+])('003 CA-5 · devuelve null sin error si el producto está $caso', async ({ id, filas }) => {
+  devolverFilas(...filas);
+  const respuesta = await ejecutar(consultaDetalle, { id });
+
+  expect(respuesta).toEqual({ data: { producto: null } });
+  expect(query).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('WHERE id = $1'), [Number(id)]);
+});
+
+test('003 CA-5 · excluye los importes de edición del tipo público', async () => {
+  const respuesta = await ejecutar('query CamposDeEdicion { productos { precioBase precioPorGramo } }');
+
+  expect(respuesta.data).toBeUndefined();
+  expect(respuesta.errors).toMatchObject([
+    { extensions: { code: 'GRAPHQL_VALIDATION_FAILED' } },
+    { extensions: { code: 'GRAPHQL_VALIDATION_FAILED' } },
+  ]);
+  expect(query).not.toHaveBeenCalled();
+});
+
+test.each(['', '0', '-1', '1.0', ' 1', '1e2', 'texto', '2147483648'])(
+  '003 CA-6 · rechaza el ID %j antes de consultar',
+  async id => {
+    const respuesta = await ejecutar(consultaDetalle, { id });
+
+    expect(respuesta).toMatchObject({
+      data: { producto: null }, errors: [{ path: ['producto'], extensions: { code: 'BAD_USER_INPUT' } }],
+    });
+    expect(query).not.toHaveBeenCalled();
+  },
+);
