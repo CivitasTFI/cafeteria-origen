@@ -17,6 +17,7 @@ const mensajesProtocoloProduccion = new Map<string, string>([
   [ApolloServerErrorCode.GRAPHQL_PARSE_FAILED, mensajeOperacionInvalida],
   [ApolloServerErrorCode.GRAPHQL_VALIDATION_FAILED, mensajeOperacionInvalida],
   [ApolloServerErrorCode.BAD_USER_INPUT, 'Las variables de la operación no son válidas.'],
+  [ApolloServerErrorCode.OPERATION_RESOLUTION_FAILURE, 'No se pudo seleccionar la operación GraphQL.'],
 ]);
 
 export class ErrorPublicoGraphQL extends GraphQLError {
