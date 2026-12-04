@@ -31,7 +31,7 @@ Marcar cada punto cuando se haya revisado su evidencia. La presencia de una plan
 - [ ] Preservar las 24 correcciones del TP4, con batería migrada y checker en verde.
 - [ ] Para cada falla nueva, revisar la observación en localhost, la corrección, el test y la reflexión en [SEGURIDAD-GRAPHQL.md](../SEGURIDAD-GRAPHQL.md).
 
-- [ ] **V25** · [Introspección abierta en producción](../specs/025-introspeccion/spec.md).
+- [x] **V25** · [Introspección abierta en producción](../specs/025-introspeccion/spec.md) · [Evidencia TDD](../specs/025-introspeccion/tasks.md#evidencia-de-ejecución).
 - [ ] **V26** · [Abuso de alias](../specs/026-alias-y-login/spec.md).
 - [ ] **V27** · [Consultas profundas](../specs/027-profundidad/spec.md).
 - [ ] **V28** · [Consultas costosas](../specs/028-complejidad/spec.md).

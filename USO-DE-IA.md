@@ -45,16 +45,16 @@ Completar al menos cinco entradas con experiencias reales y referencias verifica
 
 ## Entrada 4 — Vulnerabilidad GraphQL (25–32)
 
-- **Fecha**. Pendiente.
-- **Integrante responsable**. Pendiente.
-- **Agente utilizado**. Pendiente.
-- **Funcionalidad o vulnerabilidad**. Pendiente.
-- **Qué se solicitó al agente**. Pendiente.
-- **Qué produjo**. Pendiente.
-- **Qué error, deficiencia o riesgo se detectó**. Pendiente.
-- **Cómo se detectó**. Pendiente.
-- **Cómo se corrigió**. Pendiente.
-- **Referencias a tests, commits, PR o sesiones**. Pendiente.
+- **Fecha**. 2026-12-04.
+- **Integrante responsable**. Homero.
+- **Agente utilizado**. Codex.
+- **Funcionalidad o vulnerabilidad**. V25, política de introspección y página interactiva de Apollo.
+- **Qué se solicitó al agente**. Implementar los tres criterios de 025 mediante TDD y verificar la regresión de 002.
+- **Qué produjo**. Pruebas de validación y transporte, configuración de Apollo por perfil y controles de V25 en el checker y la batería de seguridad.
+- **Qué error, deficiencia o riesgo se detectó**. La configuración implícita de Apollo dependía del entorno global. El perfil de producción en la prueba devolvió metadatos bajo `NODE_ENV=test`. Apollo también generó la página interactiva en ambos perfiles.
+- **Cómo se detectó**. `npm run test:graphql -- tests/graphql/seguridad/introspeccion.test.ts` observó cinco fallos con `NODE_ENV=test` y tres con `NODE_ENV=production` antes de la corrección.
+- **Cómo se corrigió**. La fábrica configura introspección a partir de `nodeEnv` y registra el plugin que deshabilita la página interactiva. Los nueve casos pasaron en ambos entornos globales.
+- **Referencias a tests, commits, PR o sesiones**. RED `8edab02`, GREEN `da11774` y [evidencia de V25](specs/025-introspeccion/tasks.md#evidencia-de-ejecución).
 
 ## Entrada 5 — Vulnerabilidad GraphQL (25–32)
 

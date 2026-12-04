@@ -8,12 +8,12 @@ Completar cada reflexión con observaciones reales de localhost y referencias a 
 
 [Especificación 025](specs/025-introspeccion/spec.md)
 
-- **Qué es la vulnerabilidad**. Pendiente.
-- **Cómo se observó en localhost**. Pendiente.
-- **Qué riesgo representa**. Pendiente.
-- **Cómo se corrigió**. Pendiente.
-- **Qué test la verifica**. Pendiente.
-- **Qué cambiaría en un proyecto real**. Pendiente.
+- **Qué es la vulnerabilidad**. Una configuración de producción que permite introspección expone los metadatos del esquema a los clientes del endpoint.
+- **Cómo se observó en localhost**. En RED, con `NODE_ENV=test` y el perfil de la fixture configurado para producción, un POST devolvió `data.__schema.queryType.name`. El criterio esperaba `GRAPHQL_VALIDATION_FAILED`.
+- **Qué riesgo representa**. Los metadatos permiten conocer los tipos, campos y operaciones disponibles, incluidas las de administración.
+- **Cómo se corrigió**. Apollo recibe la política de introspección al construir el servidor según el perfil. Su validador rechaza los campos de introspección en producción y conserva `__typename`. El plugin deshabilita la página interactiva.
+- **Qué test la verifica**. Los casos CA-1, CA-2 y CA-3 verifican el rechazo, la introspección de desarrollo y el transporte legítimo. [Resultados RED y GREEN](specs/025-introspeccion/tasks.md#evidencia-de-ejecución).
+- **Qué cambiaría en un proyecto real**. Verificaría la política en el entorno desplegado tras cambios de configuración y mantendría la autorización en cada operación y campo sensible.
 
 ## 26. Abuso de alias
 
