@@ -74,12 +74,12 @@ Completar cada reflexión con observaciones reales de localhost y referencias a 
 
 [Especificación 031](specs/031-sugerencias/spec.md)
 
-- **Qué es la vulnerabilidad**. Pendiente.
-- **Cómo se observó en localhost**. Pendiente.
-- **Qué riesgo representa**. Pendiente.
-- **Cómo se corrigió**. Pendiente.
-- **Qué test la verifica**. Pendiente.
-- **Qué cambiaría en un proyecto real**. Pendiente.
+- **Qué es la vulnerabilidad**. Los mensajes de validación y coerción pueden incluir nombres del esquema, sugerencias y valores de las variables.
+- **Cómo se observó en localhost**. En RED, el perfil de producción devolvía esos detalles en respuestas `400` del esquema de prueba. También incluía el diagnóstico de sintaxis y el de introspección rechazada por 025.
+- **Qué riesgo representa**. Los errores pueden divulgar detalles del esquema y repetir valores enviados por el cliente en superficies que almacenan la respuesta.
+- **Cómo se corrigió**. En producción, el formateador central devuelve el código y un mensaje fijo para sintaxis, validación y coerción. Desarrollo y test conservan el diagnóstico con su ubicación. Los errores de dominio tipados conservan el mensaje público y el `path` cuando corresponde.
+- **Qué test la verifica**. CA-1 y CA-3 prueban las respuestas genéricas en producción. CA-2 y CA-4 comprueban el diagnóstico local, los datos válidos y el rechazo de dominio. [Resultados RED y GREEN](specs/031-sugerencias/tasks.md#evidencia-de-ejecución).
+- **Qué cambiaría en un proyecto real**. Registraría conteos por código y perfil, con acceso restringido al diagnóstico interno y omisión de valores de variables.
 
 ## 32. Tamaño de petición sin límite
 

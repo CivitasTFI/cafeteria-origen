@@ -17,7 +17,7 @@
 ## Dependencias y verificación final
 
 - [x] T005 Integrar V25 en la batería y el checker. Registrar los resultados y los commits de cada fase.
-- [ ] T006 Verificar la redacción pública del error de producción al integrar 031.
+- [x] T006 Verificar que el rechazo de introspección de producción devuelve `400 GRAPHQL_VALIDATION_FAILED` y «La operación GraphQL no es válida.». [Evidencia de la integración con 031](../031-sugerencias/tasks.md#evidencia-de-ejecución).
 
 ## Evidencia de ejecución
 

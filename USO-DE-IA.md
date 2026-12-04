@@ -68,3 +68,16 @@ Completar al menos cinco entradas con experiencias reales y referencias verifica
 - **Cómo se detectó**. El diagnóstico del espía incluyó las cabeceras de las peticiones de prueba.
 - **Cómo se corrigió**. Las aserciones comparan conteos de invocación. Al repetir RED se observaron los mismos seis fallos y ocho casos aprobados con diagnósticos de conteo. Se registró la prueba con ese ajuste.
 - **Referencias a tests, commits, PR o sesiones**. RED `471f59d`, GREEN `61d2c14` y [evidencia de V29](specs/029-batching/tasks.md#evidencia-de-ejecución).
+
+## Entrada 6 — Vulnerabilidad GraphQL (25–32)
+
+- **Fecha**. 2026-12-04.
+- **Integrante responsable**. Homero.
+- **Agente utilizado**. Codex.
+- **Funcionalidad o vulnerabilidad**. V31, presentación de errores de GraphQL según el perfil.
+- **Qué se solicitó al agente**. Ocultar sugerencias y datos de coerción en producción mediante TDD, conservando el diagnóstico local y los errores públicos de 002.
+- **Qué produjo**. Pruebas con un esquema descartable, una política de mensajes por código en el formateador y controles de V31 en la batería de seguridad.
+- **Qué error, deficiencia o riesgo se detectó**. En el primer intento de GREEN, restringir la lectura de `originalError` a instancias de `GraphQLError` hizo que el formateador devolviera `INTERNAL_SERVER_ERROR` para rechazos del guardia CSRF.
+- **Cómo se detectó**. El nuevo test de producción y tres pruebas de 002 recibieron HTTP `403` y fallaron al comparar `extensions.code` con `FORBIDDEN`.
+- **Cómo se corrigió**. Se recuperó la comprobación de `originalError` de 002 para los errores de guardia y se usó `unwrapResolverError` para los de resolvers. Las pruebas específicas pasaron 12 de 12 y la suite GraphQL pasó 68 de 68.
+- **Referencias a tests, commits, PR o sesiones**. RED `e4c1d17`, GREEN `a8a4347` y [evidencia de V31](specs/031-sugerencias/tasks.md#evidencia-de-ejecución).
