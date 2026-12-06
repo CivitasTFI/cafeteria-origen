@@ -52,6 +52,29 @@ docker compose exec app npm run check:security
 
 La base REST también incluye la batería `test:seguridad` y el script combinado `test:todo`. Registrá qué verificaciones de la rúbrica ejecutaste y cuáles quedan pendientes. El checker analiza código y devuelve `1` si falla un control crítico. `AUTH-02` reconoce el uso de `hashPassword()` en `inicializar.ts`. En una base nueva, el seed almacena los hashes bcrypt generados por el servicio de usuarios.
 
+### Verificar la infraestructura GraphQL
+
+La consulta inicial recibe `{"query":"query ObtenerCsrf { csrfToken }"}` por `POST /graphql` con `Content-Type: application/json`. Con Node.js 22.18 o posterior, el transporte y los resolvers se prueban sin PostgreSQL.
+
+```bash
+npm ci
+npm run codegen
+npm run typecheck
+npm run test:graphql
+```
+
+`npm test` y `npm run test:seguridad` también ejecutan las suites REST. Para correrlas sin Docker, usá una instancia PostgreSQL 16 descartable en loopback con la base `origen`. Ejecutá `docker/initdb/01-esquema.sql` y `docker/initdb/02-usuario-aplicacion.sql` en ese orden con el rol propietario. El segundo script usa la variable `DB_PASSWORD` para configurar el rol restringido `origen_app`.
+
+Configurá `DB_HOST=127.0.0.1`, el `DB_PORT` de la instancia de prueba, `DB_NAME=origen`, `DB_USER=origen_app`, `DB_PASSWORD`, `ADMIN_PASSWORD` y un `UPLOADS_DIR` temporal.
+
+```bash
+npm test
+npm run test:seguridad
+npm run check:security
+```
+
+`npm run test:compose` verifica el lockfile y el arranque en un proyecto Compose temporal con Docker local. El historial de pruebas está en las [tareas de 002](specs/002-endpoint/tasks.md).
+
 ---
 
 ## 2. Usuarios de práctica

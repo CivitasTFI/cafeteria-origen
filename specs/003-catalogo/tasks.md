@@ -1,6 +1,6 @@
 # Tareas 003 — Catálogo y filtros
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
 
 **Entradas** — [Spec 003](spec.md) · [Plan 003](plan.md)
 

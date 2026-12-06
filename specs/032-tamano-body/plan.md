@@ -1,6 +1,6 @@
 # Plan 032 — Límite del body de GraphQL
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
 
 **Entradas** — [Spec 032](spec.md) · [Plan 002](../002-endpoint/plan.md)
 

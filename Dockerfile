@@ -12,10 +12,11 @@ WORKDIR /app
 # Dependencias primero (capa cacheable). Se instalan también las de desarrollo
 # porque `npm test` se ejecuta DENTRO del contenedor (npm test debe quedar en
 # verde tal como se pide en la consigna del parcial).
-COPY package.json tsconfig.json ./
-RUN npm install --no-audit --no-fund
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
 
 # Código de la aplicación (TypeScript: lo ejecuta tsx, sin paso de compilación)
+COPY tsconfig.json codegen.ts vitest.config.mts ./
 COPY src ./src
 COPY scripts ./scripts
 COPY tests ./tests
