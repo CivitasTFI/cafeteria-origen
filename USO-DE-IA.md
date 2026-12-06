@@ -6,16 +6,16 @@ Completar al menos cinco entradas con experiencias reales y referencias verifica
 
 ## Entrada 1
 
-- **Fecha**. Pendiente.
-- **Integrante responsable**. Pendiente.
-- **Agente utilizado**. Pendiente.
-- **Funcionalidad o vulnerabilidad**. Pendiente.
-- **Qué se solicitó al agente**. Pendiente.
-- **Qué produjo**. Pendiente.
-- **Qué error, deficiencia o riesgo se detectó**. Pendiente.
-- **Cómo se detectó**. Pendiente.
-- **Cómo se corrigió**. Pendiente.
-- **Referencias a tests, commits, PR o sesiones**. Pendiente.
+- **Fecha**: 6/12/2026
+- **Integrante responsable**: [@fedeheinrich](https://github.com/fedeheinrich)
+- **Agente utilizado**: Codex
+- **Funcionalidad o vulnerabilidad**: Creación de pedidos GraphQL (005), etapa de especificación y planificación.
+- **Qué se solicitó al agente**: `spec.md`, `plan.md` y `tasks.md` de 005-crear-pedido
+- **Qué produjo**: Completó `spec.md`, `plan.md` y `tasks.md`, con CA-1 a CA-8 y trazabilidad hacia pruebas futuras. La implementación y esas pruebas no se realizaron.
+- **Qué error, deficiencia o riesgo se detectó**: `speckit-analyze` detectó ambigüedad sobre si el estado `PENDIENTE` se guardaba en la base o era una proyección GraphQL; faltaba una prueba RED para impedir la manipulación de precios y otra HTTP para comprobar el enmascaramiento de errores internos. El segundo análisis encontró ambigüedad en CA-3 de 001 y falta de pruebas para las longitudes del campo `cliente`.
+- **Cómo se detectó**: Mediante dos análisis cruzados de `spec.md`, `plan.md`, `tasks.md` y `specs/001-contratos-comunes/spec.md`, incluyendo la trazabilidad entre criterios de aceptación y pruebas.
+- **Cómo se corrigió**: Se documentó que PostgreSQL persiste `abierto` y GraphQL lo proyecta como `PENDIENTE`, con P-03 como decisión pendiente de aprobación y una prueba para ese mapeo. También se agregaron las pruebas de manipulación de importes, error HTTP genérico y longitudes de `cliente`; se aclaró CA-3 de 001 y se explicitó la separación de commits RED/GREEN/REFACTOR y los límites de entrada.
+- **Referencias a tests, commits, PR o sesiones**: No se ejecutaron tests; quedaron planificados en `tasks.md`. [Commit de 005](https://github.com/CivitasTFI/cafeteria-origen/commit/77fad3a) y [aclaración de 001](https://github.com/CivitasTFI/cafeteria-origen/commit/060d6fb). [Sesión](https://github.com/CivitasTFI/cafeteria-origen/blob/feature/005-crearpedido/docs/sesiones/2026-12-06-sdd-fh.jsonl). [PR](https://github.com/CivitasTFI/cafeteria-origen/pull/16)
 
 ## Entrada 2
 
