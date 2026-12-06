@@ -1,6 +1,6 @@
 # Especificación 002 — Endpoint y transporte GraphQL
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
 
 **Referencia** — F1. [Consigna](../../TP_final_GraphQL.pdf) · [Contrato común 001](../001-contratos-comunes/spec.md)
 

@@ -1,6 +1,6 @@
 # Especificación 025 — Introspección y herramientas de producción
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
 
 **Referencia** — V25. [Consigna](../../TP_final_GraphQL.pdf) · [CA-10 de 001](../001-contratos-comunes/spec.md#seguridad-y-datos-de-prueba)
 

@@ -1,6 +1,6 @@
 # Tareas 025 — Introspección y herramientas de producción
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
 
 **Entradas** — [Spec 025](spec.md) · [Plan 025](plan.md)
 

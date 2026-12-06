@@ -1,6 +1,6 @@
 # Plan 003 — Catálogo y filtros
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
 
 **Entrada** — [Spec 003](spec.md) · [Precio 004](../004-precio/spec.md)
 
