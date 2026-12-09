@@ -5,5 +5,8 @@ uploads/*
 !uploads/.gitkeep
 .DS_Store
 *.zip
+.vscode/
+.cursor/
+.cursorignore
 # Respaldos locales de bases de datos
 *.dump
