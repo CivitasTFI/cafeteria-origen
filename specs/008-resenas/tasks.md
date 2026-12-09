@@ -144,3 +144,22 @@ npm run test:graphql -- tests/graphql/resenas-ui.test.ts
 **Decisión CA-8–10**: archivo `tests/graphql/resenas-ui.test.ts` con aserciones estáticas sobre `app.js`; sin jsdom en esta fase.
 
 **Commits RED previstos** (sin implementación): `RED: test: registra listado de reseñas en rojo` y `RED: test: registra publicación de reseñas en rojo` — unificado en un solo commit de la suite si el equipo lo prefiere.
+
+## Evidencia de ejecución (GREEN — implementación 008)
+
+**Fecha**: 2026-12-09
+
+**Comandos**:
+
+```bash
+npm run codegen
+npm run test:graphql -- tests/graphql/resenas.test.ts
+npm run test:graphql -- tests/graphql/resenas-ui.test.ts
+npm run test:graphql
+```
+
+**Resultado**: `resenas.test.ts` 7/7 pass · `resenas-ui.test.ts` 3/3 pass · suite GraphQL completa 43/43 pass.
+
+**Commit GREEN**: `368ae69` (tras RED `2b75d59`, `3629354`).
+
+**Pendiente local**: `npm run test:seguridad` y `npm test` (REST) requieren `DB_PASSWORD` y base en `.env` / Docker; no ejecutados en este entorno sin credenciales.
