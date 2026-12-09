@@ -22,7 +22,7 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 
 **Objetivo**: confirmar las dependencias aprobadas antes de iniciar TDD.
 
-- [ ] T001 Confirmar aprobación de `specs/005-crear-pedido/spec.md` y `plan.md`, y disponibilidad del SDL, contexto, control CSRF, errores comunes y Codegen de `specs/001-contratos-comunes/` y `specs/002-endpoint/`; registrar bloqueos en `specs/005-crear-pedido/tasks.md`.
+- [ ] T001 Confirmar aprobación de `plan.md` y disponibilidad del SDL, contexto, control CSRF, errores comunes y Codegen de `specs/001-contratos-comunes/` y `specs/002-endpoint/`; `spec.md` ya está aprobado. Registrar bloqueos en `specs/005-crear-pedido/tasks.md`.
 - [ ] T002 Confirmar que `calcularPrecio()` de `specs/004-precio/` está integrado y que P-02 y P-03 están aprobados: P-02 debe definir el mapeo de mesas históricas, y P-03 debe conservar `abierto` en PostgreSQL con proyección GraphQL `PENDIENTE`; registrar decisiones pendientes en `specs/005-crear-pedido/tasks.md`.
 
 ## Fase 2: Fundamentos compartidos
