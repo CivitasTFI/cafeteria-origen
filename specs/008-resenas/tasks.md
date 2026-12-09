@@ -125,3 +125,22 @@ No debilitar ni eliminar tests para forzar verde. No usar `git add .` ni `git co
 - T019 (servicio) puede coordinarse con T009; resolver de mutación depende de validación y servicio.
 - US4 (T026–T028) depende de GREEN de US1 y US2 para operaciones reales; CA-10 puede quedar en mensaje estático hasta 009.
 - **MVP**: US1 + US2 + alineación del servicio (F7 backend); US3/US4 para entrega completa de paridad del sitio.
+
+## Evidencia de ejecución (RED — tests sin implementación 008)
+
+**Fecha**: 2026-12-09
+
+**Comando**:
+
+```bash
+npm run test:graphql -- tests/graphql/resenas.test.ts
+npm run test:graphql -- tests/graphql/resenas-ui.test.ts
+```
+
+**`resenas.test.ts`**: 7 fallos / 0 pass. Causa representativa: `Cannot query field "resenas" on type "Query"` y `Unknown type "Int"` (SDL productivo aún sin `resenas` / `crearResena`). `crear` del mock no se invoca — comportamiento pendiente de resolvers.
+
+**`resenas-ui.test.ts`**: 3 fallos / 0 pass. **CA-8** endurecido: exige listado `ListarResenas`, campos `puntaje` y tarjetas vía `elemento` (sin `innerHTML`); no cuenta el render REST heredado. **CA-9** y **CA-10** siguen en rojo por REST y falta de guard de sesión.
+
+**Decisión CA-8–10**: archivo `tests/graphql/resenas-ui.test.ts` con aserciones estáticas sobre `app.js`; sin jsdom en esta fase.
+
+**Commits RED previstos** (sin implementación): `RED: test: registra listado de reseñas en rojo` y `RED: test: registra publicación de reseñas en rojo` — unificado en un solo commit de la suite si el equipo lo prefiere.
