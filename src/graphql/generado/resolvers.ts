@@ -49,11 +49,18 @@ export type Mesa = {
 export type Mutation = {
   __typename?: 'Mutation';
   crearPedido: Pedido;
+  crearResena: Resena;
 };
 
 
 export type MutationCrearPedidoArgs = {
   input: NuevoPedidoInput;
+};
+
+
+export type MutationCrearResenaArgs = {
+  puntaje: Scalars['Int']['input'];
+  texto: Scalars['String']['input'];
 };
 
 export type NuevoPedidoInput = {
@@ -89,6 +96,7 @@ export type Query = {
   csrfToken: Scalars['String']['output'];
   producto?: Maybe<Producto>;
   productos: Array<Producto>;
+  resenas: Array<Resena>;
   totalProductos: Scalars['Int']['output'];
 };
 
@@ -105,8 +113,23 @@ export type QueryProductosArgs = {
 };
 
 
+export type QueryResenasArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
 export type QueryTotalProductosArgs = {
   filtro?: InputMaybe<FiltroProductos>;
+};
+
+export type Resena = {
+  __typename?: 'Resena';
+  autor: Scalars['String']['output'];
+  creadaEn: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  puntaje: Scalars['Int']['output'];
+  texto: Scalars['String']['output'];
 };
 
 export enum TipoProducto {
@@ -207,6 +230,7 @@ export type ResolversTypes = {
   Pedido: ResolverTypeWrapper<PedidoConItems>;
   Producto: ResolverTypeWrapper<ProductoConPrecio>;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
+  Resena: ResolverTypeWrapper<Resena>;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   TipoProducto: TipoProducto;
   Variedad: ResolverTypeWrapper<Variedad>;
@@ -226,6 +250,7 @@ export type ResolversParentTypes = {
   Pedido: PedidoConItems;
   Producto: ProductoConPrecio;
   Query: Record<PropertyKey, never>;
+  Resena: Resena;
   String: Scalars['String']['output'];
   Variedad: Variedad;
 };
@@ -243,6 +268,7 @@ export type MesaResolvers<ContextType = ContextoGraphQL, ParentType extends Reso
 
 export type MutationResolvers<ContextType = ContextoGraphQL, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
   crearPedido?: Resolver<ResolversTypes['Pedido'], ParentType, ContextType, RequireFields<MutationCrearPedidoArgs, 'input'>>;
+  crearResena?: Resolver<ResolversTypes['Resena'], ParentType, ContextType, RequireFields<MutationCrearResenaArgs, 'puntaje' | 'texto'>>;
 };
 
 export type PedidoResolvers<ContextType = ContextoGraphQL, ParentType extends ResolversParentTypes['Pedido'] = ResolversParentTypes['Pedido']> = {
@@ -269,7 +295,16 @@ export type QueryResolvers<ContextType = ContextoGraphQL, ParentType extends Res
   csrfToken?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   producto?: Resolver<Maybe<ResolversTypes['Producto']>, ParentType, ContextType, RequireFields<QueryProductoArgs, 'id'>>;
   productos?: Resolver<Array<ResolversTypes['Producto']>, ParentType, ContextType, Partial<QueryProductosArgs>>;
+  resenas?: Resolver<Array<ResolversTypes['Resena']>, ParentType, ContextType, RequireFields<QueryResenasArgs, 'limit' | 'offset'>>;
   totalProductos?: Resolver<ResolversTypes['Int'], ParentType, ContextType, Partial<QueryTotalProductosArgs>>;
+};
+
+export type ResenaResolvers<ContextType = ContextoGraphQL, ParentType extends ResolversParentTypes['Resena'] = ResolversParentTypes['Resena']> = {
+  autor?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  creadaEn?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  puntaje?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  texto?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
 
 export type VariedadResolvers<ContextType = ContextoGraphQL, ParentType extends ResolversParentTypes['Variedad'] = ResolversParentTypes['Variedad']> = {
@@ -284,5 +319,6 @@ export type Resolvers<ContextType = ContextoGraphQL> = {
   Pedido?: PedidoResolvers<ContextType>;
   Producto?: ProductoResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
+  Resena?: ResenaResolvers<ContextType>;
   Variedad?: VariedadResolvers<ContextType>;
 };

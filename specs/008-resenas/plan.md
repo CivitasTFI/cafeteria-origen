@@ -1,7 +1,5 @@
 # Plan 008 — Reseñas
 
-**Estado** — BORRADOR — NO APROBADO.
-
 **Entrada** — [Spec 008](spec.md) · [Contratos 001](../001-contratos-comunes/spec.md) · [Transporte 002](../002-endpoint/plan.md) · [Sesión 009](../009-sesion/spec.md) · [Plan general](../../docs/PLAN-TP-FINAL.md)
 
 ## Resumen y contexto técnico
