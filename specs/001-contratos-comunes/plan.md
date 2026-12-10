@@ -2,7 +2,7 @@
 
 **Branch**: `docs/planificacion-tp-final` | **Date**: 2026-12-01 | **Spec**: [spec.md](spec.md)
 
-**Estado**: Propuesta de diseño. La aprobación del equipo habilita las specs de implementación.
+**Estado**: Aprobado por el equipo.
 
 ## Resumen
 

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Borrador. Pendiente de aprobación del equipo.
+**Status**: Aprobada por el equipo.
 
 **Input**: Consigna `TP_final_GraphQL.pdf`, auditoría del TP4 y [plan general](../../docs/PLAN-TP-FINAL.md).
 

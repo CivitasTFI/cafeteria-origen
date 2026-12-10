@@ -8,7 +8,7 @@
 
 ## Fase 1 — Aprobación y base común
 
-- [ ] T001 Revisar la spec con el equipo y registrar P-01 a P-08 en el PR documental.
+- [x] T001 Revisar la spec con el equipo y registrar P-01 a P-08 en el PR documental.
 - [ ] T002 [P] Acreditar la línea de base TP4 con las tres verificaciones en datos descartables. Guardar la medición REST del recorrido de pedidos.
 - [ ] T003 Definir en la spec 002 cómo integrar el SDL, `package.json`, Codegen y la fábrica de app. Pasar los contratos de sesión, datos y cliente a sus responsables.
 
