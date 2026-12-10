@@ -298,6 +298,41 @@ describe.skipIf(puerto === undefined && clave === undefined)('003 · integració
     expect((await leer()).body).toEqual({ data: { productos: [editado], producto: editado } });
   });
 
+  test('003 CA-1 y 004 CA-3 · el alta REST rechaza un precio activo fraccionario', async () => {
+    const nombre = `Alta precio fraccionario ${randomUUID()}`;
+    await request(aplicacion.http).post('/api/admin/productos').set(cabecerasAdmin)
+      .send({ ...semilla, nombre, precio_base: '2500.50' }).expect(400);
+
+    const { rowCount } = await cliente.query('SELECT id FROM productos WHERE nombre = $1', [nombre]);
+    expect(rowCount).toBe(0);
+  });
+
+  test('003 CA-5 y 004 CA-3 · una edición REST fuera de Int conserva el precio anterior', async () => {
+    const nombre = `Edición precio vigente ${randomUUID()}`;
+    const id = await insertar(cliente, { nombre });
+    await request(aplicacion.http).put(`/api/admin/productos/${id}`).set(cabecerasAdmin)
+      .send({ ...semilla, nombre, precio_por_gramo: '99999999.00' }).expect(400);
+
+    const detalle = await request(aplicacion.http).post('/graphql').send({
+      query: 'query PrecioVigente($id: ID!) { producto(id: $id) { precio } }',
+      variables: { id: String(id) },
+    }).expect(200);
+    expect(detalle.body).toEqual({ data: { producto: { precio: 7360 } } });
+  });
+
+  test('003 CA-1 y 004 CA-2 · el alta REST admite componentes decimales con un total entero', async () => {
+    const alta = await request(aplicacion.http).post('/api/admin/productos').set(cabecerasAdmin).send({
+      ...semilla, nombre: `Alta decimal exacta ${randomUUID()}`, gramos: 100,
+      precio_base: '0.00', precio_por_gramo: '0.07',
+    }).expect(201);
+
+    const detalle = await request(aplicacion.http).post('/graphql').send({
+      query: 'query PrecioAlta($id: ID!) { producto(id: $id) { precio } }',
+      variables: { id: String(alta.body.id) },
+    }).expect(200);
+    expect(detalle.body).toEqual({ data: { producto: { precio: 7 } } });
+  });
+
   test('003 CA-5 · una fila histórica incompatible conserva el error genérico y la nulabilidad', async () => {
     const nombre = `Histórico ${randomUUID()}`;
     const id = await insertar(cliente, { nombre });
