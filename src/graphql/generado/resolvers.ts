@@ -13,6 +13,15 @@ export type Scalars = {
   Float: { input: number; output: number; }
 };
 
+export type Mutation = {
+  __typename?: 'Mutation';
+  crearResena: Resena;
+};
+
+
+export type MutationCrearResenaArgs = {
+  puntaje: Scalars['Int']['input'];
+  texto: Scalars['String']['input'];
 export type FiltroProductos = {
   origen?: InputMaybe<Scalars['String']['input']>;
   precioMax?: InputMaybe<Scalars['Int']['input']>;
@@ -35,16 +44,20 @@ export type Producto = {
 export type Query = {
   __typename?: 'Query';
   csrfToken: Scalars['String']['output'];
+  resenas: Array<Resena>;
   producto?: Maybe<Producto>;
   productos: Array<Producto>;
   totalProductos: Scalars['Int']['output'];
 };
 
+export type QueryResenasArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+};
 
 export type QueryProductoArgs = {
   id: Scalars['ID']['input'];
 };
-
 
 export type QueryProductosArgs = {
   filtro?: InputMaybe<FiltroProductos>;
@@ -52,6 +65,14 @@ export type QueryProductosArgs = {
   offset?: InputMaybe<Scalars['Int']['input']>;
 };
 
+export type Resena = {
+  __typename?: 'Resena';
+  autor: Scalars['String']['output'];
+  creadaEn: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  puntaje: Scalars['Int']['output'];
+  texto: Scalars['String']['output'];
+};
 
 export type QueryTotalProductosArgs = {
   filtro?: InputMaybe<FiltroProductos>;
@@ -69,10 +90,7 @@ export type Variedad = {
   nombre: Scalars['String']['output'];
 };
 
-
-
 export type ResolverTypeWrapper<T> = Promise<T> | T;
-
 
 export type ResolverWithResolve<TResult, TParent, TContext, TArgs> = {
   resolve: ResolverFn<TResult, TParent, TContext, TArgs>;
@@ -143,11 +161,13 @@ export type DirectiveResolverFn<TResult = Record<PropertyKey, never>, TParent = 
 /** Mapping between all available schema types and the resolvers types */
 export type ResolversTypes = {
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
-  FiltroProductos: FiltroProductos;
   ID: ResolverTypeWrapper<Scalars['ID']['output']>;
   Int: ResolverTypeWrapper<Scalars['Int']['output']>;
+  Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
+  FiltroProductos: FiltroProductos;
   Producto: ResolverTypeWrapper<ProductoConPrecio>;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
+  Resena: ResolverTypeWrapper<Resena>;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   TipoProducto: TipoProducto;
   Variedad: ResolverTypeWrapper<Variedad>;
@@ -156,11 +176,13 @@ export type ResolversTypes = {
 /** Mapping between all available schema types and the resolvers parents */
 export type ResolversParentTypes = {
   Boolean: Scalars['Boolean']['output'];
-  FiltroProductos: FiltroProductos;
   ID: Scalars['ID']['output'];
   Int: Scalars['Int']['output'];
+  Mutation: Record<PropertyKey, never>;
+  FiltroProductos: FiltroProductos;
   Producto: ProductoConPrecio;
   Query: Record<PropertyKey, never>;
+  Resena: Resena;
   String: Scalars['String']['output'];
   Variedad: Variedad;
 };
@@ -176,20 +198,35 @@ export type ProductoResolvers<ContextType = ContextoGraphQL, ParentType extends 
   variedad?: Resolver<Maybe<ResolversTypes['Variedad']>, ParentType, ContextType>;
 };
 
+export type MutationResolvers<ContextType = ContextoGraphQL, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
+  crearResena?: Resolver<ResolversTypes['Resena'], ParentType, ContextType, RequireFields<MutationCrearResenaArgs, 'puntaje' | 'texto'>>;
+};
+
 export type QueryResolvers<ContextType = ContextoGraphQL, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
   csrfToken?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  resenas?: Resolver<Array<ResolversTypes['Resena']>, ParentType, ContextType, RequireFields<QueryResenasArgs, 'limit' | 'offset'>>;
   producto?: Resolver<Maybe<ResolversTypes['Producto']>, ParentType, ContextType, RequireFields<QueryProductoArgs, 'id'>>;
   productos?: Resolver<Array<ResolversTypes['Producto']>, ParentType, ContextType, Partial<QueryProductosArgs>>;
   totalProductos?: Resolver<ResolversTypes['Int'], ParentType, ContextType, Partial<QueryTotalProductosArgs>>;
 };
 
-export type VariedadResolvers<ContextType = ContextoGraphQL, ParentType extends ResolversParentTypes['Variedad'] = ResolversParentTypes['Variedad']> = {
-  descripcion?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  nombre?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+export type ResenaResolvers<ContextType = ContextoGraphQL, ParentType extends ResolversParentTypes['Resena'] = ResolversParentTypes['Resena']> = {
+  autor?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  creadaEn?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  puntaje?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  texto?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
 
 export type Resolvers<ContextType = ContextoGraphQL> = {
-  Producto?: ProductoResolvers<ContextType>;
+  Mutation?: MutationResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
+  Resena?: ResenaResolvers<ContextType>;
+  Producto?: ProductoResolvers<ContextType>;
   Variedad?: VariedadResolvers<ContextType>;
+};
+
+export type VariedadResolvers<ContextType = ContextoGraphQL, ParentType extends ResolversParentTypes['Variedad'] = ResolversParentTypes['Variedad']> = {
+  descripcion?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  nombre?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };

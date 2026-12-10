@@ -3,7 +3,11 @@ import { buildSchema, isObjectType } from 'graphql';
 
 import type { ContextoGraphQL } from '../contexto';
 import { resolversCsrf } from './csrf';
+import { resolversResenas } from './resenas';
+
 import { resolversPrecio } from './precio';
+
+export const modulosProduccion = [resolversResenas];
 
 type ResolversApollo = NonNullable<ApolloServerOptionsWithTypeDefs<ContextoGraphQL>['resolvers']>;
 export type ModuloResolvers = Exclude<ResolversApollo, readonly unknown[]>;

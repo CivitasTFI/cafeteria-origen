@@ -7,7 +7,7 @@ import config from '../config';
 import type { ContextoGraphQL } from './contexto';
 import { controlarCsrf } from './csrf';
 import { formatearError } from './errores';
-import { componerResolvers, type ModuloResolvers } from './resolvers';
+import { componerResolvers, modulosProduccion, type ModuloResolvers } from './resolvers';
 import { resolversCatalogo } from './resolvers/catalogo';
 import { crearRouterGraphQL } from './transporte';
 
@@ -19,8 +19,10 @@ export interface OpcionesGraphQL {
 
 export async function crearServidorGraphQL(opciones: OpcionesGraphQL = {}) {
   const typeDefs = opciones.typeDefs ?? readFileSync(path.join(__dirname, 'schema.graphql'), 'utf8');
-  const adicionales = opciones.modulos ?? [];
-  const modulos = opciones.typeDefs === undefined ? [resolversCatalogo, ...adicionales] : adicionales;
+  const basePorDefecto = opciones.typeDefs === undefined
+    ? [resolversCatalogo, ...modulosProduccion]
+    : modulosProduccion;
+  const modulos = opciones.modulos ?? basePorDefecto;
   const resolvers = componerResolvers(typeDefs, modulos);
   const nodeEnv = opciones.nodeEnv ?? config.nodeEnv;
   const servidor = new ApolloServer<ContextoGraphQL>({

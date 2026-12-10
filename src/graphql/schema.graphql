@@ -1,7 +1,19 @@
-type Query {
-  csrfToken: String!
+type Resena {
+  id: ID!
+  autor: String!
+  texto: String!
+  puntaje: Int!
+  creadaEn: String!
 }
 
+type Query {
+  csrfToken: String!
+  resenas(limit: Int = 20, offset: Int = 0): [Resena!]!
+}
+
+type Mutation {
+  crearResena(texto: String!, puntaje: Int!): Resena!
+}
 enum TipoProducto { EXPRESO FILTRADO PASTELERIA }
 
 type Variedad {
