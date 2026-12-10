@@ -23,11 +23,7 @@ let aplicacion: Awaited<ReturnType<typeof montarAplicacion>>;
 beforeAll(async () => {
   directorio = await mkdtemp(path.join(tmpdir(), 'origen-f1-imagenes-'));
   vi.stubEnv('UPLOADS_DIR', directorio);
-  const configImportado = (await import('../../src/config.js')).default as unknown as {
-    default?: { port: number };
-    port?: number;
-  };
-  const config = configImportado.default ?? configImportado;
+  const { default: config } = await vi.importActual<typeof import('../../src/config')>('../../src/config');
   if (typeof config.port !== 'number') throw new Error('Falta el puerto de la configuración de test.');
   const { sesiones } = await import('../../src/middleware/sesion.js');
   origen = `http://127.0.0.1:${config.port}`;

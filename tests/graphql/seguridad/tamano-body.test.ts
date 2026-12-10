@@ -32,12 +32,7 @@ let contextoGraphQL: typeof import('../../../src/graphql/contexto.js');
 beforeAll(async () => {
   directorio = await mkdtemp(path.join(tmpdir(), 'origen-032-imagenes-'));
   vi.stubEnv('UPLOADS_DIR', directorio);
-  const configImportado = (await import('../../../src/config.js')).default as unknown as {
-    default?: { port: number; uploadsDir: string };
-    port?: number;
-    uploadsDir?: string;
-  };
-  const config = configImportado.default ?? configImportado;
+  const { default: config } = await vi.importActual<typeof import('../../../src/config')>('../../../src/config');
   if (typeof config.uploadsDir !== 'string' || typeof config.port !== 'number') {
     throw new Error('Falta la configuración GraphQL de test.');
   }

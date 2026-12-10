@@ -59,6 +59,12 @@
 
 Las escrituras válidas mantienen los tipos y orígenes del catálogo y aceptan un origen ausente, nulo o vacío. El caso de una fila histórica con tipo incompatible verifica el error interno genérico, `producto: null` en detalle y `data: null` en una lista que pide el tipo. Los comodines del filtro siguen la semántica `ILIKE` del catálogo REST. [Pruebas PostgreSQL](../../tests/graphql/catalogo-postgres.test.ts).
 
+## Auditoría integral del TP Final
+
+- **AUD-02 · CA-1 y CA-5 de 003, CA-2 y CA-3 de 004.** La validación de tipo y origen de las escrituras REST permitía guardar productos activos cuyo precio calculado era fraccionario o excedía `Int`.
+- **RED** en `a221b73`. `npm run test:graphql -- tests/graphql/catalogo-postgres.test.ts -t "alta REST rechaza un precio activo|edición REST fuera de Int|alta REST admite componentes"` devolvió 1 en PostgreSQL descartable. El alta incompatible respondió 201 y la edición incompatible 200. El control con componentes decimales y total entero pasó.
+- **GREEN** en `0ddeece`. Se valida la fila que devuelve PostgreSQL dentro de la transacción de alta o edición de un producto activo. Una escritura incompatible devuelve 400 y se revierte. La prueba conserva el precio vigente y verifica que los componentes decimales con total entero se siguen admitiendo. Pasaron 64 pruebas de catálogo y precio y `npm run typecheck`. Una verificación adicional con PostgreSQL real confirmó la reversión de ambas escrituras incompatibles y el alta válida usando la transacción de la aplicación. [Pruebas de integración](../../tests/graphql/catalogo-postgres.test.ts)
+
 ## Coordinación para la puesta en servicio
 
 El inventario de datos existentes y cualquier saneamiento quedan para revisión del equipo. Si aparecen filas incompatibles, se debe acordar su equivalencia o tratamiento antes de habilitar el catálogo sobre esa base. La medición del costo del conjunto previo a la página corresponde a V28. [P-05](../../docs/PLAN-TP-FINAL.md#decisiones-para-el-equipo) · [Plan y medición](plan.md).

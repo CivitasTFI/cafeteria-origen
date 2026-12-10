@@ -70,7 +70,8 @@ function entornoCompose(t: TestContext, variante: Variante) {
 
   const archivos = [
     '.dockerignore', 'Dockerfile', 'docker-compose.yml', 'package.json', 'tsconfig.json',
-    'codegen.ts', 'vitest.config.mts', 'src', 'scripts', 'tests', 'docker/initdb',
+    'codegen.ts', 'vitest.config.mts', 'src', 'scripts', 'tests',
+    'docker/initdb', 'docker/migrations',
   ];
   for (const archivo of archivos) {
     cpSync(path.join(proyecto, archivo), path.join(directorio, archivo), { recursive: true });
