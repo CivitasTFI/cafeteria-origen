@@ -66,6 +66,23 @@ test('002 CA-4 · reconoce la sesión del TP4 y permite lectura sin token', asyn
   expect(cliente.body).toEqual({ data: { identidad: 'prueba-csrf', csrfToken: await tokenDeSesion() } });
 });
 
+const valorIncompleto = encodeURIComponent('café').slice(0, -1);
+
+test.each([
+  { caso: 'conserva la sesión válida junto a una cookie ajena ilegible', cabecera: `${cookie}; preferencia=${valorIncompleto}`, identidad: 'prueba-csrf', estadoRest: 200 },
+  { caso: 'trata una cookie de sesión ilegible como anónima', cabecera: `sid=${valorIncompleto}`, identidad: null, estadoRest: 401 },
+  { caso: 'trata una última cookie de sesión ilegible como anónima', cabecera: `${cookie}; sid=${valorIncompleto}`, identidad: null, estadoRest: 401 },
+])('002 CA-4 · $caso', async ({ cabecera, identidad: esperada, estadoRest }) => {
+  const http = request(aplicacion.http);
+  const respuesta = await http.post('/graphql').set('Cookie', cabecera).send({ query: 'query Identidad { identidad }' });
+  expect.soft(respuesta.status).toBe(200);
+  expect.soft(respuesta.body).toEqual({ data: { identidad: esperada } });
+
+  const rest = await http.get('/api/auth/yo').set('Cookie', cabecera);
+  expect(rest.status).toBe(estadoRest);
+  if (esperada !== null) expect(rest.body.usuario.username).toBe(esperada);
+});
+
 test('002 CA-4 · emite una cookie anónima y comparte el token con REST', async () => {
   const http = request.agent(aplicacion.http);
   const graphql = await http.post('/graphql').set('Origin', origen).send({ query: 'query Token { csrfToken }' });
@@ -75,6 +92,30 @@ test('002 CA-4 · emite una cookie anónima y comparte el token con REST', async
 
   const rest = await http.get('/api/csrf-token').expect(200);
   expect(rest.body.token).toBe(graphql.body.data.csrfToken);
+});
+
+test('002 CA-4 · comparte un solo contexto y token entre selecciones anónimas', async () => {
+  const http = request(aplicacion.http);
+  const pedir = () => http.post('/graphql').set('Origin', origen)
+    .send({ query: 'query Tokens { primero: csrfToken segundo: csrfToken }' }).expect(200);
+  const respuesta = await pedir();
+  const { primero, segundo } = respuesta.body.data;
+  const cookies: unknown = respuesta.headers['set-cookie'];
+  const contextos = Array.isArray(cookies)
+    ? cookies.filter((valor: unknown): valor is string => typeof valor === 'string' && valor.startsWith('csrf_ctx='))
+    : [];
+
+  expect.soft(typeof primero === 'string' && primero === segundo).toBe(true);
+  expect.soft(contextos.length).toBe(1);
+  expect(respuesta.headers['cache-control']).toBe('no-store');
+
+  const contexto = contextos.at(-1)?.split(';', 1)[0];
+  if (!contexto) throw new Error('Falta la cookie de contexto anónimo.');
+  const rest = await http.get('/api/csrf-token').set('Cookie', contexto).expect(200);
+  expect.soft(rest.body.token === primero).toBe(true);
+
+  const otra = await pedir();
+  expect(otra.body.data.primero !== primero).toBe(true);
 });
 
 test('002 CA-4 · permite el login aislado de la operación seleccionada', async () => {

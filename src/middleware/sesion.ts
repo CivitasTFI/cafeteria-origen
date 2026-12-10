@@ -50,7 +50,7 @@ export function limpiarCookieSesion(res: Pick<Response, 'clearCookie'>): void {
 
 /** Lee las cookies de la petición (parser mínimo, sin dependencias). */
 export function leerCookies(req: Pick<Request, 'headers'>): Record<string, string> {
-  const cookies: Record<string, string> = {};
+  const cookies: Record<string, string> = Object.create(null);
   const header = req.headers.cookie;
   if (!header) return cookies;
   for (const parte of header.split(';')) {
@@ -58,7 +58,13 @@ export function leerCookies(req: Pick<Request, 'headers'>): Record<string, strin
     if (separador < 0) continue;
     const nombre = parte.slice(0, separador).trim();
     const valor = parte.slice(separador + 1).trim();
-    if (nombre) cookies[nombre] = decodeURIComponent(valor);
+    if (!nombre) continue;
+    try {
+      cookies[nombre] = decodeURIComponent(valor);
+    } catch {
+      // Una repetición ilegible del mismo nombre también invalida su valor anterior.
+      delete cookies[nombre];
+    }
   }
   return cookies;
 }

@@ -5,6 +5,7 @@ import type { UsuarioSesion } from '../tipos';
 
 export interface ContextoGraphQL {
   usuario: UsuarioSesion | null;
+  csrfToken?: string;
   req: Pick<ExpressContextFunctionArgument['req'], 'headers' | 'get'>;
   res: Pick<ExpressContextFunctionArgument['res'], 'cookie' | 'clearCookie' | 'set'>;
 }

@@ -14,9 +14,9 @@ Marcar cada punto cuando se haya revisado su evidencia. La presencia de una plan
 
 - [ ] **F1** · [Endpoint y transporte GraphQL](../specs/002-endpoint/spec.md). Verificar que las operaciones de negocio usen `POST /graphql`, que las mutaciones por GET se rechacen y que sigan disponibles el healthcheck y la subida REST.
   - [x] Verificar transporte, subida, sesión y CSRF, build, composición y errores de 002. [Evidencia de CA-1 y CA-3 a CA-7](../specs/002-endpoint/tasks.md#evidencia-de-ejecución).
-  - [ ] Completar CA-2 con las pruebas de [029](../specs/029-batching/spec.md) y [032](../specs/032-tamano-body/spec.md).
-- [ ] **F2** · [Catálogo y filtros](../specs/003-catalogo/spec.md). Verificar filtros por tipo, origen, texto y precio máximo con SQL parametrizado, y `null` para un producto inexistente.
-- [ ] **F3** · [Precio de dominio](../specs/004-precio/spec.md). Exponer el resultado de `calcularPrecio()` como precio del dominio.
+  - [x] Acreditar CA-2 con la frontera de 100 KiB y la precedencia sobre batching. [Evidencia conjunta de 029 y 032](../specs/002-endpoint/tasks.md#evidencia-de-ejecución).
+- [x] **F2** · Catálogo público con lista, detalle y total. PostgreSQL verifica filtros parametrizados, orden mixto, paginación y representabilidad de altas y ediciones REST válidas. [Spec 003](../specs/003-catalogo/spec.md) · [Verificación posterior a la auditoría](../specs/003-catalogo/tasks.md#verificación-posterior-a-la-auditoría).
+- [x] **F3** · Precio de dominio verificado en las consultas públicas y el filtro, con aritmética decimal exacta y casos `NUMERIC` de PostgreSQL. [Spec 004](../specs/004-precio/spec.md) · [Verificación posterior a la auditoría](../specs/004-precio/tasks.md#verificación-posterior-a-la-auditoría).
 - [ ] **F4** · [Creación de pedidos](../specs/005-crear-pedido/spec.md). Crear en `PENDIENTE` con mesa opcional, validación de 1–20 ítems y cantidades enteras de 1–20, precio y total en servidor y transacción. Verificar `BAD_USER_INPUT` ante mesas o productos inexistentes.
 - [ ] **F5** · [Seguimiento de pedidos](../specs/006-seguimiento/spec.md). Consultar por ID el estado, los ítems y el total de un pedido sin exigir sesión.
 - [ ] **F6** · [Cola de la barra y transiciones](../specs/007-cola/spec.md). Reservar la cola y el cambio de estado al personal según el contrato y verificar `PENDIENTE → EN_PREPARACION → LISTO → ENTREGADO` y la cancelación sólo desde `PENDIENTE`.
@@ -31,14 +31,14 @@ Marcar cada punto cuando se haya revisado su evidencia. La presencia de una plan
 - [ ] Preservar las 24 correcciones del TP4, con batería migrada y checker en verde.
 - [ ] Para cada falla nueva, revisar la observación en localhost, la corrección, el test y la reflexión en [SEGURIDAD-GRAPHQL.md](../SEGURIDAD-GRAPHQL.md).
 
-- [ ] **V25** · [Introspección abierta en producción](../specs/025-introspeccion/spec.md).
+- [x] **V25** · [Introspección abierta en producción](../specs/025-introspeccion/spec.md) · [Evidencia TDD](../specs/025-introspeccion/tasks.md#evidencia-de-ejecución).
 - [ ] **V26** · [Abuso de alias](../specs/026-alias-y-login/spec.md).
 - [ ] **V27** · [Consultas profundas](../specs/027-profundidad/spec.md).
 - [ ] **V28** · [Consultas costosas](../specs/028-complejidad/spec.md).
-- [ ] **V29** · [Batching sin límite](../specs/029-batching/spec.md).
+- [x] **V29** · [Batching sin límite](../specs/029-batching/spec.md) · [Evidencia TDD](../specs/029-batching/tasks.md#evidencia-de-ejecución).
 - [ ] **V30** · [Ausencia de autorización por campo](../specs/030-autorizacion-por-campo/spec.md).
-- [ ] **V31** · [Mensajes que revelan el esquema](../specs/031-sugerencias/spec.md).
-- [ ] **V32** · [Tamaño de petición sin límite](../specs/032-tamano-body/spec.md).
+- [x] **V31** · [Mensajes que revelan el esquema](../specs/031-sugerencias/spec.md) · [Evidencia TDD](../specs/031-sugerencias/tasks.md#evidencia-de-ejecución).
+- [x] **V32** · [Tamaño de petición sin límite](../specs/032-tamano-body/spec.md) · [Evidencia TDD](../specs/032-tamano-body/tasks.md#evidencia-de-ejecución).
 
 ### Frontend
 
@@ -62,6 +62,8 @@ Marcar cada punto cuando se haya revisado su evidencia. La presencia de una plan
 
 - [ ] Conservar RED antes de GREEN por funcionalidad y registrar el refactor por separado si corresponde.
 - [ ] Verificar rama por funcionalidad, PR a `main` revisada por otro integrante y contribuciones identificables del equipo.
+  - [ ] Acordar con el equipo cómo presentar la rama única `feature/bloque-homero-graphql` frente al criterio de rama por funcionalidad de la consigna. Conservar los ciclos locales y la PR previa de 002 durante la coordinación.
+  - [ ] Inventariar tipos, orígenes e importes históricos antes de habilitar el catálogo GraphQL sobre datos existentes. Acordar el tratamiento de filas incompatibles si aparecen. [003](../specs/003-catalogo/tasks.md#verificación-posterior-a-la-auditoría) · [P-05](PLAN-TP-FINAL.md#decisiones-para-el-equipo).
 - [ ] Completar [REST-VS-GRAPHQL.md](../REST-VS-GRAPHQL.md) con caché, estados, subida y el conteo antes/después medido con DevTools.
   - [x] Capturar la medición REST en DevTools y registrar los valores observados.
   - [x] Incorporar y verificar el PNG auténtico en `docs/evidencias/rest/panel-pedidos-network.png`.
