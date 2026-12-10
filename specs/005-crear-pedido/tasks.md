@@ -1,6 +1,6 @@
 # Tareas 005 — Creación de pedidos
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO en la PR #16.
 
 **Fuentes** — [spec.md](spec.md) y [plan.md](plan.md).
 
@@ -12,8 +12,8 @@ La aprobación de la spec y el plan precede al desarrollo. Deben aprobarse P-01,
 
 Cada historia cumple su ciclo completo antes de la siguiente:
 
-- **RED**: escribir y ejecutar las pruebas del bloque, observar el fallo por el comportamiento pendiente y registrar comando y resultado. Un fallo de configuración no cuenta como RED. Luego, con autorización Git vigente, preparar y revisar el staging de rutas explícitas y crear el commit `test: registra pedidos en rojo` para US1 o `test: registra rechazos en rojo` para US2.
-- **GREEN**: implementar sólo el comportamiento cubierto, volver a ejecutar las mismas pruebas y chequeos requeridos; después, con autorización Git vigente, crear un commit separado `feat: implementa pedidos en verde` para US1 o `feat: implementa rechazos en verde` para US2.
+- **RED**: escribir y ejecutar las pruebas del bloque, observar el fallo por el comportamiento pendiente y registrar comando y resultado. Un fallo de configuración no cuenta como RED. Luego, con autorización Git vigente, preparar y revisar el staging de rutas explícitas y crear el commit `test: registra creación de pedidos (rojo)` para US1 o `test: registra rechazo de pedidos (rojo)` para US2.
+- **GREEN**: implementar sólo el comportamiento cubierto, volver a ejecutar las mismas pruebas y chequeos requeridos; después, con autorización Git vigente, crear un commit separado `feat: crea pedidos (verde)` para US1 o `feat: rechaza pedidos inválidos (verde)` para US2.
 - **REFACTOR**: si aporta una mejora concreta, conservar el comportamiento, repetir pruebas y chequeos, y con autorización Git vigente registrar el refactor en un commit separado `refactor: simplifica creación de pedidos` para US1 o `refactor: simplifica validación de pedidos` para US2.
 
 Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar el diff del staging según `AGENTS.md`. Esta lista no autoriza por sí misma commits. No debilitar ni eliminar pruebas para obtener un resultado verde.
@@ -52,7 +52,7 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 - [ ] T011 [US1] Adaptar la creación transaccional para mesa opcional, producto activo, `calcularPrecio()`, precio unitario histórico, subtotales y total en rango `Int` en `src/services/pedidos.service.ts`; persistir `abierto` y conservar el adaptador REST heredado.
 - [ ] T012 [US1] Implementar la proyección de `Pedido.estado` desde el estado persistido `abierto` a `PENDIENTE` con tipos generados en `src/graphql/resolvers/pedidos.ts` y agregar el resolver a `src/graphql/resolvers/index.ts`.
 - [ ] T013 [US1] Implementar `Mutation.crearPedido` con llamada al servicio, errores públicos y respuesta tipada en `src/graphql/resolvers/pedidos.ts`; resolver `Pedido.mesa` e `ItemPedido.producto` con DataLoaders comunes y preservar orden de ítems.
-- [ ] T014 [US1] Ejecutar las mismas pruebas T004–T007, `npm run typecheck` y `npm run codegen` si cambió el SDL; registrar resultados GREEN, revisar staging y crear, sólo con autorización Git vigente, el commit separado `feat: implementa pedidos en verde`.
+- [ ] T014 [US1] Ejecutar las mismas pruebas T004–T007, `npm run typecheck` y `npm run codegen` si cambió el SDL; registrar resultados GREEN, revisar staging y crear, sólo con autorización Git vigente, el commit separado `feat: crea pedidos (verde)`.
 
 ### REFACTOR — US1 (si aplica)
 
@@ -70,7 +70,7 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 - [ ] T017 [US2] Escribir la prueba nombrada `CA-6 — rechaza mesa inexistente y producto inexistente o inactivo` en `tests/graphql/pedidos.service.test.ts`; comprobar `BAD_USER_INPUT` y cero filas nuevas.
 - [ ] T018 [US2] Escribir la prueba nombrada `CA-7 — rechaza total fuera del rango Int antes de insertar` en `tests/graphql/pedidos.service.test.ts`; comprobar `BAD_USER_INPUT` y que no se ejecute ningún `INSERT`.
 - [ ] T019 [US2] Escribir la prueba nombrada `CA-8 — rechaza creación sin origen o token CSRF válido` en `tests/graphql/pedidos.http.test.ts`; comprobar `FORBIDDEN`, cero llamadas al resolver y cero escrituras, además de una creación anónima válida con token.
-- [ ] T020 [US2] Escribir la prueba nombrada `RF-006 — enmascara una excepción inesperada al crear` en `tests/graphql/pedidos.http.test.ts`; simular un error interno con detalle reconocible y comprobar `errors[].extensions.code=INTERNAL_SERVER_ERROR`, mensaje genérico en castellano y ausencia del detalle interno.
+- [ ] T020 [US2] Escribir la prueba nombrada `RF-006 — enmascara una excepción inesperada del servicio al crear` en `tests/graphql/pedidos.http.test.ts`; montar el resolver real de pedidos con un doble del servicio que lance una excepción reconocible y comprobar por HTTP `INTERNAL_SERVER_ERROR`, mensaje genérico en castellano y ausencia del detalle interno.
 - [ ] T021 [US2] Ejecutar T016–T020, registrar comando y fallos esperados en `specs/005-crear-pedido/tasks.md`, revisar la rama/estado/staging con rutas explícitas y crear, sólo con autorización Git vigente, el commit RED separado `test: registra rechazos en rojo`.
 
 ### GREEN — Implementación de US2
@@ -80,7 +80,7 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 - [ ] T024 [US2] Comprobar el rango `Int` del total antes del primer `INSERT`, rechazar el desbordamiento con `BAD_USER_INPUT` y asegurar rollback en `src/services/pedidos.service.ts`.
 - [ ] T025 [US2] Integrar `crearPedido` bajo el control de origen y CSRF común de 002, sin añadir una guardia de sesión ni duplicar middleware en `src/graphql/resolvers/index.ts`; si la protección común no está integrada, registrar el bloqueo en `specs/005-crear-pedido/tasks.md` y resolverlo en 002.
 - [ ] T026 [US2] Comprobar que el formateador común usado por `src/graphql/resolvers/pedidos.ts` presenta excepciones inesperadas como `INTERNAL_SERVER_ERROR` genérico sin causa interna; no duplicar `formatError` de 002.
-- [ ] T027 [US2] Ejecutar las mismas pruebas T016–T020 y repetir T004–T007; registrar resultados GREEN y chequeos, revisar staging y crear, sólo con autorización Git vigente, el commit separado `feat: implementa rechazos en verde`.
+- [ ] T027 [US2] Ejecutar las mismas pruebas T016–T020 y repetir T004–T007; registrar resultados GREEN y chequeos, revisar staging y crear, sólo con autorización Git vigente, el commit separado `feat: rechaza pedidos inválidos (verde)`.
 
 ### REFACTOR — US2 (si aplica)
 
