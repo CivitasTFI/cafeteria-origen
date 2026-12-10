@@ -8,11 +8,11 @@ const mutation = `mutation Crear($input: NuevoPedidoInput!) {
   }
 }`;
 const pedidoValido = { items: [{ productoId: '12', cantidad: 1 }] };
-let aplicacion: Awaited<ReturnType<typeof import('./servidor-prueba')['montarAplicacion']>> | undefined;
+let aplicacion: Awaited<ReturnType<typeof import('./servidor-prueba.js')['montarAplicacion']>> | undefined;
 
 beforeAll(async () => {
   vi.stubEnv('DB_PASSWORD', 'clave-local-solo-para-tests');
-  const harness = await import('./servidor-prueba');
+  const harness = await import('./servidor-prueba.js');
   aplicacion = await harness.montarAplicacion();
 });
 
@@ -43,6 +43,8 @@ test('CA-1: persiste abierto y proyecta PENDIENTE con cliente omitido y límites
         items: Array.from({ length: cantidadItems }, () => ({ productoId: '12', cantidad })),
       });
       expect(respuesta.status).toBe(200);
+      expect(respuesta.body.errors).toBeUndefined();
+      expect(respuesta.body.data.crearPedido.mesa).toEqual({ id: '3' });
       expect(respuesta.body.data.crearPedido.estado).toBe('PENDIENTE');
       expect(respuesta.body.data.crearPedido.id).toBeTruthy();
     }
@@ -56,6 +58,7 @@ test('CA-2: permite retiro anónimo sin cliente y responde mesa null', async () 
         items: Array.from({ length: cantidadItems }, () => ({ productoId: '12', cantidad })),
       });
       expect(respuesta.status).toBe(200);
+      expect(respuesta.body.errors).toBeUndefined();
       expect(respuesta.body.data.crearPedido).toMatchObject({ estado: 'PENDIENTE', mesa: null });
     }
   }
@@ -69,7 +72,7 @@ test('CA-3: rechaza importes enviados por el cliente sin crear filas', async () 
   });
 
   expect(respuesta.status).toBe(400);
-  expect(respuesta.body.errors[0].extensions.code).toBe('GRAPHQL_VALIDATION_FAILED');
+  expect(respuesta.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
   const mensaje = respuesta.body.errors.map((error: { message: string }) => error.message).join(' ');
   expect(mensaje).toContain('precioUnitario');
   expect(mensaje).toContain('total');
@@ -86,10 +89,11 @@ const mutationPedidoPrueba = 'mutation { crearPedido(input: { items: [{ producto
 
 async function montarAplicacionConResolverPedidos(servicio: (...args: unknown[]) => unknown) {
   const moduloServicio = '../../src/services/pedidos.service';
+  vi.resetModules();
   vi.doMock(moduloServicio, () => ({ crear: servicio }));
   try {
-    const { resolversPedidos } = await import('../../src/graphql/resolvers/pedidos');
-    const harness = await import('./servidor-prueba');
+    const { resolversPedidos } = await import('../../src/graphql/resolvers/pedidos.js');
+    const harness = await import('./servidor-prueba.js');
     const app = await harness.montarAplicacion({ typeDefs: typeDefsPedidoPrueba, modulos: [resolversPedidos] });
     return {
       app,

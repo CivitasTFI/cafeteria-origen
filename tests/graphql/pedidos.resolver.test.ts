@@ -6,7 +6,10 @@ const typeDefs = `
   type Mutation { crearPedido(input: NuevoPedidoInput!): Pedido! }
   input ItemPedidoInput { productoId: ID!, cantidad: Int! }
   input NuevoPedidoInput { mesaId: Int, cliente: String, items: [ItemPedidoInput!]! }
-  type Pedido { id: ID!, estado: String!, total: Int! }
+  type Mesa { id: ID!, numero: Int! }
+  type Producto { id: ID! }
+  type ItemPedido { producto: Producto!, cantidad: Int!, subtotal: Int! }
+  type Pedido { id: ID!, mesa: Mesa, estado: String!, items: [ItemPedido!]!, total: Int!, creadoEn: String! }
 `;
 const mutation = 'mutation Crear($input: NuevoPedidoInput!) { crearPedido(input: $input) { id estado total } }';
 const entrada = { items: [{ productoId: '12', cantidad: 1 }] };
@@ -24,8 +27,8 @@ const roles = [
 ] as const;
 
 test.each(roles)('CA-2: permite crear retiro sin guardia de sesión para contexto %s con executeOperation', async (_nombre, usuario) => {
-  const { resolversPedidos } = await import('../../src/graphql/resolvers/pedidos');
-  const servidor = new ApolloServer({ typeDefs, resolvers: [resolversPedidos] });
+  const { resolversCamposPedido, resolversPedidos } = await import('../../src/graphql/resolvers/pedidos.js');
+  const servidor = new ApolloServer({ typeDefs, resolvers: [resolversPedidos, resolversCamposPedido] });
   await servidor.start();
   servicio.mockClear();
   try {
@@ -44,8 +47,8 @@ test.each(roles)('CA-2: permite crear retiro sin guardia de sesión para context
 });
 
 test('CA-5: rechaza límites inválidos con BAD_USER_INPUT antes de invocar el servicio', async () => {
-  const { resolversPedidos } = await import('../../src/graphql/resolvers/pedidos');
-  const servidor = new ApolloServer({ typeDefs, resolvers: [resolversPedidos] });
+  const { resolversCamposPedido, resolversPedidos } = await import('../../src/graphql/resolvers/pedidos.js');
+  const servidor = new ApolloServer({ typeDefs, resolvers: [resolversPedidos, resolversCamposPedido] });
   await servidor.start();
   servicio.mockClear();
   try {
@@ -61,10 +64,15 @@ test('CA-5: rechaza límites inválidos con BAD_USER_INPUT antes de invocar el s
         { query: mutation, variables: { input } },
         { contextValue: { usuario: null, req: { headers: {}, get: () => undefined }, res: { set: vi.fn(), cookie: vi.fn(), clearCookie: vi.fn() } } },
       );
+      if (respuesta.body.kind !== 'single') throw new Error('executeOperation debe devolver un resultado único.');
+      const resultado = respuesta.body.singleResult;
       expect(respuesta.body).toMatchObject({
         kind: 'single',
-        singleResult: { data: { crearPedido: null }, errors: [{ extensions: { code: 'BAD_USER_INPUT' } }] },
+        singleResult: { errors: [{ extensions: { code: 'BAD_USER_INPUT' } }] },
       });
+      const cantidad = input.items[0]?.cantidad;
+      if (cantidad === 1.5) expect(resultado).not.toHaveProperty('data');
+      else expect(resultado.data).toBeNull();
     }
     expect(servicio).not.toHaveBeenCalled();
   } finally {

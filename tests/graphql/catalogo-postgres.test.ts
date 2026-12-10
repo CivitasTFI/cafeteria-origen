@@ -28,7 +28,7 @@ async function insertar(cliente: PoolClient, cambios: Partial<typeof semilla>): 
 describe.skipIf(puerto === undefined && clave === undefined)('003 · integración PostgreSQL', () => {
   let pool: Pool;
   let cliente: PoolClient;
-  let consultas: MockInstance<typeof import('../../src/db').query>;
+  let consultas: MockInstance<typeof import('../../src/db.js').query>;
   let aplicacion: Awaited<ReturnType<typeof montarAplicacion>>;
   let porNombre: number;
   let porDescripcion: number;
@@ -45,7 +45,7 @@ describe.skipIf(puerto === undefined && clave === undefined)('003 · integració
     vi.stubEnv('DB_NAME', 'origen_catalogo_test');
     vi.stubEnv('DB_USER', 'origen_app');
     vi.stubEnv('DB_PASSWORD', clave);
-    const db = await import('../../src/db');
+    const db = await import('../../src/db.js');
     pool = db.pool;
     cliente = await pool.connect();
     await cliente.query('BEGIN');
@@ -61,8 +61,8 @@ describe.skipIf(puerto === undefined && clave === undefined)('003 · integració
     consultas = vi.spyOn(db, 'query').mockImplementation((sql, parametros) => cliente.query(sql, parametros));
     aplicacion = await montarAplicacion();
 
-    const { sesiones } = await import('../../src/middleware/sesion');
-    const { revocarCsrfSesion } = await import('../../src/middleware/csrf');
+    const { sesiones } = await import('../../src/middleware/sesion.js');
+    const { revocarCsrfSesion } = await import('../../src/middleware/csrf.js');
     const sid = randomUUID();
     sesiones.set(sid, {
       usuario: { id: 1, username: 'admin-prueba', nombre: 'Admin de prueba', rol: 'admin' },

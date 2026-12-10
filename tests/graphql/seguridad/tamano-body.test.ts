@@ -27,16 +27,24 @@ let origen: string;
 let token: string;
 let cerrarSesion: (() => void) | undefined;
 let aplicacion: Awaited<ReturnType<typeof montarAplicacion>>;
-let contextoGraphQL: typeof import('../../../src/graphql/contexto');
+let contextoGraphQL: typeof import('../../../src/graphql/contexto.js');
 
 beforeAll(async () => {
   directorio = await mkdtemp(path.join(tmpdir(), 'origen-032-imagenes-'));
   vi.stubEnv('UPLOADS_DIR', directorio);
-  const { default: config } = await import('../../../src/config');
+  const configImportado = (await import('../../../src/config.js')).default as unknown as {
+    default?: { port: number; uploadsDir: string };
+    port?: number;
+    uploadsDir?: string;
+  };
+  const config = configImportado.default ?? configImportado;
+  if (typeof config.uploadsDir !== 'string' || typeof config.port !== 'number') {
+    throw new Error('Falta la configuración GraphQL de test.');
+  }
   if (config.uploadsDir !== directorio) throw new Error('La prueba requiere un directorio de subidas descartable.');
-  const { sesiones } = await import('../../../src/middleware/sesion');
-  const { revocarCsrfSesion } = await import('../../../src/middleware/csrf');
-  contextoGraphQL = await import('../../../src/graphql/contexto');
+  const { sesiones } = await import('../../../src/middleware/sesion.js');
+  const { revocarCsrfSesion } = await import('../../../src/middleware/csrf.js');
+  contextoGraphQL = await import('../../../src/graphql/contexto.js');
 
   origen = `http://127.0.0.1:${config.port}`;
   sesiones.set(sid, {

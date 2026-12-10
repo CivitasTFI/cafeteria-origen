@@ -18,7 +18,7 @@ interface EntradaPedidoGraphQL {
   mesaId?: number;
   mesa?: string;
   cliente?: string;
-  items: { productoId: number; cantidad: number }[];
+  items: readonly { productoId: number; cantidad: number }[];
 }
 
 const crearPedido = crear as unknown as (entrada: EntradaPedidoGraphQL) => Promise<{

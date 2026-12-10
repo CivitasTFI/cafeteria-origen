@@ -4,8 +4,8 @@ const items = (cantidad: number) => Array.from({ length: cantidad }, () => ({ pr
 
 test('CA-5: rechaza límites de lista, cantidad y cliente con BAD_USER_INPUT antes del servicio', async () => {
   const servicio = vi.fn();
-  const { esquemaNuevoPedido } = await import('../../src/graphql/validaciones/pedidos');
-  const { validarEntrada } = await import('../../src/graphql/errores');
+  const { esquemaNuevoPedido } = await import('../../src/graphql/validaciones/pedidos.js');
+  const { validarEntrada } = await import('../../src/graphql/errores.js');
   const mensaje = 'La entrada del pedido no es válida.';
   const validar = (entrada: unknown) => validarEntrada(esquemaNuevoPedido, entrada, mensaje);
 
