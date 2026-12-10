@@ -4,8 +4,6 @@
 
 **Creada**: 2026-12-09
 
-**Estado** — BORRADOR — NO APROBADO.
-
 **Referencia** — F7 en el [Inventario del TP Final](../../docs/PLAN-TP-FINAL.md#inventario-de-especificaciones), los contratos de [001 — Contratos comunes](../001-contratos-comunes/spec.md), el transporte de [002 — Endpoint](../002-endpoint/spec.md) y la identidad de [009 — Sesión](../009-sesion/spec.md) para publicar con sesión.
 
 ## Alcance y dependencias

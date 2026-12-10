@@ -1,6 +1,6 @@
 # Tareas 008 — Reseñas
 
-**Estado** — BORRADOR — NO APROBADO.
+
 
 **Entradas** — [spec.md](spec.md) · [plan.md](plan.md)
 
