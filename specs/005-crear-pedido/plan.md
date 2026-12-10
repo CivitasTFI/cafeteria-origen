@@ -23,7 +23,7 @@ El servicio actual ya parametriza las consultas, obtiene precios del dominio y a
 | Regla | Aplicación en este diseño | Estado |
 |---|---|---|
 | Contrato aprobado antes del código | Usar las firmas de 001 sin ampliarlas. Este plan y la spec fueron aprobados en la PR #16. | Aprobado. |
-| TDD con evidencia por CA | Preparar pruebas RED para CA-1 a CA-8, conservarlas sin debilitarlas y registrar el resultado antes de implementar; exigir GREEN antes de integrar. | RED registrado; GREEN validado con la suite completa. El cierre de integracion de V26-V28 sigue bloqueado por sus features en borrador. |
+| TDD con evidencia por CA | Preparar pruebas RED para CA-1 a CA-8, conservarlas sin debilitarlas y registrar el resultado antes de implementar; exigir GREEN antes de integrar. | RED registrado; GREEN validado con la suite completa. El cierre de integración de V26-V28 sigue bloqueado por sus features en borrador. |
 | Seguridad heredada | Preservar las correcciones TP4, consultas parametrizadas, protección CSRF, errores públicos y pruebas REST existentes. | Conforme por diseño. |
 | Tipado e integridad | SDL como fuente de verdad, tipos generados, Zod en la frontera y precios/transacciones en el servicio. | Conforme por diseño. |
 | Datos y permisos mínimos | La creación no exige sesión; sí exige origen y token CSRF en el transporte. No devolver campos de cliente a quien no tenga permiso. | Conforme según 001 y 002. |

@@ -6,7 +6,7 @@
 
 ## Alcance y reglas de ejecución
 
-Las tareas siguen las dos historias P1 de la spec, en orden: confirmar pedidos válidos (US1) y rechazar entradas inválidas sin escrituras parciales (US2). Cada CA tiene una tarea RED con nombre de prueba y ruta explícitos. RED quedó registrado. La implementación GREEN y las verificaciones de 005 terminaron; T030 depende de controles externos a esta funcionalidad y los commits siguen pendientes de autorización Git explícita.
+Las tareas siguen las dos historias P1 de la spec, en orden: confirmar pedidos válidos (US1) y rechazar entradas inválidas sin escrituras parciales (US2). Cada CA tiene una tarea RED con nombre de prueba y ruta explícitos. RED quedó registrado. La implementación GREEN y las verificaciones de 005 terminaron; T030 depende de controles externos a esta funcionalidad. Los commits spec, test (rojo) y feat (verde) quedaron registrados localmente, sin publicarlos.
 
 La aprobación de la spec y el plan precede al desarrollo. P-01, P-02, P-03 y P-04 de los contratos compartidos están aprobados. P-03 define que PostgreSQL conserva `abierto` y GraphQL proyecta `Pedido.estado` como `PENDIENTE`; P-02 conserva para revisión los valores históricos sin equivalencia numérica segura. SDL, contexto, CSRF, errores comunes, Codegen y harness dependen de 001/002; 005 no debe duplicarlos.
 
@@ -22,8 +22,8 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 
 **Objetivo**: confirmar las dependencias aprobadas antes de iniciar TDD.
 
-- [x] T001 Confirmar aprobación de `specs/005-crear-pedido/spec.md` y `plan.md`, y disponibilidad del SDL, contexto, control CSRF, errores comunes y Codegen de `specs/001-contratos-comunes/` y `specs/002-endpoint/`; registrar bloqueos en `specs/005-crear-pedido/tasks.md`.
-- [x] T002 Confirmar que `calcularPrecio()` de `specs/004-precio/` está integrado y que P-02 y P-03 están aprobados: P-02 debe definir el mapeo de mesas históricas, y P-03 debe conservar `abierto` en PostgreSQL con proyección GraphQL `PENDIENTE`; registrar decisiones pendientes en `specs/005-crear-pedido/tasks.md`.
+- [x] T001 Confirmar aprobación de `plan.md` y disponibilidad del SDL, contexto, control CSRF, errores comunes y Codegen de `specs/001-contratos-comunes/` y `specs/002-endpoint/`; `spec.md` está aprobado. Registrar bloqueos en `specs/005-crear-pedido/tasks.md`.
+- [x] T002 Confirmar que `calcularPrecio()` está integrado y P-02/P-03 aprobados: P-02 conserva para revisión los valores históricos sin equivalencia numérica segura; P-03 conserva `abierto` en PostgreSQL y proyecta `PENDIENTE` en GraphQL.
 
 ## Fase 2: Fundamentos compartidos
 
@@ -88,7 +88,7 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 
 - [x] T029 Verificar con `npm test` y `npm run typecheck` la suite GraphQL de pedidos y las suites REST TP4; conservar `tests/pedidos.test.ts` sin cambios para forzar resultados y registrar comandos/resultados en `specs/005-crear-pedido/tasks.md`.
 - [ ] T030 Confirmar que V26–V29, V31 y V32 rechazan operaciones excedidas antes de `crearPedido`, y que la suite común cubre V25; anotar los tests comunes y resultados en `specs/005-crear-pedido/tasks.md`. **Parcial: V25, V29, V31 y V32 están cubiertos; V26-V28 no tienen implementación ni pruebas aprobadas en este repo (sus features están en borrador), por lo que esta dependencia queda fuera de 005.**
-- [ ] T031 Revisar el diff de implementación, el orden/evidencia de pruebas y commits RED/GREEN/REFACTOR, el estado final de Git y las aprobaciones P-02/P-03; registrar revisión cruzada y bloqueos en `specs/005-crear-pedido/tasks.md`. **Estado de rama y diff revisados; commits pendientes de autorización explícita y revisión cruzada pendiente.**
+- [ ] T031 Revisar el diff de implementación, el orden/evidencia de pruebas y commits RED/GREEN/REFACTOR, el estado final de Git y las aprobaciones P-02/P-03; registrar revisión cruzada y bloqueos en `specs/005-crear-pedido/tasks.md`. **Rama, diff, aprobaciones y commits locales revisados; revisión cruzada pendiente.**
 ## Trazabilidad de criterios y requisitos
 
 | Criterio | Tarea RED nombrada | Ruta del test |
@@ -159,4 +159,4 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 - `docker compose --profile test run --build --rm test-runner npm run test:seguridad`: pasó; 29 pruebas en 9 suites, sin fallos ni omisiones.
 - `docker compose --profile test run --build --rm test-runner npm run check:security`: pasó, 45/45 controles estáticos. El chequeo lista V25, V29, V31 y V32; no lista V26-V28.
 - Los comandos Docker usaron `origen_graphql_test`, la base aislada con almacenamiento temporal del servicio PostgreSQL de test. `db-test-migrate` aplica la migración antes de ejecutar las pruebas.
-- `git diff --check`: pasó. La rama activa es `feature/005-crearpedido`. No se crearon commits porque esta solicitud no concede autorización Git; T014, T027 y T031 reflejan esa tarea pendiente. La revisión cruzada también queda pendiente.
+- `git diff --check`: pasó. La rama activa es `feature/005-crearpedido`. Commits locales: `dbe3a5c` (spec), `53ed530` (test rojo) y `e51cba1` (feat verde). Se integro origin/develop con la PR #19 (33b8ae6); no se hizo push. La revisión cruzada de T031 queda pendiente.
