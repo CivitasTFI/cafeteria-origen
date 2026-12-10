@@ -111,3 +111,37 @@ test('CA-4: revierte pedido e ítems si falla una escritura', async () => {
   expect(queryConexion).not.toHaveBeenCalledWith('COMMIT');
   expect(releaseConexion).toHaveBeenCalledOnce();
 });
+
+test.each([
+  ['mesa inexistente', { mesaId: 999, items: [{ productoId: producto.id, cantidad: 1 }] }],
+  ['producto inexistente', { mesaId: 3, items: [{ productoId: 999, cantidad: 1 }] }],
+  ['producto inactivo', { mesaId: 3, items: [{ productoId: producto.id, cantidad: 1 }] }],
+] as const)('CA-6: rechaza %s con BAD_USER_INPUT y sin filas nuevas', async (caso, entrada) => {
+  if (caso === 'producto inexistente') configurarPersistencia({ producto: undefined });
+  if (caso === 'producto inactivo') configurarPersistencia({ producto: { ...producto, activo: false } });
+  if (caso === 'mesa inexistente') {
+    queryConexion.mockImplementation(async (sql: string) => {
+      if (sql.includes('mesas')) return { rows: [] };
+      return { rows: [producto] };
+    });
+  }
+
+  await expect(crearPedido({ ...entrada }))
+    .rejects.toMatchObject({ extensions: { code: 'BAD_USER_INPUT' } });
+  expect(queryConexion.mock.calls.some(([sql]) => String(sql).includes('INSERT'))).toBe(false);
+});
+
+test('CA-7: rechaza total fuera del rango Int antes de insertar', async () => {
+  const precioFueraDeRango = 120_000_000;
+  configurarPersistencia({ precio: precioFueraDeRango });
+  queryConexion.mockImplementation(async (sql: string) => {
+    if (sql.includes('mesas')) return { rows: [{ id: 3, numero: 3 }] };
+    if (sql.includes('productos')) return { rows: [{ ...producto, precio_base: precioFueraDeRango }] };
+    if (sql.includes('INSERT INTO pedidos')) return { rows: [{ id: 44, estado: 'abierto', total: precioFueraDeRango * 20 }] };
+    return { rows: [] };
+  });
+
+  await expect(crearPedido({ mesaId: 3, mesa: '3', cliente: 'Ana', items: [{ productoId: producto.id, cantidad: 20 }] }))
+    .rejects.toMatchObject({ extensions: { code: 'BAD_USER_INPUT' } });
+  expect(queryConexion.mock.calls.some(([sql]) => String(sql).includes('INSERT'))).toBe(false);
+});
