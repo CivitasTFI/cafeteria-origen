@@ -25,9 +25,14 @@ CREATE TABLE IF NOT EXISTS productos (
     activo           BOOLEAN NOT NULL DEFAULT TRUE
 );
 
+CREATE TABLE IF NOT EXISTS mesas (
+    numero INTEGER PRIMARY KEY CHECK (numero > 0)
+);
+
 CREATE TABLE IF NOT EXISTS pedidos (
     id        SERIAL PRIMARY KEY,
     mesa      TEXT,
+    mesa_id   INTEGER REFERENCES mesas(numero) ON DELETE RESTRICT,
     cliente   TEXT,
     estado    TEXT NOT NULL DEFAULT 'abierto',
     total     NUMERIC(12, 2) NOT NULL DEFAULT 0,

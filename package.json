@@ -10,6 +10,7 @@
     "codegen": "graphql-codegen --config codegen.ts",
     "typecheck": "tsc --noEmit",
     "test": "npm run test:graphql && npm run test:rest",
+    "test:docker": "docker compose --profile test run --build --rm test-runner npm test",
     "test:graphql": "vitest run",
     "test:rest": "node --import tsx --test --test-concurrency=1 tests/productos.test.ts tests/pedidos.test.ts tests/auth.test.ts tests/reportes.test.ts",
     "test:compose": "node --import tsx --test tests/compose/endpoint.test.ts",
@@ -24,6 +25,7 @@
   "dependencies": {
     "@apollo/server": "4.13.0",
     "bcryptjs": "^2.4.3",
+    "dataloader": "2.2.3",
     "express": "4.22.3",
     "express-rate-limit": "^7.4.0",
     "graphql": "16.14.2",

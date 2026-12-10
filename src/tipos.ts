@@ -56,6 +56,11 @@ export interface Usuario {
 /** Lo que se guarda del usuario dentro de la sesión. */
 export type UsuarioSesion = Pick<Usuario, 'id' | 'username' | 'rol' | 'nombre'>;
 
+/** Mesa pública, identificada por su número entero positivo. */
+export interface MesaPersistida {
+  numero: number;
+}
+
 export interface Sesion {
   usuario: UsuarioSesion;
   creadaEn: number;
@@ -66,6 +71,7 @@ export interface Sesion {
 export interface Pedido {
   id: number;
   mesa: string | null;
+  mesa_id?: number | null;
   cliente: string | null;
   estado: string;
   total: Numerico;
@@ -79,6 +85,7 @@ export interface PedidoItem {
   producto_id: number;
   cantidad: number;
   precio_unitario: Numerico;
+  subtotal: Numerico;
   producto_nombre: string;
 }
 
