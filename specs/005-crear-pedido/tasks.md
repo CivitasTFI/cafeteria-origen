@@ -159,4 +159,4 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 - `docker compose --profile test run --build --rm test-runner npm run test:seguridad`: pasó; 29 pruebas en 9 suites, sin fallos ni omisiones.
 - `docker compose --profile test run --build --rm test-runner npm run check:security`: pasó, 45/45 controles estáticos. El chequeo lista V25, V29, V31 y V32; no lista V26-V28.
 - Los comandos Docker usaron `origen_graphql_test`, la base aislada con almacenamiento temporal del servicio PostgreSQL de test. `db-test-migrate` aplica la migración antes de ejecutar las pruebas.
-- `git diff --check`: pasó. La rama activa es `feature/005-crearpedido`. Commits locales: `dbe3a5c` (spec), `53ed530` (test rojo) y `e51cba1` (feat verde). Se integro origin/develop con la PR #19 (33b8ae6); no se hizo push. La revisión cruzada de T031 queda pendiente.
+- `git diff --check`: pasó. La rama activa es `feature/005-crearpedido`. Commits locales: `dbe3a5c` (spec), `53ed530` (test rojo) y `e51cba1` (feat verde). Se integró origin/develop con la PR #19 (33b8ae6); no se hizo push. La revisión cruzada de T031 queda pendiente.
