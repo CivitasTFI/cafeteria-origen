@@ -22,8 +22,8 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 
 **Objetivo**: confirmar las dependencias aprobadas antes de iniciar TDD.
 
-- [ ] T001 Confirmar aprobación de `specs/005-crear-pedido/spec.md` y `plan.md`, y disponibilidad del SDL, contexto, control CSRF, errores comunes y Codegen de `specs/001-contratos-comunes/` y `specs/002-endpoint/`; registrar bloqueos en `specs/005-crear-pedido/tasks.md`.
-- [ ] T002 Confirmar que `calcularPrecio()` de `specs/004-precio/` está integrado y que P-02 y P-03 están aprobados: P-02 debe definir el mapeo de mesas históricas, y P-03 debe conservar `abierto` en PostgreSQL con proyección GraphQL `PENDIENTE`; registrar decisiones pendientes en `specs/005-crear-pedido/tasks.md`.
+- [x] T001 Confirmar aprobación de `specs/005-crear-pedido/spec.md` y `plan.md`, y disponibilidad del SDL, contexto, control CSRF, errores comunes y Codegen de `specs/001-contratos-comunes/` y `specs/002-endpoint/`; registrar bloqueos en `specs/005-crear-pedido/tasks.md`.
+- [x] T002 Confirmar que `calcularPrecio()` de `specs/004-precio/` está integrado y que P-02 y P-03 están aprobados: P-02 debe definir el mapeo de mesas históricas, y P-03 debe conservar `abierto` en PostgreSQL con proyección GraphQL `PENDIENTE`; registrar decisiones pendientes en `specs/005-crear-pedido/tasks.md`.
 
 ## Fase 2: Fundamentos compartidos
 
@@ -39,11 +39,11 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 
 ### RED — Pruebas de US1
 
-- [ ] T004 [US1] Escribir la prueba nombrada `CA-1 — persiste abierto y proyecta PENDIENTE` en `tests/graphql/pedidos.http.test.ts`; crear un pedido y comprobar que la base conserva `abierto` mientras GraphQL responde `PENDIENTE`. En el mismo test cubrir `cliente` omitido y los límites válidos de 1 y 20 ítems y cantidades 1 y 20.
-- [ ] T005 [US1] Escribir la prueba nombrada `CA-2 — permite retiro anónimo sin cliente` en `tests/graphql/pedidos.http.test.ts`; omitir `mesaId`, sesión y `cliente`, comprobar `mesa: null`, y cubrir los límites válidos de 1 y 20 ítems y cantidades 1 y 20.
-- [ ] T006 [US1] Escribir las pruebas nombradas `CA-3 — conserva precio histórico y calcula subtotales` en `tests/graphql/pedidos.service.test.ts` y `CA-3 — rechaza importes enviados por el cliente` en `tests/graphql/pedidos.http.test.ts`; comprobar `calcularPrecio()`, el precio histórico/subtotal/total, y que campos enviados de precio unitario, subtotal o total no alteren importes ni dejen filas nuevas.
-- [ ] T007 [US1] Escribir la prueba nombrada `CA-4 — revierte pedido e ítems si falla una escritura` en `tests/graphql/pedidos.service.test.ts`; provocar un fallo al persistir un ítem y comprobar que no quede ninguna fila parcial.
-- [ ] T008 [US1] Ejecutar T004–T007, registrar comando y fallos esperados en `specs/005-crear-pedido/tasks.md`, revisar la rama/estado/staging con rutas explícitas y crear, sólo con autorización Git vigente, el commit `test: registra creación de pedidos (rojo)`.
+- [x] T004 [US1] Escribir la prueba nombrada `CA-1 — persiste abierto y proyecta PENDIENTE` en `tests/graphql/pedidos.http.test.ts`; crear un pedido y comprobar que la base conserva `abierto` mientras GraphQL responde `PENDIENTE`. En el mismo test cubrir `cliente` omitido y los límites válidos de 1 y 20 ítems y cantidades 1 y 20.
+- [x] T005 [US1] Escribir la prueba nombrada `CA-2 — permite retiro anónimo sin cliente` en `tests/graphql/pedidos.http.test.ts`; omitir `mesaId`, sesión y `cliente`, comprobar `mesa: null`, y cubrir los límites válidos de 1 y 20 ítems y cantidades 1 y 20.
+- [x] T006 [US1] Escribir las pruebas nombradas `CA-3 — conserva precio histórico y calcula subtotales` en `tests/graphql/pedidos.service.test.ts` y `CA-3 — rechaza importes enviados por el cliente` en `tests/graphql/pedidos.http.test.ts`; comprobar `calcularPrecio()`, el precio histórico/subtotal/total, y que campos enviados de precio unitario, subtotal o total no alteren importes ni dejen filas nuevas.
+- [x] T007 [US1] Escribir la prueba nombrada `CA-4 — revierte pedido e ítems si falla una escritura` en `tests/graphql/pedidos.service.test.ts`; provocar un fallo al persistir un ítem y comprobar que no quede ninguna fila parcial.
+- [x] T008 [US1] Ejecutar T004–T007, registrar comando y fallos esperados en `specs/005-crear-pedido/tasks.md`, revisar la rama/estado/staging con rutas explícitas y crear, sólo con autorización Git vigente, el commit `test: registra creación de pedidos (rojo)`.
 
 ### GREEN — Implementación de US1
 
@@ -117,3 +117,9 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 - Después de RED, Zod puede implementarse en paralelo con persistencia/servicio sólo si los cambios quedan en archivos distintos y P-02/P-03 están aprobados. La composición del resolver depende de servicio y tipos comunes.
 - **MVP**: completar US1 para confirmar pedidos de mesa/retiro, preservar `abierto` en PostgreSQL y proyectar `PENDIENTE`, guardar precios históricos y garantizar transacción íntegra. Completar US2 y la verificación final antes de integrar.
 - Registrar resultados reales. Los commits locales requieren autorización expresa y siguen `AGENTS.md`; no hay autorización de commit concedida por esta lista.
+
+## Evidencia RED — 2026-12-10
+
+### US1
+
+- `npm run test:graphql -- tests/graphql/pedidos.http.test.ts tests/graphql/pedidos.service.test.ts tests/graphql/pedidos.resolver.test.ts -t 'CA-[1-4]'` terminó con código 1: fallaron los 10 tests seleccionados y se omitieron 7. El HTTP no expone aún la mutación; el SDL no declara `NuevoPedidoInput`; el resolver de pedidos no existe; y el servicio actual rechaza el nuevo DTO GraphQL (`mesaId`) como `Mesa inválida`.
