@@ -1,6 +1,6 @@
 # Especificación 003 — Catálogo y filtros
 
-**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
+**Estado** — APROBADA — IMPLEMENTADA — INTEGRADA EN `develop`. [Aprobación en PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13) · [Implementación en PR #17](https://github.com/CivitasTFI/cafeteria-origen/pull/17).
 
 **Referencia** — F2, CA-5 y CA-13 de [001](../001-contratos-comunes/spec.md). [Consigna](../../TP_final_GraphQL.pdf)
 
