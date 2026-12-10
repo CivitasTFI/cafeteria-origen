@@ -1,6 +1,6 @@
 # Plan 006 — Seguimiento de pedidos
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO.
 
 **Entradas** — [Spec 006](spec.md) · [Contratos comunes 001](../001-contratos-comunes/plan.md) · [Endpoint 002](../002-endpoint/plan.md) · [Creación de pedidos 005](../005-crear-pedido/plan.md) · [Plan general](../../docs/PLAN-TP-FINAL.md).
 
@@ -8,7 +8,7 @@
 
 Agregar la consulta pública `Query.pedido(id)` para que un visitante consulte el estado y la proyección pública de un pedido confirmado. El SDL de 001 ya define la operación y los tipos requeridos; esta funcionalidad no agrega ni cambia campos. El resolver valida el identificador con el esquema compartido de Zod, delega la búsqueda en el servicio de pedidos y deja las relaciones a los DataLoaders por petición de 001.
 
-El plan 005 conserva el alta y los importes históricos de pedido e ítems en PostgreSQL, así como el producto asociado aun cuando deje de estar activo. Seguimiento lee esos datos; no recalcula precios, cambia estados ni escribe en la base. El estado persistido heredado `abierto` se proyecta como `PENDIENTE`, según la propuesta P-03 del plan general y su uso en 005. Los otros estados se exponen según el mapeo compartido de 001/005.
+El plan 005 conserva el alta y los importes históricos de pedido e ítems en PostgreSQL, así como el producto asociado aun cuando deje de estar activo. Seguimiento lee esos datos; no recalcula precios, cambia estados ni escribe en la base. El estado persistido heredado `abierto` se proyecta como `PENDIENTE`, según la decisión P-03 aprobada y su uso en 005. Los otros estados se exponen según el mapeo compartido de 001/005.
 
 Se mantiene TypeScript estricto, Node 22, Express 4, Apollo Server 4, GraphQL 16, Zod, Codegen y Vitest según 002. Se reutilizan el pool y los servicios existentes. La integración HTTP usa la fábrica de aplicación y el contexto de 002, con Supertest y datos aislados. Las consultas GraphQL de ejecución, incluidos errores de validación y de campo, conservan HTTP 200 según 001; los rechazos de transporte de 002 mantienen su estado HTTP propio.
 
@@ -16,13 +16,13 @@ Se mantiene TypeScript estricto, Node 22, Express 4, Apollo Server 4, GraphQL 16
 
 | Regla | Aplicación en este diseño | Estado |
 |---|---|---|
-| Contratos compartidos antes del código | Reutilizar las firmas SDL, nulabilidad, permisos, errores y loaders de 001; mantener este plan y la spec como borradores hasta su aprobación. | Conforme por diseño; pendiente de revisión. |
+| Contratos compartidos antes del código | Reutilizar las firmas SDL, nulabilidad, permisos, errores y loaders aprobados en 001 y 005; la spec 006 está aprobada y no cambia esos contratos. | Aprobado; la compatibilidad de integración sigue en T001. |
 | TDD verificable | Cada CA tendrá pruebas identificadas; observar el rojo esperado antes de implementar y el verde con las suites requeridas. | Requisito para la implementación; aún no ejecutado. |
 | Seguridad heredada y controles GraphQL | Preservar las correcciones TP4, las consultas parametrizadas y la sesión existente. Aplicar los controles 25–32 compartidos que alcancen esta consulta y sus campos. | Conforme por diseño. |
 | Tipado e integridad del dominio | SDL como fuente de verdad, Codegen para tipos, validación Zod en la frontera y servicio sin escrituras ni recálculo de importes. | Conforme por diseño. |
 | Privacidad por campo | La consulta del detalle es pública; `Pedido.cliente` conserva la guardia exclusiva de `ADMIN` y la nulabilidad acordada en 001. | Conforme según 001 y V30. |
 
-**Puerta previa al desarrollo**: aprobar 001 y las decisiones aplicables de 005, en particular la forma de los IDs, el mapeo de estados, la relación histórica de productos y la proyección de `Pedido.cliente`. Resolver cualquier diferencia entre los contratos comunes y la rama de implementación antes de cambiar SDL o tipos generados; este módulo no redefine esos contratos.
+**Puerta previa al desarrollo**: 001, las decisiones aplicables de 005 y la spec 006 están aprobados. Antes de implementar, verificar la forma de los IDs, el mapeo de estados, la relación histórica de productos y la proyección de `Pedido.cliente` contra las interfaces integradas; resolver cualquier diferencia antes de cambiar SDL o tipos generados. Este módulo no redefine esos contratos.
 
 ## Diseño y estructura del proyecto
 

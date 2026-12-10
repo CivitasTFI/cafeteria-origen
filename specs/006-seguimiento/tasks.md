@@ -1,10 +1,10 @@
 # Tareas 006 — Seguimiento de pedidos
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO.
 
 **Entradas** — [Spec 006](spec.md) y [Plan 006](plan.md).
 
-**Prerequisitos** — La spec debe estar aprobada antes de implementar. Los contratos de 001/002 y la creación de pedidos de 005 deben estar integrados o contar con interfaces aprobadas. Resolver la compatibilidad con la rama `feature/005-crearpedido` sin cambiar de rama como parte de estas tareas.
+**Prerrequisitos** — La spec 006 está aprobada. Antes de implementar, los contratos de 001/002 y la creación de pedidos de 005 deben estar integrados o contar con interfaces aprobadas. Resolver la compatibilidad con la rama `feature/005-crearpedido` sin cambiar de rama como parte de estas tareas.
 
 ## Organización del ciclo
 
@@ -14,7 +14,7 @@ Cada historia sigue RED → GREEN → REFACTOR opcional. En RED, escribir y ejec
 
 **Propósito**: confirmar las dependencias que bloquean el trabajo de las dos historias sin duplicar infraestructura común.
 
-- [ ] T001 Confirmar aprobación y compatibilidad de SDL, IDs, estados y errores en `specs/001-contratos-comunes/spec.md`, `specs/001-contratos-comunes/plan.md`, `specs/005-crear-pedido/spec.md` y `specs/005-crear-pedido/plan.md` de `feature/005-crearpedido`; registrar cualquier diferencia antes de iniciar RED.
+- [ ] T001 Verificar compatibilidad de SDL, IDs, estados y errores en `specs/001-contratos-comunes/spec.md`, `specs/001-contratos-comunes/plan.md`, `specs/005-crear-pedido/spec.md` y `specs/005-crear-pedido/plan.md` de `feature/005-crearpedido`; las aprobaciones de esos contratos y de la spec 006 están registradas. Registrar cualquier diferencia antes de iniciar RED.
 - [ ] T002 Verificar que estén disponibles el contexto, los loaders por petición, el formateador de errores y la fábrica HTTP definidos en `src/graphql/contexto.ts`, `src/graphql/loaders.ts`, `src/graphql/errores.ts` y `src/app.ts`; coordinar faltantes como dependencias de 001/002, sin duplicarlos en 006.
 
 ## Fase 2: Base de pruebas de seguimiento

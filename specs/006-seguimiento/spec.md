@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-06
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO.
 
 **Entrada** — F5 del [Plan del TP Final](../../docs/PLAN-TP-FINAL.md#inventario-de-especificaciones) y contratos de [001 — Contratos comunes](../001-contratos-comunes/spec.md).
 
@@ -14,7 +14,7 @@ Esta funcionalidad permite que cualquier visitante consulte por ID el estado y e
 
 La funcionalidad depende de la creación y persistencia de pedidos de 005 y reutiliza el contrato compartido de lectura de 001. Los cambios de estado y las listas de pedidos para el personal pertenecen a 007. La medición comparativa de consultas con 1 y 20 pedidos pertenece a 011; esta spec cubre que el detalle use el contrato de lecturas por lote y preserve la proyección y el orden de sus relaciones.
 
-Las propuestas de 001 y del plan general siguen pendientes de aprobación. Esta spec no cambia esos contratos.
+Los contratos compartidos de 001 y las decisiones aplicables de 005 están aprobados. Esta spec aplica esos contratos y no los modifica.
 
 ## Escenarios y criterios de aceptación
 
