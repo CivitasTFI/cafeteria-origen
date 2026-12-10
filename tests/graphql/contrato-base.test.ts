@@ -71,9 +71,9 @@ test('002 CA-6 · Codegen reproduce en una ruta temporal los tipos del SDL ejecu
 }, 35_000);
 
 test('002 CA-6 y 004 CA-4 · compone un único resolver efectivo de Producto.precio', async () => {
-  const { validarPrecioProducto } = await import('../../src/catalogo');
-  const { componerResolvers } = await import('../../src/graphql/resolvers');
-  const { resolversCatalogo } = await import('../../src/graphql/resolvers/catalogo');
+  const { validarPrecioProducto } = await import('../../src/catalogo.js');
+  const { componerResolvers } = await import('../../src/graphql/resolvers/index.js');
+  const { resolversCatalogo } = await import('../../src/graphql/resolvers/catalogo.js');
   const modulos = componerResolvers(readFileSync(rutaSdl, 'utf8'), [resolversCatalogo]);
   const precio = modulos.filter(modulo => modulo.Producto && Object.hasOwn(modulo.Producto, 'precio'));
 
@@ -112,8 +112,8 @@ test('002 CA-6 · compone un módulo tipado y crea un contexto por petición', a
 });
 
 test('002 CA-6 · detecta un campo raíz sin resolver y resolvers duplicados', async () => {
-  expect('crearApp' in await import('../../src/app')).toBe(true);
-  const { crearServidorGraphQL } = await import('../../src/graphql');
+  expect('crearApp' in await import('../../src/app.js')).toBe(true);
+  const { crearServidorGraphQL } = await import('../../src/graphql/index.js');
 
   await expect(crearServidorGraphQL({ typeDefs: sdlDePrueba })).rejects.toThrow(/Query\.sondaContexto/);
 

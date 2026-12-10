@@ -18,7 +18,7 @@ test.each(['development', 'production'])('002 CA-4, 025 CA-1/2 y 031 CA-1/2 · a
   vi.stubEnv('NODE_ENV', nodeEnv);
   let aplicacion: Awaited<ReturnType<typeof montarAplicacion>> | undefined;
   try {
-    const usuarios = await import('../../../src/services/usuarios.service');
+    const usuarios = await import('../../../src/services/usuarios.service.js');
     const identidad = { id: 7, username: 'perfil-prueba', nombre: 'Perfil de prueba', rol: 'cliente' } as const;
     vi.spyOn(usuarios, 'autenticar').mockImplementation(async (_usuario, _clave, emitirSesion) => {
       emitirSesion(identidad);
