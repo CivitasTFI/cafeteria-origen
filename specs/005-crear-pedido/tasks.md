@@ -66,12 +66,12 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 
 ### RED — Pruebas de US2
 
-- [ ] T016 [US2] Escribir la prueba nombrada `CA-5 — rechaza límites de lista, cantidad y cliente` en `tests/graphql/pedidos.validacion.test.ts`; probar lista vacía y de 21 ítems, cantidades 0, fraccionaria y 21, y límites válidos de 1 y 20 ítems/cantidades. Para `cliente`, comprobar omisión permitida, longitudes 2 y 40 válidas y longitudes 1 y 41 rechazadas después de recortar espacios, con `BAD_USER_INPUT`; verificar que Zod rechace antes del servicio.
-- [ ] T017 [US2] Escribir la prueba nombrada `CA-6 — rechaza mesa inexistente y producto inexistente o inactivo` en `tests/graphql/pedidos.service.test.ts`; comprobar `BAD_USER_INPUT` y cero filas nuevas.
-- [ ] T018 [US2] Escribir la prueba nombrada `CA-7 — rechaza total fuera del rango Int antes de insertar` en `tests/graphql/pedidos.service.test.ts`; comprobar `BAD_USER_INPUT` y que no se ejecute ningún `INSERT`.
-- [ ] T019 [US2] Escribir la prueba nombrada `CA-8 — rechaza creación sin origen o token CSRF válido` en `tests/graphql/pedidos.http.test.ts`; montar el resolver real con un doble del servicio, comprobar `FORBIDDEN` y cero llamadas al servicio sin protección, y una creación anónima con token válido que sí invoque el servicio.
-- [ ] T020 [US2] Escribir la prueba nombrada `RF-006 — enmascara una excepción inesperada del servicio al crear` en `tests/graphql/pedidos.http.test.ts`; montar el resolver real de pedidos con un doble del servicio que lance una excepción reconocible y comprobar por HTTP `INTERNAL_SERVER_ERROR`, mensaje genérico en castellano y ausencia del detalle interno.
-- [ ] T021 [US2] Ejecutar T016–T020, registrar comando y fallos esperados en `specs/005-crear-pedido/tasks.md`, revisar la rama/estado/staging con rutas explícitas y crear, sólo con autorización Git vigente, el commit separado `test: registra rechazo de pedidos (rojo)`.
+- [x] T016 [US2] Escribir la prueba nombrada `CA-5 — rechaza límites de lista, cantidad y cliente` en `tests/graphql/pedidos.validacion.test.ts`; probar lista vacía y de 21 ítems, cantidades 0, fraccionaria y 21, y límites válidos de 1 y 20 ítems/cantidades. Para `cliente`, comprobar omisión permitida, longitudes 2 y 40 válidas y longitudes 1 y 41 rechazadas después de recortar espacios, con `BAD_USER_INPUT`; verificar que Zod rechace antes del servicio.
+- [x] T017 [US2] Escribir la prueba nombrada `CA-6 — rechaza mesa inexistente y producto inexistente o inactivo` en `tests/graphql/pedidos.service.test.ts`; comprobar `BAD_USER_INPUT` y cero filas nuevas.
+- [x] T018 [US2] Escribir la prueba nombrada `CA-7 — rechaza total fuera del rango Int antes de insertar` en `tests/graphql/pedidos.service.test.ts`; comprobar `BAD_USER_INPUT` y que no se ejecute ningún `INSERT`.
+- [x] T019 [US2] Escribir la prueba nombrada `CA-8 — rechaza creación sin origen o token CSRF válido` en `tests/graphql/pedidos.http.test.ts`; montar el resolver real con un doble del servicio, comprobar `FORBIDDEN` y cero llamadas al servicio sin protección, y una creación anónima con token válido que sí invoque el servicio.
+- [x] T020 [US2] Escribir la prueba nombrada `RF-006 — enmascara una excepción inesperada del servicio al crear` en `tests/graphql/pedidos.http.test.ts`; montar el resolver real de pedidos con un doble del servicio que lance una excepción reconocible y comprobar por HTTP `INTERNAL_SERVER_ERROR`, mensaje genérico en castellano y ausencia del detalle interno.
+- [x] T021 [US2] Ejecutar T016–T020, registrar comando y fallos esperados en `specs/005-crear-pedido/tasks.md`, revisar la rama/estado/staging con rutas explícitas y crear, sólo con autorización Git vigente, el commit separado `test: registra rechazo de pedidos (rojo)`.
 
 ### GREEN — Implementación de US2
 
@@ -123,3 +123,13 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 ### US1
 
 - `npm run test:graphql -- tests/graphql/pedidos.http.test.ts tests/graphql/pedidos.service.test.ts tests/graphql/pedidos.resolver.test.ts -t 'CA-[1-4]'` terminó con código 1: fallaron los 10 tests seleccionados y se omitieron 7. El HTTP no expone aún la mutación; el SDL no declara `NuevoPedidoInput`; el resolver de pedidos no existe; y el servicio actual rechaza el nuevo DTO GraphQL (`mesaId`) como `Mesa inválida`.
+
+### US2
+
+- `npm run test:graphql -- tests/graphql/pedidos.http.test.ts tests/graphql/pedidos.service.test.ts tests/graphql/pedidos.resolver.test.ts tests/graphql/pedidos.validacion.test.ts -t 'CA-[5-8]|RF-006'` terminó con código 1: fallaron los 8 tests seleccionados y se omitieron 10. No existen el resolver ni el esquema Zod de pedidos; el servicio devuelve el error heredado `Mesa inválida` ante el DTO GraphQL y todavía acepta el total fuera de rango.
+
+### Suite RED completa de 005
+
+- `npm run test:graphql -- tests/graphql/pedidos.http.test.ts tests/graphql/pedidos.service.test.ts tests/graphql/pedidos.resolver.test.ts tests/graphql/pedidos.validacion.test.ts` terminó con código 1: fallaron los 18 tests, sin tests verdes. Los fallos observados corresponden al SDL, resolver, validador y adaptación del servicio pendientes de esta funcionalidad; Vitest ejecutó los archivos y no reportó errores de sintaxis.
+
+- T003 sigue pendiente: no hay una base PostgreSQL aislada configurada para la prueba de integración. Los tests del servicio usan un doble de PostgreSQL. No se modificó `src/`.

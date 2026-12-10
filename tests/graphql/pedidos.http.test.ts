@@ -74,3 +74,80 @@ test('CA-3: rechaza importes enviados por el cliente sin crear filas', async () 
   expect(mensaje).toContain('precioUnitario');
   expect(mensaje).toContain('total');
 });
+
+const typeDefsPedidoPrueba = `
+  type Query { csrfToken: String! }
+  input ItemPedidoInput { productoId: ID!, cantidad: Int! }
+  input NuevoPedidoInput { mesaId: Int, cliente: String, items: [ItemPedidoInput!]! }
+  type Pedido { id: ID! }
+  type Mutation { crearPedido(input: NuevoPedidoInput!): Pedido! }
+`;
+const mutationPedidoPrueba = 'mutation { crearPedido(input: { items: [{ productoId: "12", cantidad: 1 }] }) { id } }';
+
+async function montarAplicacionConResolverPedidos(servicio: (...args: unknown[]) => unknown) {
+  const moduloServicio = '../../src/services/pedidos.service';
+  vi.doMock(moduloServicio, () => ({ crear: servicio }));
+  try {
+    const { resolversPedidos } = await import('../../src/graphql/resolvers/pedidos');
+    const harness = await import('./servidor-prueba');
+    const app = await harness.montarAplicacion({ typeDefs: typeDefsPedidoPrueba, modulos: [resolversPedidos] });
+    return {
+      app,
+      async limpiar() {
+        await app.cerrar();
+        vi.doUnmock(moduloServicio);
+        vi.resetModules();
+      },
+    };
+  } catch (error) {
+    vi.doUnmock(moduloServicio);
+    vi.resetModules();
+    throw error;
+  }
+}
+
+test('CA-8: rechaza creación sin origen o token CSRF válido antes del servicio', async () => {
+  const servicio = vi.fn(async () => ({ id: '44' }));
+  const { app, limpiar } = await montarAplicacionConResolverPedidos(servicio);
+  try {
+    const sinOrigen = await request(app.http).post('/graphql').send({ query: mutationPedidoPrueba });
+    expect(sinOrigen.status).toBe(403);
+    expect(sinOrigen.body.errors[0].extensions.code).toBe('FORBIDDEN');
+    expect(servicio).not.toHaveBeenCalled();
+
+    const tokenInvalido = 'token-ausente-o-invalido';
+    const sinToken = await request(app.http).post('/graphql').set('Origin', origen)
+      .set('X-CSRF-Token', tokenInvalido).send({ query: mutationPedidoPrueba });
+    expect(sinToken.status).toBe(403);
+    expect(sinToken.body.errors[0].extensions.code).toBe('FORBIDDEN');
+    expect(servicio).not.toHaveBeenCalled();
+
+    const { agente: anonimo, token } = await agenteConToken(app);
+    const valida = await anonimo.post('/graphql').set('Origin', origen).set('X-CSRF-Token', token)
+      .send({ query: mutationPedidoPrueba });
+    expect(valida.status).toBe(200);
+    expect(valida.body.data.crearPedido.id).toBe('44');
+    expect(servicio).toHaveBeenCalledOnce();
+  } finally {
+    await limpiar();
+  }
+});
+
+test('RF-006: enmascara una excepción inesperada del servicio al crear', async () => {
+  const detalleInterno = 'SQL reservado de la fixture';
+  const servicio = vi.fn(async () => { throw new Error(detalleInterno); });
+  const { app, limpiar } = await montarAplicacionConResolverPedidos(servicio);
+  try {
+    const { agente, token } = await agenteConToken(app);
+    const respuesta = await agente.post('/graphql').set('Origin', origen).set('X-CSRF-Token', token)
+      .send({ query: mutationPedidoPrueba });
+    expect(respuesta.body.errors[0]).toMatchObject({
+      message: 'Error interno.',
+      extensions: { code: 'INTERNAL_SERVER_ERROR' },
+    });
+    expect(respuesta.text).not.toContain(detalleInterno);
+    expect(servicio).toHaveBeenCalledOnce();
+  } finally {
+    await limpiar();
+  }
+});

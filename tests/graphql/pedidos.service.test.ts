@@ -28,6 +28,19 @@ const crearPedido = crear as unknown as (entrada: EntradaPedidoGraphQL) => Promi
 }>;
 
 
+const producto = {
+  id: 12,
+  nombre: 'Espresso Pocillo Colombia',
+  tipo: 'espresso' as const,
+  variedad: 'Colombia' as const,
+  tamano: 'Pocillo',
+  gramos: 18,
+  precio_base: 2500,
+  precio_por_gramo: 180,
+  descripcion: 'Fixture de pedidos.',
+  activo: true,
+};
+
 function configurarPersistencia(opciones: { producto?: typeof producto; fallaItem?: boolean; precio?: number } = {}) {
   const itemsGuardados: unknown[][] = [];
   let totalPedido: unknown;
