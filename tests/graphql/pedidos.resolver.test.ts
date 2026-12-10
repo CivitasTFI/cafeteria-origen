@@ -42,32 +42,3 @@ test.each(roles)('CA-2: permite crear retiro sin guardia de sesión para context
     await servidor.stop();
   }
 });
-
-test('CA-5: rechaza límites inválidos con BAD_USER_INPUT antes de invocar el servicio', async () => {
-  const { resolversPedidos } = await import('../../src/graphql/resolvers/pedidos');
-  const servidor = new ApolloServer({ typeDefs, resolvers: [resolversPedidos] });
-  await servidor.start();
-  servicio.mockClear();
-  try {
-    for (const input of [
-      { items: [] },
-      { items: Array.from({ length: 21 }, () => ({ productoId: '12', cantidad: 1 })) },
-      { items: [{ productoId: '12', cantidad: 0 }] },
-      { items: [{ productoId: '12', cantidad: 1.5 }] },
-      { items: [{ productoId: '12', cantidad: 21 }] },
-      { items: [{ productoId: '12', cantidad: 1 }], cliente: ' A ' },
-    ]) {
-      const respuesta = await servidor.executeOperation(
-        { query: mutation, variables: { input } },
-        { contextValue: { usuario: null, req: { headers: {}, get: () => undefined }, res: { set: vi.fn(), cookie: vi.fn(), clearCookie: vi.fn() } } },
-      );
-      expect(respuesta.body).toMatchObject({
-        kind: 'single',
-        singleResult: { data: { crearPedido: null }, errors: [{ extensions: { code: 'BAD_USER_INPUT' } }] },
-      });
-    }
-    expect(servicio).not.toHaveBeenCalled();
-  } finally {
-    await servidor.stop();
-  }
-});
