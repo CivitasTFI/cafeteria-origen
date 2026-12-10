@@ -59,6 +59,18 @@ describe.skipIf(puerto === undefined && clave === undefined)('003 · integració
     await insertar(cliente, { nombre: `Fuera ${randomUUID()}` });
 
     consultas = vi.spyOn(db, 'query').mockImplementation((sql, parametros) => cliente.query(sql, parametros));
+    // Mantener cada escritura dentro de la transacción de datos descartables del fixture.
+    vi.spyOn(db, 'enTransaccion').mockImplementation(async operar => {
+      await cliente.query('SAVEPOINT escritura_catalogo');
+      try {
+        return await operar(cliente);
+      } catch (error) {
+        await cliente.query('ROLLBACK TO SAVEPOINT escritura_catalogo');
+        throw error;
+      } finally {
+        await cliente.query('RELEASE SAVEPOINT escritura_catalogo');
+      }
+    });
     aplicacion = await montarAplicacion();
 
     const { sesiones } = await import('../../src/middleware/sesion.js');
