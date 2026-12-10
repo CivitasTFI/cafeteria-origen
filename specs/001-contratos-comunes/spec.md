@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Borrador. Pendiente de aprobación del equipo.
+**Estado** — APROBADA — INTEGRADA EN `develop` como contrato transversal. [Aprobación en PR #11](https://github.com/CivitasTFI/cafeteria-origen/pull/11) · [Aclaración de P-03 en PR #16](https://github.com/CivitasTFI/cafeteria-origen/pull/16).
 
 **Input**: Consigna `TP_final_GraphQL.pdf`, auditoría del TP4 y [plan general](../../docs/PLAN-TP-FINAL.md).
 
@@ -234,11 +234,11 @@ Unitarios con Vitest validan reglas y Zod. `executeOperation` valida resolvers c
 - El test HTTP de 1 y 20 pedidos registra conteo y agrupación de lecturas SQL y demuestra que cada relación evita lecturas por elemento. El presupuesto inicial se contrasta con la medición real en 011.
 - Las verificaciones académicas al cierre son `npm test`, `npm run test:seguridad`, `npm run check:security` y `npm run test:e2e`.
 
-## Decisiones pendientes
+## Decisiones del contrato
 
-Las propuestas predeterminadas P-01 a P-08 del [plan general](../../docs/PLAN-TP-FINAL.md#decisiones-para-el-equipo) siguen pendientes de revisión en la PR documental. Los cambios de firma, nulabilidad, permisos o resultados compartidos se acuerdan en la revisión del contrato.
+El equipo revisó P-01 a P-08 en la PR documental, integrada con el merge `9421a0e`. El commit `060d6fb`, integrado con `7506c79`, aclaró en CA-3 que PostgreSQL conserva `abierto` y GraphQL proyecta `PENDIENTE`. Los cambios de firma, nulabilidad, permisos o resultados compartidos se acuerdan en la revisión del contrato. [Plan general](../../docs/PLAN-TP-FINAL.md#decisiones-para-el-equipo) · [PR #11](https://github.com/CivitasTFI/cafeteria-origen/pull/11) · [PR #16](https://github.com/CivitasTFI/cafeteria-origen/pull/16)
 
-| ID | Propuesta a revisar |
+| ID | Decisión revisada |
 |---|---|
 | P-01 | SDL de referencia y extensiones de esta spec. Detalle de producto inexistente nullable sin error. Pedido inexistente nullable con `NOT_FOUND`. |
 | P-02 | Número de mesa como PK, FK nullable para retiro e inventario de datos históricos previo a la migración. |

@@ -79,7 +79,7 @@ El bloque de Homero (F1–F3, V25, V29, V31 y V32) está aprobado, implementado 
 ## Obligatorio para la modalidad con agentes elegida por el equipo
 
 - [ ] Revisar [AGENTS.md](../AGENTS.md) y la [constitución del proyecto](../.specify/memory/constitution.md) como reglas compartidas.
-- [ ] Completar y revisar el [contrato transversal 001](../specs/001-contratos-comunes/spec.md).
+- [x] Completar y revisar el contrato transversal 001, aprobado e integrado en `develop`. [Spec 001](../specs/001-contratos-comunes/spec.md) · [PR #11](https://github.com/CivitasTFI/cafeteria-origen/pull/11)
 - [ ] Aprobar en PR, antes del código, las 18 specs de Spec Kit del inventario. Revisar `spec.md`, `plan.md` y `tasks.md` de cada una.
 - [ ] Verificar que cada CA numerado en formato Dado/Cuando/Entonces tenga un test que lo referencia. Revisar el orden de spec, RED y GREEN.
 - [ ] Incorporar al menos tres [sesiones exportadas](sesiones/README.md) de especificación, implementación TDD y seguridad.
