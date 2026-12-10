@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm, rmdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -6,8 +6,9 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { buildSchema } from 'graphql';
 import request from 'supertest';
-import { expect, test } from 'vitest';
+import { expect, expectTypeOf, test } from 'vitest';
 
+import type { query } from '../../src/db';
 import type { ContextoGraphQL } from '../../src/graphql/contexto';
 import type { ResolverFn } from '../../src/graphql/generado/resolvers';
 import { montarAplicacion } from './servidor-prueba';
@@ -15,6 +16,23 @@ import { montarAplicacion } from './servidor-prueba';
 const rutaSdl = 'src/graphql/schema.graphql';
 const rutaTipos = 'src/graphql/generado/resolvers.ts';
 const sdlDePrueba = 'type Query { csrfToken: String!, sondaContexto: String! }';
+
+function consultarSinProyeccion(consultar: typeof query) {
+  return consultar('SELECT 1 AS id');
+}
+
+test('002 CA-6 · el proyecto completo conserva el contrato de tipos estricto', () => {
+  const resultado = spawnSync(process.execPath, [require.resolve('typescript/bin/tsc'), '--noEmit', '--pretty', 'false'], {
+    encoding: 'utf8',
+    timeout: 30_000,
+    windowsHide: true,
+  });
+  if (resultado.error) throw resultado.error;
+  expect(resultado.status, resultado.stdout + resultado.stderr).toBe(0);
+
+  type FilaSinProyeccion = Awaited<ReturnType<typeof consultarSinProyeccion>>['rows'][number];
+  expectTypeOf<FilaSinProyeccion['id']>().toBeUnknown();
+}, 35_000);
 
 test('002 CA-6 · publica el SDL ejecutable sin campos de la fixture', () => {
   expect(existsSync(rutaSdl), 'El SDL ejecutable debe estar versionado').toBe(true);
