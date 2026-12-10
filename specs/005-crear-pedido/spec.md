@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-05
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO en la PR #16.
 
 **Entrada** — F4 del [Plan del TP Final](../../docs/PLAN-TP-FINAL.md#inventario-de-especificaciones), los contratos de [001 — Contratos comunes](../001-contratos-comunes/spec.md) y la dependencia del cálculo de precios de 004.
 

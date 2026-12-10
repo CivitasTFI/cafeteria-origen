@@ -1,6 +1,6 @@
 # Plan 005 — Creación de pedidos
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO en la PR #16.
 
 **Entrada** — [Spec 005](spec.md) · [Spec y plan 001](../001-contratos-comunes/) · [Plan general](../../docs/PLAN-TP-FINAL.md) · [Plan de transporte 002](../002-endpoint/plan.md) · [Plan de precio 004](../004-precio/plan.md)
 
@@ -22,7 +22,7 @@ El servicio actual ya parametriza las consultas, obtiene precios del dominio y a
 
 | Regla | Aplicación en este diseño | Estado |
 |---|---|---|
-| Contrato aprobado antes del código | Usar las firmas de 001 sin ampliarlas. Mantener este plan y la spec como borradores hasta su revisión por otro integrante. | Conforme, pendiente de aprobación. |
+| Contrato aprobado antes del código | Usar las firmas de 001 sin ampliarlas. Este plan y la spec fueron aprobados en la PR #16. | Aprobado. |
 | TDD con evidencia por CA | Preparar pruebas RED para CA-1 a CA-8, conservarlas sin debilitarlas y registrar el resultado antes de implementar; exigir GREEN antes de integrar. | Requisito para la implementación, aún no ejecutado. |
 | Seguridad heredada | Preservar las correcciones TP4, consultas parametrizadas, protección CSRF, errores públicos y pruebas REST existentes. | Conforme por diseño. |
 | Tipado e integridad | SDL como fuente de verdad, tipos generados, Zod en la frontera y precios/transacciones en el servicio. | Conforme por diseño. |
@@ -139,4 +139,4 @@ Además:
 4. La respuesta de la mutación y la proyección de `Pedido.cliente` deben componerse respetando V30 y la nulabilidad declarada por 001.
 5. El servicio existente también atiende rutas REST. Su adaptación GraphQL debe preservar el contrato requerido hasta que se complete la migración de transporte; toda diferencia se cubre con regresiones REST y no mediante la eliminación de pruebas.
 
-No se agrega una dependencia o abstracción de repositorio nueva a 005. La separación existente entre resolver y servicio, el pool de PostgreSQL, la transacción actual y los loaders comunes alcanzan para cumplir el alcance. El plan queda sujeto a revisión y aprobación antes de crear tareas o implementar.
+No se agrega una dependencia o abstracción de repositorio nueva a 005. La separación existente entre resolver y servicio, el pool de PostgreSQL, la transacción actual y los loaders comunes alcanzan para cumplir el alcance. El plan fue aprobado en la PR #16.
