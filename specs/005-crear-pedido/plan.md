@@ -1,6 +1,6 @@
 # Plan 005 — Creación de pedidos
 
-**Estado** — APROBADO en la PR #16.
+**Estado** — APROBADO en la PR #16; aclaraciones de contrato aprobadas por el responsable el 2026-12-10.
 
 **Entrada** — [Spec 005](spec.md) · [Spec y plan 001](../001-contratos-comunes/) · [Plan general](../../docs/PLAN-TP-FINAL.md) · [Plan de transporte 002](../002-endpoint/plan.md) · [Plan de precio 004](../004-precio/plan.md)
 
@@ -23,22 +23,22 @@ El servicio actual ya parametriza las consultas, obtiene precios del dominio y a
 | Regla | Aplicación en este diseño | Estado |
 |---|---|---|
 | Contrato aprobado antes del código | Usar las firmas de 001 sin ampliarlas. Este plan y la spec fueron aprobados en la PR #16. | Aprobado. |
-| TDD con evidencia por CA | Preparar pruebas RED para CA-1 a CA-8, conservarlas sin debilitarlas y registrar el resultado antes de implementar; exigir GREEN antes de integrar. | Requisito para la implementación, aún no ejecutado. |
+| TDD con evidencia por CA | Preparar pruebas RED para CA-1 a CA-8, conservarlas sin debilitarlas y registrar el resultado antes de implementar; exigir GREEN antes de integrar. | RED registrado; GREEN validado con la suite completa. El cierre de integracion de V26-V28 sigue bloqueado por sus features en borrador. |
 | Seguridad heredada | Preservar las correcciones TP4, consultas parametrizadas, protección CSRF, errores públicos y pruebas REST existentes. | Conforme por diseño. |
 | Tipado e integridad | SDL como fuente de verdad, tipos generados, Zod en la frontera y precios/transacciones en el servicio. | Conforme por diseño. |
 | Datos y permisos mínimos | La creación no exige sesión; sí exige origen y token CSRF en el transporte. No devolver campos de cliente a quien no tenga permiso. | Conforme según 001 y 002. |
 
-**Puerta previa al desarrollo**: 001 y las decisiones compartidas P-01, P-02, P-03 y P-04 deben aprobarse. P-02 exige inventariar valores históricos de mesa, acordar su equivalencia numérica y revisar los que no puedan migrarse con seguridad. P-03 fija que PostgreSQL conserva el estado heredado `abierto` y la proyección GraphQL `Pedido.estado` lo expone como `PENDIENTE`. No se debe convertir o descartar datos históricos por inferencia.
+**Puerta previa al desarrollo**: 001 y las decisiones compartidas P-01, P-02, P-03 y P-04 están aprobadas. P-02 exige conservar los valores históricos sin equivalencia numérica para revisión; la migración sólo asigna FK a los números positivos válidos. P-03 fija que PostgreSQL conserva el estado heredado `abierto` y la proyección GraphQL `Pedido.estado` lo expone como `PENDIENTE`. No se debe convertir ni descartar otros datos históricos por inferencia.
 
 ## Diseño y estructura del proyecto
 
 ### Flujo de la mutación
 
-1. Apollo valida el documento y coerciona variables conforme al SDL. El control de origen y CSRF de 002 rechaza la petición antes de ejecutar resolvers cuando corresponda.
+1. Apollo valida el documento y coerciona variables conforme al SDL. Si una variable de `NuevoPedidoInput` incluye campos de importe no declarados, rechaza la operación con `BAD_USER_INPUT` antes de ejecutar resolvers. El control de origen y CSRF de 002 también rechaza la petición antes de ejecutar resolvers cuando corresponda.
 2. `Mutation.crearPedido` en `src/graphql/resolvers/pedidos.ts` recibe el contexto tipado y valida la entrada con el esquema de `src/graphql/validaciones/pedidos.ts`. La operación no aplica una guardia de sesión. Convierte IDs GraphQL en claves positivas dentro del rango admitido y conserva la omisión de `mesaId` como retiro.
 3. El resolver pasa únicamente `mesaId?`, `cliente?` e ítems normalizados al servicio. No acepta importes del cliente ni abre conexiones SQL.
 4. `crear` en `src/services/pedidos.service.ts` verifica, dentro de la operación de persistencia, que la mesa exista si fue indicada y que cada producto esté activo. Obtiene cada precio con la función `calcularPrecio()` existente. Guarda el estado heredado `abierto`, los ítems, el precio unitario histórico y los subtotales; calcula el total como suma de subtotales y verifica que sea un entero representable por `Int`. La proyección GraphQL de `Pedido.estado` en `src/graphql/resolvers/pedidos.ts` convierte `abierto` a `PENDIENTE`, según P-03.
-5. Si una validación o escritura falla, el servicio revierte la transacción completa. Los errores de entrada o referencias inválidas se traducen al error de dominio `BAD_USER_INPUT`; las fallas inesperadas se dejan para el formateador común de 002, que expone `INTERNAL_SERVER_ERROR` sin detalles internos.
+5. Si una validación o escritura falla, el servicio revierte la transacción completa. Los errores de entrada o referencias inválidas se traducen al error de dominio `BAD_USER_INPUT`; las fallas inesperadas se dejan para el formateador común de 002, que expone `INTERNAL_SERVER_ERROR` sin detalles internos. Como `crearPedido` devuelve `Pedido!`, un error durante su resolución propaga `data: null` en la respuesta GraphQL y conserva el código en `errors[].extensions.code`.
 6. La respuesta se compone con el pedido y sus ítems. Las relaciones de producto y mesa se resuelven con loaders por petición de 001. El resolver no agrega consultas individuales por cada relación.
 
 ### Validaciones con Zod
@@ -70,10 +70,12 @@ La autorización de `Pedido.cliente` sigue en la guardia de campo establecida en
 | `src/graphql/resolvers/index.ts` | Modificar al integrar el módulo | Componer el resolver de pedidos sin reemplazar resolvers de otros dominios ni duplicar campos raíz. |
 | `src/services/pedidos.service.ts` | Modificar | Reutilizar y ajustar la transacción de creación para mesa nullable/numérica en GraphQL, límites 1–20, producto activo, cálculo de `calcularPrecio()`, estado persistido `abierto`, precios históricos, subtotales y total `Int`. Mantener adaptador y comportamiento REST heredado durante la transición. |
 | `src/tipos.ts` | Modificar si lo exige el contrato de almacenamiento ratificado | Tipar el identificador de mesa y las filas de pedido/ítem según la relación acordada; mantener tipos explícitos del precio unitario histórico. |
-| `src/inicializar.ts` | Modificar si se aprueba P-02 y allí se gestionan las tablas/esquema | Incorporar la tabla/relación numérica de mesas y la FK nullable sin perder los registros que requieren revisión. Restringir cualquier preparación o semilla a bases de test. |
+| `docker/initdb/01-esquema.sql` | Modificar | Crear `mesas` y `pedidos.mesa_id` para bases nuevas; conservar la columna textual heredada. |
+| `docker/migrations/005-mesas.sql` | Crear | Añadir la relación a bases existentes, asociar sólo los valores históricos convertibles y conservar sin descartar los registros que requieren revisión. |
+| `docker-compose.yml` | Modificar | Ejecutar la migración como tarea de una sola ejecución con la credencial de administración de PostgreSQL y esperar su éxito antes de arrancar `app`; mantener `origen_app` sin privilegios DDL. |
 | `src/graphql/generado/resolvers.ts` | Generado, no editar a mano | Regenerar desde el SDL integrado con `npm run codegen`; revisar que la firma y contexto coincidan. |
 | `tests/graphql/pedidos.validacion.test.ts` | Crear | Unitarios de Zod y normalización de límites, entradas inválidas y `cliente` opcional. |
-| `tests/graphql/pedidos.resolver.test.ts` | Crear | Pruebas `executeOperation` del resolver con servicios controlados, contexto anónimo y errores de dominio. |
+| `tests/graphql/pedidos.resolver.test.ts` | Crear | Pruebas `executeOperation` componiendo el resolver de mutación con los resolvers de campos de pedido, servicio controlado, contexto anónimo y errores de dominio; ante error de `Pedido!`, comprobar `data: null`. |
 | `tests/graphql/pedidos.service.test.ts` | Crear | Pruebas de persistencia y reversión de transacción sobre la base aislada de test. |
 | `tests/graphql/pedidos.http.test.ts` | Crear | Integración HTTP con Supertest, fábrica de app y datos aislados para CSRF, escritura y respuesta GraphQL. |
 | `package.json` y `package-lock.json` | Integrar sólo si todavía no lo hizo 002 | Incorporar scripts/dependencias de Vitest y GraphQL por el cambio compartido de 002, sin agregar una configuración divergente propia de 005. |

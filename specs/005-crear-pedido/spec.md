@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-05
 
-**Estado** — APROBADO en la PR #16.
+**Estado** — APROBADO en la PR #16; aclaraciones de CA-3 y errores GraphQL aprobadas por el responsable el 2026-12-10.
 
 **Entrada** — F4 del [Plan del TP Final](../../docs/PLAN-TP-FINAL.md#inventario-de-especificaciones), los contratos de [001 — Contratos comunes](../001-contratos-comunes/spec.md) y la dependencia del cálculo de precios de 004.
 
@@ -12,7 +12,13 @@
 
 Esta funcionalidad permite que un visitante confirme un pedido para una mesa o para retirar. Valida los datos y las entidades referenciadas, calcula los importes en el servidor y guarda el pedido completo con sus ítems. Se apoya en el contrato de precio de 004 y en las reglas comunes de entradas, errores, sesión, protección CSRF y persistencia de 001.
 
-El seguimiento de pedidos, la consulta de colas y los cambios de estado pertenecen a 006 y 007. Esta spec no cambia el contrato compartido: sus propuestas siguen pendientes de aprobación del equipo.
+El seguimiento de pedidos, la consulta de colas y los cambios de estado pertenecen a 006 y 007. Esta spec aplica los contratos compartidos aprobados de 001; cualquier cambio futuro a esos contratos queda fuera de este alcance.
+
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: ¿Qué código público debe especificar la spec para campos de importe no admitidos cuando llegan dentro de variables GraphQL? → A: `BAD_USER_INPUT`, de acuerdo con la coerción de variables observada; el resolver no se ejecuta y no hay escrituras.
 
 ## Escenarios y criterios de aceptación
 
@@ -26,7 +32,7 @@ Como visitante, quiero confirmar los productos de mi carrito para una mesa o par
 
 - **CA-1**. **Dado** un carrito con entre 1 y 20 ítems, cada uno con un producto válido y una cantidad entera entre 1 y 20, **cuando** el visitante confirma el pedido con una mesa existente, **entonces** recibe un pedido en estado `PENDIENTE`, asociado a esa mesa y con identificador, fecha, ítems y total calculados por el servidor.
 - **CA-2**. **Dado** un carrito válido y una confirmación sin `mesaId`, **cuando** se crea el pedido, **entonces** se confirma como pedido para retiro, con `mesa: null`, sin exigir sesión de usuario.
-- **CA-3**. **Dado** un producto cuyo precio vigente se obtiene mediante la regla de precios de 004, **cuando** se confirma un pedido, **entonces** cada ítem conserva como precio histórico el precio unitario vigente al crear el pedido, su subtotal corresponde a ese precio por la cantidad y el total es la suma de los subtotales; el cliente no puede establecer ni alterar esos importes.
+- **CA-3**. **Dado** un producto cuyo precio vigente se obtiene mediante la regla de precios de 004, **cuando** se confirma un pedido, **entonces** cada ítem conserva como precio histórico el precio unitario vigente al crear el pedido, su subtotal corresponde a ese precio por la cantidad y el total es la suma de los subtotales; el cliente no puede establecer ni alterar esos importes. Si envía campos de importe no declarados dentro de variables GraphQL, la coerción los rechaza con `BAD_USER_INPUT` antes del resolver y no se persiste el pedido.
 - **CA-4**. **Dado** un pedido que contiene varios ítems válidos, **cuando** se completa su creación, **entonces** se persisten el pedido y todos sus ítems como una sola unidad: si falla la persistencia de cualquier parte, no queda guardado ni el pedido ni una parte de sus ítems.
 
 ### US2 — Recibir un rechazo comprensible sin datos parciales (P1)
@@ -83,8 +89,11 @@ type Mutation {
 | Situación | `extensions.code` | Resultado esperado |
 |---|---|---|
 | Lista vacía, más de 20 ítems, cantidad inválida, `mesaId` inválido, producto inexistente/no disponible, nombre de cliente inválido o total fuera del rango `Int` | `BAD_USER_INPUT` | Se rechaza la creación completa, sin escrituras parciales. |
+| Campos de importe no declarados dentro de variables GraphQL | `BAD_USER_INPUT` | La coerción de variables rechaza la operación antes del resolver y no se persiste el pedido. |
 | Origen no permitido o token CSRF ausente/inválido | `FORBIDDEN` | Se rechaza antes de crear el pedido. |
 | Excepción inesperada durante la operación | `INTERNAL_SERVER_ERROR` | Mensaje genérico en castellano; la transacción no deja datos parciales. |
+
+Como `Mutation.crearPedido` devuelve `Pedido!`, un error de ejecución en ese campo propaga el valor nulo hasta el resultado raíz: la respuesta incluye `errors` y `data: null`, no `data.crearPedido: null`. El código público del error se conserva en `errors[].extensions.code`.
 
 La creación no exige autenticación: la ausencia de sesión por sí sola no genera `UNAUTHENTICATED`. Los rechazos de transporte previos a la ejecución, como un body demasiado grande, se rigen por 002 y no agregan errores propios a esta funcionalidad.
 
@@ -120,4 +129,4 @@ La operación está disponible a visitantes con la protección CSRF válida. El 
 - Se toma como regla de disponibilidad que sólo se pueden comprar productos existentes y activos; los pedidos históricos mantienen su relación con productos dados de baja según 001.
 - Se aplica el límite 1–20 tanto al número de ítems como a la cantidad de cada ítem, tal como fija CA-3 de 001.
 - Los campos de precio no forman parte de `NuevoPedidoInput`; el cliente sólo envía identificadores, cantidades, mesa opcional y, si se conserva el dato del formulario, el nombre opcional del cliente.
-- El estado se almacena con el valor heredado `abierto` en PostgreSQL y se proyecta como `PENDIENTE` en GraphQL, según P-03 del plan general. Esta decisión compartida requiere aprobación antes de implementar; el equipo también debe aprobar las propuestas de 001 y revisar este documento.
+- El estado se almacena con el valor heredado `abierto` en PostgreSQL y se proyecta como `PENDIENTE` en GraphQL, según P-03 aprobado en 001. La spec 005 fue aprobada en la PR #16; sus aclaraciones de contrato se aprobaron el 2026-12-10.

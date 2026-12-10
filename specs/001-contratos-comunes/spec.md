@@ -234,11 +234,11 @@ Unitarios con Vitest validan reglas y Zod. `executeOperation` valida resolvers c
 - El test HTTP de 1 y 20 pedidos registra conteo y agrupación de lecturas SQL y demuestra que cada relación evita lecturas por elemento. El presupuesto inicial se contrasta con la medición real en 011.
 - Las verificaciones académicas al cierre son `npm test`, `npm run test:seguridad`, `npm run check:security` y `npm run test:e2e`.
 
-## Decisiones pendientes
+## Decisiones aprobadas
 
-Las propuestas predeterminadas P-01 a P-08 del [plan general](../../docs/PLAN-TP-FINAL.md#decisiones-para-el-equipo) siguen pendientes de revisión en la PR documental. Los cambios de firma, nulabilidad, permisos o resultados compartidos se acuerdan en la revisión del contrato.
+El equipo aprobó P-01 a P-08 en la PR documental. Las specs de implementación deben respetar estas decisiones; cualquier cambio de firma, nulabilidad, permisos o resultado compartido requiere una revisión y aprobación nuevas.
 
-| ID | Propuesta a revisar |
+| ID | Decisión aprobada |
 |---|---|
 | P-01 | SDL de referencia y extensiones de esta spec. Detalle de producto inexistente nullable sin error. Pedido inexistente nullable con `NOT_FOUND`. |
 | P-02 | Número de mesa como PK, FK nullable para retiro e inventario de datos históricos previo a la migración. |
