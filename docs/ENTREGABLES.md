@@ -1,8 +1,10 @@
 # Entregables del TP Final — Cafetería Origen
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — Validación final pendiente.
 
 Marcar cada punto cuando se haya revisado su evidencia. La presencia de una plantilla deja el entregable pendiente de verificación. [Consigna del TP Final](../TP_final_GraphQL.pdf)
+
+El bloque de Homero (F1–F3, V25, V29, V31 y V32) está aprobado, implementado e integrado en `develop`. [PRs y evidencia de integración](PLAN-TP-FINAL.md#integración-del-bloque-de-homero)
 
 ## Obligatorio para la entrega base
 
@@ -11,8 +13,9 @@ Marcar cada punto cuando se haya revisado su evidencia. La presencia de una plan
 - [x] Montar Apollo Server 4 sobre Express con GraphQL 16 y versiones fijadas.
 - [ ] Verificar SDL como fuente de verdad, Codegen, TypeScript estricto sin `any`, resolvers delgados, servicios, contexto de sesión, DataLoader y Zod.
 - [ ] Verificar errores de dominio con `extensions.code`, mensajes públicos en castellano y enmascarado de errores internos.
+- [ ] Verificar el corte final de las operaciones de negocio a `POST /graphql`.
 
-- [ ] **F1** · [Endpoint y transporte GraphQL](../specs/002-endpoint/spec.md). Verificar que las operaciones de negocio usen `POST /graphql`, que las mutaciones por GET se rechacen y que sigan disponibles el healthcheck y la subida REST.
+- [x] **F1** · Transporte GraphQL por POST, rechazo de GET y conservación del healthcheck y la subida REST. [Spec 002](../specs/002-endpoint/spec.md)
   - [x] Verificar transporte, subida, sesión y CSRF, build, composición y errores de 002. [Evidencia de CA-1 y CA-3 a CA-7](../specs/002-endpoint/tasks.md#evidencia-de-ejecución).
   - [x] Acreditar CA-2 con la frontera de 100 KiB y la precedencia sobre batching. [Evidencia conjunta de 029 y 032](../specs/002-endpoint/tasks.md#evidencia-de-ejecución).
 - [x] **F2** · Catálogo público con lista, detalle y total. PostgreSQL verifica filtros parametrizados, orden mixto, paginación y representabilidad de altas y ediciones REST válidas. [Spec 003](../specs/003-catalogo/spec.md) · [Verificación posterior a la auditoría](../specs/003-catalogo/tasks.md#verificación-posterior-a-la-auditoría).
@@ -63,7 +66,7 @@ Marcar cada punto cuando se haya revisado su evidencia. La presencia de una plan
 - [ ] Conservar RED antes de GREEN por funcionalidad y registrar el refactor por separado si corresponde.
 - [ ] Verificar rama por funcionalidad, PR a `main` revisada por otro integrante y contribuciones identificables del equipo.
   - [ ] Acordar con el equipo cómo presentar la rama única `feature/bloque-homero-graphql` frente al criterio de rama por funcionalidad de la consigna. Conservar los ciclos locales y la PR previa de 002 durante la coordinación.
-  - [ ] Inventariar tipos, orígenes e importes históricos antes de habilitar el catálogo GraphQL sobre datos existentes. Acordar el tratamiento de filas incompatibles si aparecen. [003](../specs/003-catalogo/tasks.md#verificación-posterior-a-la-auditoría) · [P-05](PLAN-TP-FINAL.md#decisiones-para-el-equipo).
+  - [ ] Inventariar tipos, orígenes e importes históricos antes de habilitar el catálogo GraphQL sobre datos existentes. Acordar el tratamiento de filas incompatibles si aparecen. [Coordinación de 003](../specs/003-catalogo/tasks.md#coordinación-para-la-puesta-en-servicio) · [P-05](PLAN-TP-FINAL.md#decisiones-para-el-equipo).
 - [ ] Completar [REST-VS-GRAPHQL.md](../REST-VS-GRAPHQL.md) con caché, estados, subida y el conteo antes/después medido con DevTools.
   - [x] Capturar la medición REST en DevTools y registrar los valores observados.
   - [x] Incorporar y verificar el PNG auténtico en `docs/evidencias/rest/panel-pedidos-network.png`.
@@ -91,7 +94,7 @@ Marcar cada punto cuando se haya revisado su evidencia. La presencia de una plan
 
 ## Retomar un borrador con Spec Kit
 
-Los directorios del inventario reservan sus prefijos. En Spec Kit 1.4.6, iniciar una funcionalidad nueva con un número ocupado puede asignar otro número. Para trabajar sobre un borrador, seleccionar su ruta explícita y pedir al agente que complete los archivos existentes. Desde la raíz, con el Python del entorno de Spec Kit, se puede comprobar la selección así.
+Los directorios del inventario reservan sus prefijos. En Spec Kit 1.4.6, iniciar una funcionalidad nueva con un número ocupado puede asignar otro número. Para trabajar sobre un borrador, seleccionar su ruta explícita y pedir al agente que complete los archivos existentes. Este ejemplo comprueba la selección con la spec integrada 002 desde la raíz y con el Python del entorno de Spec Kit.
 
 ```powershell
 $env:SPECIFY_FEATURE_DIRECTORY = 'specs/002-endpoint'

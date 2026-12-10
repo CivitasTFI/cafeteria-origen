@@ -1,8 +1,14 @@
 # ☕ Cafetería Origen — TP Final de Programación IV
 
-El TP Final migra a GraphQL una cafetería de especialidad. Ya se pueden consultar el catálogo y los precios por `POST /graphql`. El sitio y el panel siguen usando la API REST durante la migración de las demás operaciones. [Consigna](TP_final_GraphQL.pdf)
+El TP Final migra a GraphQL la API de una cafetería de especialidad. [Consigna](TP_final_GraphQL.pdf)
 
-El equipo usa Spec Kit. El bloque de infraestructura, catálogo, precios, introspección, batching, errores y tamaño del cuerpo reúne las specs 002, 003, 004, 025, 029, 031 y 032. [Plan general](docs/PLAN-TP-FINAL.md) · [Contratos comunes](specs/001-contratos-comunes/spec.md) · [Estado de los entregables](docs/ENTREGABLES.md)
+## Estado de la migración
+
+Las specs **002, 003, 004, 025, 029, 031 y 032** están aprobadas, implementadas e integradas en `develop`. `POST /graphql` sirve el catálogo público y los precios con los controles de introspección, batching, sugerencias de validación y tamaño del cuerpo. Salud y subida de imágenes conservan sus rutas REST. [PRs y evidencia de integración](docs/PLAN-TP-FINAL.md#integración-del-bloque-de-homero)
+
+Las demás operaciones GraphQL avanzan por módulo. El sitio y el panel siguen usando la API REST mientras se prepara su migración y la nueva pantalla de barra. El equipo usa Spec Kit para definir y revisar los contratos de cada módulo. [Plan general](docs/PLAN-TP-FINAL.md) · [Contratos comunes](specs/001-contratos-comunes/spec.md)
+
+Para la entrega quedan pendientes la validación integral de la API y de seguridad, los dos recorridos E2E y la documentación final, incluida la comparación REST–GraphQL con DevTools. [Checklist de entregables](docs/ENTREGABLES.md)
 
 ---
 

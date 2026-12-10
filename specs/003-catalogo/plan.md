@@ -1,6 +1,6 @@
 # Plan 003 — Catálogo y filtros
 
-**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
+**Estado** — APROBADA — IMPLEMENTADA — INTEGRADA EN `develop`. [Aprobación en PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13) · [Implementación en PR #17](https://github.com/CivitasTFI/cafeteria-origen/pull/17).
 
 **Entrada** — [Spec 003](spec.md) · [Precio 004](../004-precio/spec.md)
 
