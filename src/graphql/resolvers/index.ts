@@ -1,15 +1,22 @@
 import type { ApolloServerOptionsWithTypeDefs } from '@apollo/server';
-import { buildSchema } from 'graphql';
+import { buildSchema, isObjectType } from 'graphql';
 
 import type { ContextoGraphQL } from '../contexto';
 import { resolversCsrf } from './csrf';
+import { resolversPrecio } from './precio';
 
 type ResolversApollo = NonNullable<ApolloServerOptionsWithTypeDefs<ContextoGraphQL>['resolvers']>;
 export type ModuloResolvers = Exclude<ResolversApollo, readonly unknown[]>;
 
 export function componerResolvers(typeDefs: string, adicionales: readonly ModuloResolvers[]): ModuloResolvers[] {
-  const modulos: ModuloResolvers[] = [resolversCsrf, ...adicionales];
   const esquema = buildSchema(typeDefs);
+  const modulos: ModuloResolvers[] = [resolversCsrf];
+  const producto = esquema.getType('Producto');
+  if (isObjectType(producto) && producto.getFields().precio) {
+    modulos.push(resolversPrecio);
+  }
+  modulos.push(...adicionales);
+
   const tiposRaiz = [esquema.getQueryType(), esquema.getMutationType(), esquema.getSubscriptionType()];
 
   for (const tipo of tiposRaiz) {
