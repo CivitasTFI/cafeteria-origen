@@ -43,7 +43,7 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 - [ ] T005 [US1] Escribir la prueba nombrada `CA-2 — permite retiro anónimo sin cliente` en `tests/graphql/pedidos.http.test.ts`; omitir `mesaId`, sesión y `cliente`, comprobar `mesa: null`, y cubrir los límites válidos de 1 y 20 ítems y cantidades 1 y 20.
 - [ ] T006 [US1] Escribir las pruebas nombradas `CA-3 — conserva precio histórico y calcula subtotales` en `tests/graphql/pedidos.service.test.ts` y `CA-3 — rechaza importes enviados por el cliente` en `tests/graphql/pedidos.http.test.ts`; comprobar `calcularPrecio()`, el precio histórico/subtotal/total, y que campos enviados de precio unitario, subtotal o total no alteren importes ni dejen filas nuevas.
 - [ ] T007 [US1] Escribir la prueba nombrada `CA-4 — revierte pedido e ítems si falla una escritura` en `tests/graphql/pedidos.service.test.ts`; provocar un fallo al persistir un ítem y comprobar que no quede ninguna fila parcial.
-- [ ] T008 [US1] Ejecutar T004–T007, registrar comando y fallos esperados en `specs/005-crear-pedido/tasks.md`, revisar la rama/estado/staging con rutas explícitas y crear, sólo con autorización Git vigente, el commit RED `test: registra pedidos en rojo`.
+- [ ] T008 [US1] Ejecutar T004–T007, registrar comando y fallos esperados en `specs/005-crear-pedido/tasks.md`, revisar la rama/estado/staging con rutas explícitas y crear, sólo con autorización Git vigente, el commit `test: registra creación de pedidos (rojo)`.
 
 ### GREEN — Implementación de US1
 
@@ -71,7 +71,7 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 - [ ] T018 [US2] Escribir la prueba nombrada `CA-7 — rechaza total fuera del rango Int antes de insertar` en `tests/graphql/pedidos.service.test.ts`; comprobar `BAD_USER_INPUT` y que no se ejecute ningún `INSERT`.
 - [ ] T019 [US2] Escribir la prueba nombrada `CA-8 — rechaza creación sin origen o token CSRF válido` en `tests/graphql/pedidos.http.test.ts`; montar el resolver real con un doble del servicio, comprobar `FORBIDDEN` y cero llamadas al servicio sin protección, y una creación anónima con token válido que sí invoque el servicio.
 - [ ] T020 [US2] Escribir la prueba nombrada `RF-006 — enmascara una excepción inesperada del servicio al crear` en `tests/graphql/pedidos.http.test.ts`; montar el resolver real de pedidos con un doble del servicio que lance una excepción reconocible y comprobar por HTTP `INTERNAL_SERVER_ERROR`, mensaje genérico en castellano y ausencia del detalle interno.
-- [ ] T021 [US2] Ejecutar T016–T020, registrar comando y fallos esperados en `specs/005-crear-pedido/tasks.md`, revisar la rama/estado/staging con rutas explícitas y crear, sólo con autorización Git vigente, el commit RED separado `test: registra rechazos en rojo`.
+- [ ] T021 [US2] Ejecutar T016–T020, registrar comando y fallos esperados en `specs/005-crear-pedido/tasks.md`, revisar la rama/estado/staging con rutas explícitas y crear, sólo con autorización Git vigente, el commit separado `test: registra rechazo de pedidos (rojo)`.
 
 ### GREEN — Implementación de US2
 
