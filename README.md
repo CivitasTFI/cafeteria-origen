@@ -6,7 +6,7 @@ El TP Final migra a GraphQL la API de una cafetería de especialidad. [Consigna]
 
 Las specs **002, 003, 004, 025, 029, 031 y 032** están aprobadas, implementadas e integradas en `develop`. `POST /graphql` sirve el catálogo público y los precios con los controles de introspección, batching, sugerencias de validación y tamaño del cuerpo. Salud y subida de imágenes conservan sus rutas REST. [PRs y evidencia de integración](docs/PLAN-TP-FINAL.md#integración-del-bloque-de-homero)
 
-Las demás operaciones GraphQL avanzan por módulo. El sitio y el panel siguen usando la API REST mientras se prepara su migración y la nueva pantalla de barra. El equipo usa Spec Kit para definir y revisar los contratos de cada módulo. [Plan general](docs/PLAN-TP-FINAL.md) · [Contratos comunes](specs/001-contratos-comunes/spec.md)
+Las demás operaciones GraphQL avanzan por módulo. El sitio y el panel siguen usando la API REST mientras se prepara su migración y la nueva pantalla de barra. El equipo usa Spec Kit para definir y revisar los contratos de cada módulo. [Plan general](docs/PLAN-TP-FINAL.md) · [Contrato transversal 001 aprobado](specs/001-contratos-comunes/spec.md)
 
 Para la entrega quedan pendientes la validación integral de la API y de seguridad, los dos recorridos E2E y la documentación final, incluida la comparación REST–GraphQL con DevTools. [Checklist de entregables](docs/ENTREGABLES.md)
 

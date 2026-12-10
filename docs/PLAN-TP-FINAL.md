@@ -6,7 +6,7 @@
 
 Migrar la API REST del TP4 a GraphQL y adaptar el sitio público y el panel. La entrega cubre las diez funcionalidades y los ocho controles nuevos de `TP_final_GraphQL.pdf`, conserva las 24 correcciones del TP4 y agrega la pantalla de barra. El módulo React del TP3 es un extra opcional. Las condiciones formales de entrega están en [ENTREGABLES.md](ENTREGABLES.md).
 
-La primera PR reúne Spec Kit, las reglas compartidas y la spec 001. Las otras 18 specs se preparan y aprueban antes de implementar cada funcionalidad. La revisión inicial del TP4 confirmó el checker estático y dejó pendientes las dos suites dinámicas. La ejecución de la línea de base de 002 registró después `npm test`, `npm run test:seguridad` y `npm run check:security` aprobados en un entorno descartable. [Contrato común 001](../specs/001-contratos-comunes/spec.md) · [Evidencia de la línea de base](../specs/002-endpoint/tasks.md#evidencia-de-ejecución)
+La PR inicial incorporó Spec Kit y las reglas compartidas junto con el contrato transversal 001, aprobado e integrado en `develop`. Las otras 18 specs se preparan y aprueban antes de implementar cada funcionalidad. La revisión inicial del TP4 confirmó el checker estático y dejó pendientes las dos suites dinámicas. La ejecución de la línea de base de 002 registró después `npm test`, `npm run test:seguridad` y `npm run check:security` aprobados en un entorno descartable. [Contrato común 001](../specs/001-contratos-comunes/spec.md) · [PR #11](https://github.com/CivitasTFI/cafeteria-origen/pull/11) · [Evidencia de la línea de base](../specs/002-endpoint/tasks.md#evidencia-de-ejecución)
 
 ## Arquitectura propuesta
 
