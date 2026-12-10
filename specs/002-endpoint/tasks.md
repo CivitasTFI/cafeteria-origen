@@ -23,14 +23,14 @@ Las tareas empiezan después de la aprobación de 002. Registrar cada test por s
 - [x] T008 [US1] **GREEN CA-3**. Montar la ruta final con el mismo handler y protecciones, mantener el uso por el panel REST durante la transición y repetir el test. Acreditar el aislamiento de tamaños en 032.
 - [x] T009 [US3] **RED CA-5**. Ejecutar `002 CA-5 · exige lockfile y arranca en Compose` en un checkout descartable. Observar el incumplimiento del contrato del lockfile en el build actual.
 - [x] T010 [US3] **GREEN CA-5**. Copiar el lockfile antes de `npm ci` y conservar los archivos de arranque. Repetir la prueba de instalación y verificar `docker compose build app`, `docker compose up -d`, `docker compose ps`, salud, GraphQL y las versiones instaladas.
-- [ ] T011 [US1] **RED CA-2**. Vincular los casos `029 CA-1 · rechaza arrays antes de Apollo`, `032 CA-1 · admite exactamente 100 KiB` y `032 CA-2 · rechaza un byte adicional antes de Apollo`. Cada caso se ejecuta antes del cambio de su propia spec.
-- [ ] T012 [US1] **GREEN CA-2**. Registrar las pruebas verdes de 029 y 032 y repetirlas juntas contra el montaje final. El rechazo por tamaño y batching conserva códigos y precedencia.
+- [x] T011 [US1] **RED CA-2**. Vincular los casos de 029 en `471f59d` y los de frontera y precedencia de 032 en `b14d357`. Cada prueba se ejecutó antes del cambio de su spec.
+- [x] T012 [US1] **GREEN CA-2**. Repetir juntas las pruebas de 029 y 032 sobre el montaje que incluye `61d2c14` y `b89e889`. Confirmar los estados HTTP, los códigos y la precedencia.
 - [x] T013 Aplicar **REFACTOR** si está justificado, repetir las pruebas del ciclo y registrar la fase por separado.
 
 ## Dependencias y verificación final
 
 - [x] T014 Verificar el montaje completo con `npm run codegen`, `npm run typecheck`, `npm test`, `npm run test:seguridad` y `npm run check:security`. Registrar los resultados de Docker y la evidencia de los CA. Documentar las regresiones REST y la coordinación de las rutas que quedan para el corte final.
-- Mantener pendientes los resultados de pruebas, commits, bitácora y sesiones de agentes hasta que exista la ejecución correspondiente.
+- Las ejecuciones y sus commits se registran abajo. Las exportaciones de sesiones corresponden a la entrega final.
 
 ## Evidencia de ejecución
 
@@ -40,8 +40,28 @@ Las tareas empiezan después de la aprobación de 002. Registrar cada test por s
 - **RED CA-4 y CA-7**. `npm run test:graphql -- tests/graphql/csrf.test.ts tests/graphql/errores.test.ts` devolvió 1 (8 fallaron, 4 pasaron). El origen rechazado y las escrituras sin token válido obtuvieron 200. El rechazo de Zod devolvió `INTERNAL_SERVER_ERROR` y las excepciones de prueba devolvieron detalles privados. Pasaron la lectura de sesión, la emisión del token compartido, el login aislado y la coerción de variables.
 - **GREEN CA-4 y CA-7**. El mismo comando pasó 12/12. Pasaron `npm run typecheck`, `npm test` (25 GraphQL y 28 REST), `npm run test:seguridad` (12 GraphQL y 29 REST) y `npm run check:security` (37/37).
 - **RED CA-3**. `npm run test:graphql -- tests/graphql/imagenes-rest.test.ts` devolvió 1 (5 fallaron, 3 pasaron). La ruta final devolvió 404 antes de alcanzar el handler. La ruta heredada guardó y sirvió el PNG de 512 KiB. Los guardias de permisos, origen y CSRF ya rechazaban las solicitudes correspondientes.
-- **GREEN CA-3**. El mismo comando pasó 8/8. Ambas rutas guardaron y sirvieron el PNG de 512 KiB con un JSON mayor a 100 KiB. Un byte adicional obtuvo 413 y los casos inválidos no escribieron archivos. Pasaron `npm run typecheck`, `npm test`, `npm run test:seguridad` y `npm run check:security`. La comprobación conjunta con el límite definitivo de GraphQL corresponde a 032.
+- **GREEN CA-3**. El mismo comando pasó 8/8. Ambas rutas guardaron y sirvieron el PNG de 512 KiB con un JSON mayor a 100 KiB. Un byte adicional obtuvo 413 y los casos inválidos no escribieron archivos. Pasaron `npm run typecheck`, `npm test`, `npm run test:seguridad` y `npm run check:security`. [Comprobación conjunta con el límite de GraphQL](../032-tamano-body/tasks.md#evidencia-de-ejecución).
 - **RED CA-5**. `npm run test:compose` devolvió 1 (2 fallaron, 1 pasó). `docker compose build app` terminó con código 0 en las copias con lockfile ausente e incompatible. El control con lockfile válido inició app y PostgreSQL saludables y verificó salud, `csrfToken` y las tres versiones fijadas en el contenedor.
 - **GREEN CA-5**. El mismo comando pasó 3/3. El build sin lockfile falló en `COPY` y `npm ci` rechazó el lockfile que omitía GraphQL. Con el lockfile válido, `docker compose up -d --wait` y `docker compose ps` mostraron app y PostgreSQL saludables. Salud y `csrfToken` obtuvieron 200. Las versiones instaladas en el contenedor fueron Apollo 4.13.0, GraphQL 16.14.2 y Express 4.22.3. En el host, `npm ci` conservó el lockfile y pasaron Codegen y TypeScript.
 - **REFACTOR y cierre de 002**. Las fixtures llaman directamente a la fábrica y al validador implementados. Pasaron `npm run codegen`, `npm run typecheck`, `npm test` (33 GraphQL y 28 REST), `npm run test:seguridad` (20 GraphQL y 29 REST), `npm run check:security` (37/37), `npm run test:compose` (3/3) y `git diff --check`. La salida de Codegen y el lockfile coincidieron con los registrados en Git.
-- **Integración pendiente**. CA-2 espera el rechazo de arreglos previo a Apollo en 029 y el tope de 100 KiB en 032. Durante la transición, el parser GraphQL conserva 1 MiB y el panel REST usa `/api/admin/subir-archivo`. El retiro del alias se coordina con 010 y la migración del panel.
+- **Cierre de CA-2**. La ejecución conjunta de las pruebas de 029, 032 e imágenes pasó 29 de 29. Un objeto UTF-8 de 102 400 bytes llega al resolver una vez. Un arreglo de ese tamaño recibe `400 BAD_USER_INPUT` de V29. Con 102 401 bytes, ambas formas reciben `413 BAD_USER_INPUT` de V32. Todas las solicitudes rechazadas registran cero llamadas a Apollo, contexto y resolvers. [Evidencia de V29](../029-batching/tasks.md#evidencia-de-ejecución) · [Evidencia de V32](../032-tamano-body/tasks.md#evidencia-de-ejecución).
+- **Integración pendiente**. El panel REST usa `/api/admin/subir-archivo` durante la transición. El retiro del alias se coordina con 010 y la migración del panel.
+
+## Verificación posterior a la auditoría
+
+| Corrección | RED observado | GREEN y regresiones |
+|---|---|---|
+| M-01 · CA-4 · Lectura de cookies | `37d4d0c`. Cuatro fallos y 20 aprobadas al ejecutar `npm run test:graphql -- tests/graphql/csrf.test.ts tests/graphql/catalogo-postgres.test.ts` con PostgreSQL. GraphQL y REST devolvían `500` por una cookie ilegible. | `57fc0ec`. La cookie ajena se descarta y la sesión válida se reconoce. Una cookie de sesión ilegible, incluso como última aparición del nombre, deja al visitante anónimo. Pasaron 35 casos de CSRF, catálogo PostgreSQL, contrato e imágenes, 28 REST y la batería de seguridad. |
+| M-02 · CA-4 · Contexto CSRF | `8982fbe`. Dos fallos y 12 aprobadas en `npm run test:graphql -- tests/graphql/csrf.test.ts tests/graphql/csrf-caducidad.test.ts`. Una petición con dos selecciones produjo dos tokens y dos cookies. El reloj de la prueba mostró que un contexto abandonado permanecía vencido en el store. | `a21bd06`. Se reutiliza un token dentro de la petición. El siguiente cliente anónimo recibe su propio contexto. Un barrido retira los tokens caducados y conserva los vigentes. Pasaron 64 casos de CSRF, imágenes y seguridad GraphQL, 6 de autenticación y 29 de seguridad REST. |
+| M-03 · CA-6 · Tipos y composición | Ampliación de cobertura de comportamiento existente en `43a2c94`. | `contrato-base.test.ts` genera los tipos con la configuración real en un directorio temporal, compara el contenido y verifica que `Producto.precio` se registre una sola vez. Dos ejecuciones de `npm run codegen` dieron la misma huella SHA-256 y coincidieron con el archivo versionado. Pasó `npm run typecheck`. |
+
+| Verificación integral | Resultado |
+|---|---|
+| `npm run test:graphql` con `ORIGEN_CATALOGO_TEST_PORT` y `ORIGEN_CATALOGO_TEST_PASSWORD` | 145 aprobadas, incluidas las 13 de PostgreSQL. Se usó PostgreSQL 16.16 descartable en loopback con `origen_app`. |
+| `npm test` | 132 GraphQL y 28 REST aprobadas. Las 13 GraphQL con PostgreSQL se ejecutaron en el comando dedicado. |
+| `npm run test:seguridad` | 69 GraphQL y 29 REST aprobadas. |
+| `npm run test:graphql -- tests/graphql/seguridad tests/graphql/errores.test.ts tests/graphql/catalogo.test.ts tests/graphql/precio.test.ts` con `NODE_ENV=production` | 95 aprobadas. |
+| `npm run check:security`, `npm run codegen`, `npm run typecheck` y `git diff --check` | 45 controles críticos aprobados, generación reproducible y comprobaciones de tipos y diff aprobadas. |
+| `npm run test:compose` | 3 de 3 con Compose 5.1.3. Lockfile ausente e incompatible rechazados. App y base saludables en el arranque válido. |
+
+La sonda HTTP local del perfil efectivo registró `HttpOnly` y `SameSite=Lax` en las cookies de sesión y contexto, con `Secure` en producción. También volvió a comprobar CA-2. [Sonda HTTP](../../SEGURIDAD-GRAPHQL.md#comprobación-http-posterior-a-la-auditoría)

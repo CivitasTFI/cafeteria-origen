@@ -1,6 +1,6 @@
 import * as db from '../db';
-import { calcularPrecio } from '../catalogo';
-import type { DatosProducto, Producto, ProductoConPrecio } from '../tipos';
+import { conPrecioCalculado, NOTAS_ORIGEN, validarPrecioProducto } from '../catalogo';
+import type { DatosProducto, Producto, ProductoConPrecio, TipoProducto } from '../tipos';
 
 /** Filtros del menú, tal como llegan en la query string. */
 export interface FiltrosCatalogo {
@@ -9,11 +9,29 @@ export interface FiltrosCatalogo {
   q?: string;
 }
 
+export interface FiltrosCatalogoPublico extends FiltrosCatalogo {
+  precioMax?: number;
+}
+
 /** Datos que manda el panel de administración al crear o editar. */
 export type DatosProductoEntrada = Partial<DatosProducto> & { activo?: boolean };
 
 /** Id tal como llega en la URL (texto) o ya convertido. */
 type Id = number | string;
+
+const tiposPermitidos: ReadonlySet<string> = new Set<TipoProducto>(['espresso', 'filtrado', 'pasteleria']);
+
+function validarTipo(tipo: unknown): void {
+  if (typeof tipo !== 'string' || !tiposPermitidos.has(tipo)) {
+    throw Object.assign(new Error('Tipo de producto inválido'), { status: 400 });
+  }
+}
+
+function validarVariedad(variedad: unknown): void {
+  if (typeof variedad !== 'string' || (variedad !== '' && !Object.hasOwn(NOTAS_ORIGEN, variedad))) {
+    throw Object.assign(new Error('Variedad inválida'), { status: 400 });
+  }
+}
 
 /**
  * Servicio de catálogo.
@@ -34,15 +52,8 @@ type Id = number | string;
 /** Lista productos aplicando los filtros del menú. */
 export async function listar(filtros: FiltrosCatalogo = {}): Promise<ProductoConPrecio[]> {
   const { tipo, variedad, q } = filtros;
-  const tiposPermitidos = ['espresso', 'filtrado', 'pasteleria'];
-  const variedadesPermitidas = ['Brasil', 'Colombia', 'Etiopía'];
-
-  if (tipo !== undefined && tipo !== '' && !tiposPermitidos.includes(tipo)) {
-    throw Object.assign(new Error('Tipo de producto inválido'), { status: 400 });
-  }
-  if (variedad!==undefined && variedad !== '' && !variedadesPermitidas.includes(variedad)) {
-    throw Object.assign(new Error('Variedad inválida'), { status: 400 });
-  }
+  if (tipo !== undefined && tipo !== '') validarTipo(tipo);
+  if (variedad !== undefined) validarVariedad(variedad);
   if (q !== undefined && (typeof q !== 'string' || q.length > 100)) {
     throw Object.assign(new Error('Búsqueda no válida'), {status: 400});
   }
@@ -67,7 +78,14 @@ export async function listar(filtros: FiltrosCatalogo = {}): Promise<ProductoCon
 
   const { rows } = await db.query<Producto>(sql, parametros);
 
-  return rows.map((p) => ({ ...p, precio: calcularPrecio(p) }));
+  return rows.map(conPrecioCalculado);
+}
+
+export async function seleccionarCatalogoPublico({ precioMax, ...filtros }: FiltrosCatalogoPublico): Promise<ProductoConPrecio[]> {
+  const candidatos = await listar(filtros);
+  return precioMax === undefined
+    ? candidatos
+    : candidatos.filter(producto => validarPrecioProducto(producto) <= precioMax);
 }
 
 /** Obtiene un producto por id. */
@@ -80,11 +98,18 @@ export async function obtener(id: Id): Promise<ProductoConPrecio | null> {
   }
   const { rows } = await db.query<Producto>(`SELECT * FROM productos WHERE id = $1`, [id]);
   if (!rows[0]) return null;
-  return { ...rows[0], precio: calcularPrecio(rows[0]) };
+  return conPrecioCalculado(rows[0]);
+}
+
+export async function obtenerProductoPublico(id: number): Promise<ProductoConPrecio | null> {
+  const producto = await obtener(id);
+  return producto?.activo === true ? producto : null;
 }
 
 /** Crea un producto nuevo. */
 export async function crear(datos: DatosProductoEntrada): Promise<Producto> {
+  validarTipo(datos.tipo);
+  validarVariedad(datos.variedad ?? '');
   const { rows } = await db.query<Producto>(
     `INSERT INTO productos (nombre, tipo, variedad, tamano, gramos, precio_base, precio_por_gramo, descripcion)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
@@ -105,6 +130,8 @@ export async function crear(datos: DatosProductoEntrada): Promise<Producto> {
 
 /** Actualiza un producto. */
 export async function actualizar(id: Id, datos: DatosProductoEntrada): Promise<Producto | null> {
+  validarTipo(datos.tipo);
+  validarVariedad(datos.variedad ?? '');
   const { rows } = await db.query<Producto>(
     `UPDATE productos
         SET nombre = $1, tipo = $2, variedad = $3, tamano = $4, gramos = $5,
