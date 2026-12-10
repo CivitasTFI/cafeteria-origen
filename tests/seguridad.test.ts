@@ -214,7 +214,9 @@ describe('Seguridad · Inyección SQL', () => {
       )}`
     );
 
-    const { rows: usuarios } = await db.query('SELECT username, password FROM usuarios');
+    const { rows: usuarios } = await db.query<{ username: string; password: string }>(
+      'SELECT username, password FROM usuarios'
+    );
     const texto = cuerpo(res);
     const filtradas = usuarios.filter(
       (u) => u.password && u.password.length >= 6 && texto.includes(u.password)

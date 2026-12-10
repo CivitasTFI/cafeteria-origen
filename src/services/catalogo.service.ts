@@ -106,11 +106,27 @@ export async function obtenerProductoPublico(id: number): Promise<ProductoConPre
   return producto?.activo === true ? producto : null;
 }
 
+async function escribirProducto(sql: string, parametros: unknown[]): Promise<Producto[]> {
+  return db.enTransaccion(async cliente => {
+    const { rows } = await cliente.query<Producto>(sql, parametros);
+    const producto = rows[0];
+    // Validar los NUMERIC que devuelve PostgreSQL antes de confirmar la escritura.
+    if (producto?.activo) {
+      try {
+        validarPrecioProducto(conPrecioCalculado(producto));
+      } catch {
+        throw Object.assign(new Error('El precio del producto no es representable.'), { status: 400 });
+      }
+    }
+    return rows;
+  });
+}
+
 /** Crea un producto nuevo. */
 export async function crear(datos: DatosProductoEntrada): Promise<Producto> {
   validarTipo(datos.tipo);
   validarVariedad(datos.variedad ?? '');
-  const { rows } = await db.query<Producto>(
+  const rows = await escribirProducto(
     `INSERT INTO productos (nombre, tipo, variedad, tamano, gramos, precio_base, precio_por_gramo, descripcion)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
      RETURNING *`,
@@ -132,7 +148,7 @@ export async function crear(datos: DatosProductoEntrada): Promise<Producto> {
 export async function actualizar(id: Id, datos: DatosProductoEntrada): Promise<Producto | null> {
   validarTipo(datos.tipo);
   validarVariedad(datos.variedad ?? '');
-  const { rows } = await db.query<Producto>(
+  const rows = await escribirProducto(
     `UPDATE productos
         SET nombre = $1, tipo = $2, variedad = $3, tamano = $4, gramos = $5,
             precio_base = $6, precio_por_gramo = $7, descripcion = $8, activo = $9

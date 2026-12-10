@@ -15,7 +15,7 @@ El bloque de Homero (F1–F3, V25, V29, V31 y V32) está aprobado, implementado 
 - [ ] Verificar errores de dominio con `extensions.code`, mensajes públicos en castellano y enmascarado de errores internos.
 - [ ] Verificar el corte final de las operaciones de negocio a `POST /graphql`.
 
-- [x] **F1** · Transporte GraphQL por POST, rechazo de GET y conservación del healthcheck y la subida REST. [Spec 002](../specs/002-endpoint/spec.md)
+- [x] **F1** · Alcance de transporte de 002. GraphQL por POST, rechazo de GET y conservación del healthcheck y la subida REST. [Spec 002](../specs/002-endpoint/spec.md) · [Revalidación de CA-6](../specs/002-endpoint/tasks.md#auditoría-integral-del-tp-final)
   - [x] Verificar transporte, subida, sesión y CSRF, build, composición y errores de 002. [Evidencia de CA-1 y CA-3 a CA-7](../specs/002-endpoint/tasks.md#evidencia-de-ejecución).
   - [x] Acreditar CA-2 con la frontera de 100 KiB y la precedencia sobre batching. [Evidencia conjunta de 029 y 032](../specs/002-endpoint/tasks.md#evidencia-de-ejecución).
 - [x] **F2** · Catálogo público con lista, detalle y total. PostgreSQL verifica filtros parametrizados, orden mixto, paginación y representabilidad de altas y ediciones REST válidas. [Spec 003](../specs/003-catalogo/spec.md) · [Verificación posterior a la auditoría](../specs/003-catalogo/tasks.md#verificación-posterior-a-la-auditoría).

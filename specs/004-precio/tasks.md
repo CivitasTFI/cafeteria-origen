@@ -55,6 +55,8 @@ El ciclo de detalle observó RED en `52ffc53` y GREEN en `4e1dc15`. La suite de 
 
 El chequeo de composición verifica que el SDL público tiene un solo resolver de `Producto.precio`. [Pruebas del contrato](../../tests/graphql/contrato-base.test.ts) · [Verificación integral](../002-endpoint/tasks.md#verificación-posterior-a-la-auditoría).
 
+La auditoría integral acreditó CA-2 y CA-3 en las altas y ediciones REST de productos activos. La transacción valida los importes `NUMERIC` que devuelve PostgreSQL y conserva la validación de lecturas de filas históricas. [Ciclo RED/GREEN de las escrituras](../003-catalogo/tasks.md#auditoría-integral-del-tp-final)
+
 ## Coordinación de migración de datos
 
 El inventario de decimales y desbordes históricos corresponde a la migración de datos prevista en P-05. [Decisiones del equipo](../../docs/PLAN-TP-FINAL.md#decisiones-para-el-equipo) · [Coordinación del catálogo](../003-catalogo/tasks.md#coordinación-para-la-puesta-en-servicio).

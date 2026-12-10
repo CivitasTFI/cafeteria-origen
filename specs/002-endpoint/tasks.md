@@ -74,6 +74,13 @@ Las tareas empiezan después de la aprobación de 002. Registrar cada test por s
 
 La sonda HTTP local del perfil efectivo registró `HttpOnly` y `SameSite=Lax` en las cookies de sesión y contexto, con `Secure` en producción. También volvió a comprobar CA-2. [Sonda HTTP](../../SEGURIDAD-GRAPHQL.md#comprobación-http-posterior-a-la-auditoría)
 
+## Auditoría integral del TP Final
+
+- **AUD-01 · CA-6 · Regresión de tipado.** El commit `e429caa` activó la resolución Node16. La suite de ejecución seguía en verde y `npm run typecheck` devolvía 2 por imports dinámicos incompatibles. La prueba de contrato también verifica que una consulta SQL sin proyección explícita exponga valores `unknown`.
+- **RED** en `9ab956c`. `npm run test:graphql -- tests/graphql/contrato-base.test.ts -t "el proyecto completo conserva el contrato de tipos estricto"` devolvió 1. El test observó `TS2834` y `TS2835` del compilador.
+- **GREEN** en `5e94d42`. La resolución Node16 se conserva. Se corrigieron los imports de las fixtures, se reincorporó `codegen.ts` al alcance de TypeScript y las filas sin proyección pasaron de `any` a valores `unknown`. Pasaron `npm run typecheck` y 36 casos de contrato, catálogo PostgreSQL, imágenes y perfiles.
+- Después de las dos correcciones locales, Codegen reprodujo los tipos versionados. En PostgreSQL 16.16 descartable, `npm test` pasó 149 pruebas GraphQL y 28 REST, incluidas 16 pruebas GraphQL con SQL real. `npm run check:security` pasó 45/45 controles críticos y `npm run test:compose` pasó 3/3.
+
 ## Pendientes de coordinación y entrega
 
 - El panel REST usa `/api/admin/subir-archivo` durante la transición. El retiro del alias se coordina con 010 y la migración del panel.

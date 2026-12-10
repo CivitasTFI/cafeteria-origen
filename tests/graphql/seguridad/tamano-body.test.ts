@@ -32,11 +32,11 @@ let contextoGraphQL: typeof import('../../../src/graphql/contexto');
 beforeAll(async () => {
   directorio = await mkdtemp(path.join(tmpdir(), 'origen-032-imagenes-'));
   vi.stubEnv('UPLOADS_DIR', directorio);
-  const { default: config } = await import('../../../src/config');
+  const { default: config } = await vi.importActual<typeof import('../../../src/config')>('../../../src/config');
   if (config.uploadsDir !== directorio) throw new Error('La prueba requiere un directorio de subidas descartable.');
-  const { sesiones } = await import('../../../src/middleware/sesion');
-  const { revocarCsrfSesion } = await import('../../../src/middleware/csrf');
-  contextoGraphQL = await import('../../../src/graphql/contexto');
+  const { sesiones } = await import('../../../src/middleware/sesion.js');
+  const { revocarCsrfSesion } = await import('../../../src/middleware/csrf.js');
+  contextoGraphQL = await import('../../../src/graphql/contexto.js');
 
   origen = `http://127.0.0.1:${config.port}`;
   sesiones.set(sid, {
