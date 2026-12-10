@@ -1,6 +1,6 @@
 # Tareas 003 — Catálogo y filtros
 
-**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
+**Estado** — APROBADA — IMPLEMENTADA — INTEGRADA EN `develop`. [Aprobación en PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13) · [Implementación en PR #17](https://github.com/CivitasTFI/cafeteria-origen/pull/17).
 
 **Entradas** — [Spec 003](spec.md) · [Plan 003](plan.md)
 
@@ -18,7 +18,7 @@
 
 ## Dependencias y verificación final
 
-- [x] T007 Verificar 004 CA-4 con listado y detalle públicos y el mismo precio en `precioMax`. Repetir Codegen, TypeScript y las regresiones del TP4. La evidencia local queda disponible para la revisión de la PR de implementación.
+- [x] T007 Verificar 004 CA-4 con listado y detalle públicos y el mismo precio en `precioMax`. Repetir Codegen, TypeScript y las regresiones del TP4. [Evidencia presentada en la PR #17](https://github.com/CivitasTFI/cafeteria-origen/pull/17).
 
 ## Evidencia de ejecución
 
@@ -57,4 +57,8 @@
 - **M-03 · CA-3.** La prueba agregada en `43a2c94` mezcla tipos, un origen nulo, Brasil, dos productos de Colombia y un inactivo. El orden y el desempate por ID se comprueban por HTTP en tres peticiones con desplazamientos `0`, `3` y `6`. Cada página conserva el total de seis activos y la tercera queda vacía. Las 13 pruebas de PostgreSQL pasaron en la suite completa.
 - **M-01 · CA-1.** La carta pública responde `200` y conserva la proyección si llega una cookie ajena ilegible. [Ciclo de cookies](../002-endpoint/tasks.md#verificación-posterior-a-la-auditoría).
 
-Las escrituras válidas mantienen los tipos y orígenes del catálogo y aceptan un origen ausente, nulo o vacío. El caso de una fila histórica con tipo incompatible verifica el error interno genérico, `producto: null` en detalle y `data: null` en una lista que pide el tipo. El inventario de datos existentes y cualquier saneamiento quedan para revisión del equipo. Si aparecen filas incompatibles, se debe acordar su equivalencia o tratamiento antes de habilitar el catálogo sobre esa base. Los comodines del filtro siguen la semántica `ILIKE` del catálogo REST. La medición del costo del conjunto previo a la página corresponde a V28. [Pruebas PostgreSQL](../../tests/graphql/catalogo-postgres.test.ts) · [Plan y medición](plan.md).
+Las escrituras válidas mantienen los tipos y orígenes del catálogo y aceptan un origen ausente, nulo o vacío. El caso de una fila histórica con tipo incompatible verifica el error interno genérico, `producto: null` en detalle y `data: null` en una lista que pide el tipo. Los comodines del filtro siguen la semántica `ILIKE` del catálogo REST. [Pruebas PostgreSQL](../../tests/graphql/catalogo-postgres.test.ts).
+
+## Coordinación para la puesta en servicio
+
+El inventario de datos existentes y cualquier saneamiento quedan para revisión del equipo. Si aparecen filas incompatibles, se debe acordar su equivalencia o tratamiento antes de habilitar el catálogo sobre esa base. La medición del costo del conjunto previo a la página corresponde a V28. [P-05](../../docs/PLAN-TP-FINAL.md#decisiones-para-el-equipo) · [Plan y medición](plan.md).

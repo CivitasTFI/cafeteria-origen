@@ -1,12 +1,12 @@
 # Plan del TP Final — Cafetería Origen
 
-**Estado** — Propuesta para revisión del equipo. Preparada el 1 de diciembre de 2026 en `docs/planificacion-tp-final`.
+**Estado** — TP Final en desarrollo. La propuesta inicial se preparó el 1 de diciembre de 2026 en `docs/planificacion-tp-final`.
 
 ## Objetivo y alcance
 
 Migrar la API REST del TP4 a GraphQL y adaptar el sitio público y el panel. La entrega cubre las diez funcionalidades y los ocho controles nuevos de `TP_final_GraphQL.pdf`, conserva las 24 correcciones del TP4 y agrega la pantalla de barra. El módulo React del TP3 es un extra opcional. Las condiciones formales de entrega están en [ENTREGABLES.md](ENTREGABLES.md).
 
-La primera PR reúne Spec Kit, las reglas compartidas y [la spec 001](../specs/001-contratos-comunes/spec.md). Las otras 18 specs se preparan y aprueban antes de implementar cada funcionalidad. La línea de base TP4 se valida en una instalación descartable con `npm test`, `npm run test:seguridad` y `npm run check:security`. La auditoría confirmó el checker estático y dejó ambas suites dinámicas pendientes.
+La primera PR reúne Spec Kit, las reglas compartidas y la spec 001. Las otras 18 specs se preparan y aprueban antes de implementar cada funcionalidad. La revisión inicial del TP4 confirmó el checker estático y dejó pendientes las dos suites dinámicas. La ejecución de la línea de base de 002 registró después `npm test`, `npm run test:seguridad` y `npm run check:security` aprobados en un entorno descartable. [Contrato común 001](../specs/001-contratos-comunes/spec.md) · [Evidencia de la línea de base](../specs/002-endpoint/tasks.md#evidencia-de-ejecución)
 
 ## Arquitectura propuesta
 
@@ -23,9 +23,9 @@ Las claves F1–F10 y V25–V32 corresponden a la numeración de la consigna. Ca
 | Spec | Alcance y dependencia principal | Responsable propuesto |
 |---|---|---|
 | [001-contratos-comunes](../specs/001-contratos-comunes/spec.md) | SDL, roles, errores, acceso a datos, seguridad y pruebas compartidas | Homero, con revisión de los cuatro |
-| `002-endpoint` | F1 · Transporte, sesión HTTP, tamaño, REST residual. Base 001 | Homero |
-| `003-catalogo` | F2 · Productos, detalle y filtros. 002 y 004 | Homero |
-| `004-precio` | F3 · Precio de dominio. 001 y catálogo del TP4 | Homero |
+| [002-endpoint](../specs/002-endpoint/spec.md) | F1 · Transporte, sesión HTTP, tamaño, REST residual. Base 001 | Homero |
+| [003-catalogo](../specs/003-catalogo/spec.md) | F2 · Productos, detalle y filtros. 002 y 004 | Homero |
+| [004-precio](../specs/004-precio/spec.md) | F3 · Precio de dominio. 001 y catálogo del TP4 | Homero |
 | `005-crear-pedido` | F4 · Mesa opcional, validación, total, transacción. 001 y 004 | Federico |
 | `006-seguimiento` | F5 · Detalle público por ID. 005 y contrato de lecturas en lote | Federico |
 | `007-cola` | F6 · Lista del personal, transiciones y barra. 005 y guardia de 009 | Federico |
@@ -33,14 +33,26 @@ Las claves F1–F10 y V25–V32 corresponden a la numeración de la consigna. Ca
 | `009-sesion` | F8 · Login, logout y `yo`. Contexto de 001 y 002 | Nicolás |
 | `010-admin` | F9 · Usuarios, roles, conectividad, reportes y paridad acordada. 009 y datos de pedidos | Nicolás |
 | `011-sin-n-mas-uno` | F10 · Loaders y medición SQL con 20 pedidos. 003, 005 y 006 | Matías |
-| `025-introspeccion` | V25 · Política de producción. 002 | Homero |
+| [025-introspeccion](../specs/025-introspeccion/spec.md) | V25 · Política de producción. 002 | Homero |
 | `026-alias-y-login` | V26 · Presupuesto de alias y límite por intento. 002 y 009 | Nicolás |
 | `027-profundidad` | V27 · Presupuesto de profundidad. 002 y relaciones de 001 | Matías |
 | `028-complejidad` | V28 · Costo y topes de listas. 002 y paginación de 001 | Matías |
-| `029-batching` | V29 · Control de batching HTTP. 002 | Homero |
+| [029-batching](../specs/029-batching/spec.md) | V29 · Control de batching HTTP. 002 | Homero |
 | `030-autorizacion-por-campo` | V30 · Permisos en relaciones sensibles. 005, 006 y 009 | Matías en cobertura, Federico y Nicolás en sus módulos |
-| `031-sugerencias` | V31 · Mensajes de validación en producción. 002 | Homero |
-| `032-tamano-body` | V32 · Parser de GraphQL y excepción de imágenes. 002 | Homero |
+| [031-sugerencias](../specs/031-sugerencias/spec.md) | V31 · Mensajes de validación en producción. 002 | Homero |
+| [032-tamano-body](../specs/032-tamano-body/spec.md) | V32 · Parser de GraphQL y excepción de imágenes. 002 | Homero |
+
+## Integración del bloque de Homero
+
+Las siete specs **002, 003, 004, 025, 029, 031 y 032** están **aprobadas, implementadas e integradas en `develop`**.
+
+| PR | Merge en `develop` | Alcance |
+|---|---|---|
+| [#13](https://github.com/CivitasTFI/cafeteria-origen/pull/13) | `6e2e112` | Revisión y aprobación de las siete specs. El commit `5d56798` registró la aprobación antes del primer RED. |
+| [#15](https://github.com/CivitasTFI/cafeteria-origen/pull/15) | `b3cb895` | Infraestructura de F1 y evidencia de 002 CA-1 y CA-3 a CA-7. |
+| [#17](https://github.com/CivitasTFI/cafeteria-origen/pull/17) | `2ecf3f9` | Implementación aprobada de F2, F3, V25, V29, V31 y V32. La combinación de V29 y V32 acredita 002 CA-2. Incluye las correcciones y verificaciones posteriores a la auditoría del bloque. |
+
+Cada `tasks.md` conserva los ciclos TDD y los resultados por criterio. Quedan para la entrega la coordinación sobre datos históricos y panel, la migración del frontend y las verificaciones globales, incluidos los E2E. [Verificación del bloque](../specs/002-endpoint/tasks.md#verificación-posterior-a-la-auditoría) · [Pendientes de entrega](ENTREGABLES.md)
 
 ## Reparto y coordinación
 
@@ -108,7 +120,7 @@ Cada funcionalidad avanza según sus dependencias. Las que cuentan con una spec 
 
 ## Decisiones para el equipo
 
-Estas propuestas técnicas son el punto de partida de las specs y están pendientes de aprobación. La primera PR revisa las firmas, nulabilidad, resultados, permisos y límites compartidos. Los responsables concretan los detalles internos y adjuntan las mediciones en las PRs de sus specs. [Contrato común 001](../specs/001-contratos-comunes/spec.md)
+Estas propuestas técnicas son el punto de partida de las specs. Los planes aprobados del bloque integrado documentan las decisiones aplicadas. Los responsables revisan las firmas, nulabilidad, resultados, permisos y límites compartidos y adjuntan las mediciones en las PRs de sus specs. [Contrato común 001](../specs/001-contratos-comunes/spec.md)
 
 - **P-01 · SDL y errores.** Conservar el SDL de referencia como base y aplicar las extensiones de 001 para paridad y límites. Usar los códigos públicos de 001 y mensajes en castellano. Para un ID válido inexistente, `producto` devuelve `null` sin error y `pedido` devuelve `data.pedido: null` con `NOT_FOUND`.
 - **P-02 · Mesas y datos históricos.** Usar el número entero positivo de mesa como PK y serializarlo como `Mesa.id`. `mesaId` referencia ese número y la FK nula representa retiro. Inventariar mesas históricas, incorporar sus números válidos al catálogo y revisar los valores sin equivalencia antes de migrar. Conservar `cliente` opcional para el panel de `ADMIN`.

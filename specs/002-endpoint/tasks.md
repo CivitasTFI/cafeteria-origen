@@ -1,6 +1,6 @@
 # Tareas 002 — Endpoint y transporte GraphQL
 
-**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
+**Estado** — APROBADA — IMPLEMENTADA — INTEGRADA EN `develop`. [Aprobación en PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13) · [Infraestructura en PR #15](https://github.com/CivitasTFI/cafeteria-origen/pull/15) · [Cierre de CA-2 y correcciones en PR #17](https://github.com/CivitasTFI/cafeteria-origen/pull/17).
 
 **Entradas** — [Spec 002](spec.md) · [Plan 002](plan.md)
 
@@ -30,7 +30,16 @@ Las tareas empiezan después de la aprobación de 002. Registrar cada test por s
 ## Dependencias y verificación final
 
 - [x] T014 Verificar el montaje completo con `npm run codegen`, `npm run typecheck`, `npm test`, `npm run test:seguridad` y `npm run check:security`. Registrar los resultados de Docker y la evidencia de los CA. Documentar las regresiones REST y la coordinación de las rutas que quedan para el corte final.
-- Las ejecuciones y sus commits se registran abajo. Las exportaciones de sesiones corresponden a la entrega final.
+
+## Trazabilidad de criterios en Git
+
+| Criterios | Pruebas | RED → GREEN |
+|---|---|---|
+| CA-1 y CA-6 | [Transporte](../../tests/graphql/transporte.test.ts) · [Contrato y Codegen](../../tests/graphql/contrato-base.test.ts) | `76142e7` → `928d14e` |
+| CA-2 | [Batching](../../tests/graphql/seguridad/batching.test.ts) · [Tamaño del cuerpo](../../tests/graphql/seguridad/tamano-body.test.ts) | `471f59d` → `61d2c14` · `b14d357` → `b89e889` |
+| CA-3 | [Subida REST](../../tests/graphql/imagenes-rest.test.ts) | `7411f10` → `40528af` |
+| CA-4 y CA-7 | [Sesión y CSRF](../../tests/graphql/csrf.test.ts) · [Errores](../../tests/graphql/errores.test.ts) | `8cd8635` → `335739d` |
+| CA-5 | [Build y arranque con Compose](../../tests/compose/endpoint.test.ts) | `d8517e1` → `6ba614b` |
 
 ## Evidencia de ejecución
 
@@ -45,7 +54,6 @@ Las tareas empiezan después de la aprobación de 002. Registrar cada test por s
 - **GREEN CA-5**. El mismo comando pasó 3/3. El build sin lockfile falló en `COPY` y `npm ci` rechazó el lockfile que omitía GraphQL. Con el lockfile válido, `docker compose up -d --wait` y `docker compose ps` mostraron app y PostgreSQL saludables. Salud y `csrfToken` obtuvieron 200. Las versiones instaladas en el contenedor fueron Apollo 4.13.0, GraphQL 16.14.2 y Express 4.22.3. En el host, `npm ci` conservó el lockfile y pasaron Codegen y TypeScript.
 - **REFACTOR y cierre de 002**. Las fixtures llaman directamente a la fábrica y al validador implementados. Pasaron `npm run codegen`, `npm run typecheck`, `npm test` (33 GraphQL y 28 REST), `npm run test:seguridad` (20 GraphQL y 29 REST), `npm run check:security` (37/37), `npm run test:compose` (3/3) y `git diff --check`. La salida de Codegen y el lockfile coincidieron con los registrados en Git.
 - **Cierre de CA-2**. La ejecución conjunta de las pruebas de 029, 032 e imágenes pasó 29 de 29. Un objeto UTF-8 de 102 400 bytes llega al resolver una vez. Un arreglo de ese tamaño recibe `400 BAD_USER_INPUT` de V29. Con 102 401 bytes, ambas formas reciben `413 BAD_USER_INPUT` de V32. Todas las solicitudes rechazadas registran cero llamadas a Apollo, contexto y resolvers. [Evidencia de V29](../029-batching/tasks.md#evidencia-de-ejecución) · [Evidencia de V32](../032-tamano-body/tasks.md#evidencia-de-ejecución).
-- **Integración pendiente**. El panel REST usa `/api/admin/subir-archivo` durante la transición. El retiro del alias se coordina con 010 y la migración del panel.
 
 ## Verificación posterior a la auditoría
 
@@ -65,3 +73,8 @@ Las tareas empiezan después de la aprobación de 002. Registrar cada test por s
 | `npm run test:compose` | 3 de 3 con Compose 5.1.3. Lockfile ausente e incompatible rechazados. App y base saludables en el arranque válido. |
 
 La sonda HTTP local del perfil efectivo registró `HttpOnly` y `SameSite=Lax` en las cookies de sesión y contexto, con `Secure` en producción. También volvió a comprobar CA-2. [Sonda HTTP](../../SEGURIDAD-GRAPHQL.md#comprobación-http-posterior-a-la-auditoría)
+
+## Pendientes de coordinación y entrega
+
+- El panel REST usa `/api/admin/subir-archivo` durante la transición. El retiro del alias se coordina con 010 y la migración del panel.
+- Las exportaciones de sesiones corresponden a la entrega final. [Checklist de entregables](../../docs/ENTREGABLES.md#obligatorio-para-la-modalidad-con-agentes-elegida-por-el-equipo)

@@ -1,6 +1,6 @@
 # Tareas 004 — Precio de dominio
 
-**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
+**Estado** — APROBADA — IMPLEMENTADA — INTEGRADA EN `develop`. [Aprobación en PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13) · [Implementación en PR #17](https://github.com/CivitasTFI/cafeteria-origen/pull/17).
 
 **Entradas** — [Spec 004](spec.md) · [Plan 004](plan.md)
 
@@ -34,7 +34,7 @@
 - `npm test` pasó 94 GraphQL y 28 REST. `npm run test:seguridad` pasó 62 GraphQL y 29 REST. Las pruebas con base real usaron PostgreSQL 16.16 descartable en loopback y el rol restringido `origen_app`.
 - `npm run check:security` pasó 45 de 45 controles críticos. `npm run codegen` reprodujo los tipos del SDL ejecutable de 002. También pasaron `npm run typecheck` y `git diff --check`.
 
-El precio se valida tal como lo calcula el servicio, en pesos enteros y sin redondeo. El inventario de decimales y desbordes históricos corresponde a la migración de datos prevista en P-05.
+El precio se valida tal como lo calcula el servicio, en pesos enteros y sin redondeo.
 
 ## Integración con el catálogo público
 
@@ -53,4 +53,8 @@ El ciclo de detalle observó RED en `52ffc53` y GREEN en `4e1dc15`. La suite de 
 - **GREEN** en `3be6e1c`. El cálculo compartido alinea escalas decimales con `BigInt` y comprueba el resto antes de publicar un `Int`. El servicio conserva la condición de entero exacto mediante un símbolo del dominio que se omite en el JSON REST. El detalle REST y la lista y el detalle GraphQL devuelven `7`. El filtro incluye la fila con máximo `7` y la excluye con `6`. Siguen cubiertos cero, máximo de `Int`, desborde, fracciones y nulabilidad. Pasaron 53 casos de precio y catálogo con PostgreSQL y 14 REST de productos y pedidos.
 - **Refactor** en `dbdcd30`. Se mantuvo el patrón decimal y se cambió `RegExp.exec` por `String.match` para resolver el falso positivo de `CMD-01`. Pasaron 48 casos de catálogo y precio, TypeScript y 45 controles críticos.
 
-El chequeo de composición verifica que el SDL público tiene un solo resolver de `Producto.precio`. El inventario propuesto en P-05 conserva su alcance sobre datos históricos. [Pruebas del contrato](../../tests/graphql/contrato-base.test.ts) · [Verificación integral](../002-endpoint/tasks.md#verificación-posterior-a-la-auditoría).
+El chequeo de composición verifica que el SDL público tiene un solo resolver de `Producto.precio`. [Pruebas del contrato](../../tests/graphql/contrato-base.test.ts) · [Verificación integral](../002-endpoint/tasks.md#verificación-posterior-a-la-auditoría).
+
+## Coordinación de migración de datos
+
+El inventario de decimales y desbordes históricos corresponde a la migración de datos prevista en P-05. [Decisiones del equipo](../../docs/PLAN-TP-FINAL.md#decisiones-para-el-equipo) · [Coordinación del catálogo](../003-catalogo/tasks.md#coordinación-para-la-puesta-en-servicio).
