@@ -1,7 +1,7 @@
 <!--
 Sync Impact Report
-Version change: 0.1.0 → 0.2.0
-Updated principles: II y III, delegación explícita de commits locales de TDD y evidencia de cada fase.
+Version change: 0.2.0 → 0.2.1
+Updated principles: III, formato explícito y orden de los commits spec, test rojo, feat verde y refactor opcional.
 Templates: se conservan las plantillas de Spec Kit. AGENTS.md y el plan general detallan la autorización y la atribución.
 Deferred items: fecha de ratificación y decisiones abiertas en la spec 001. Requieren revisión del equipo.
 -->
@@ -19,7 +19,7 @@ El equipo usa Spec Kit con integración genérica. Los documentos y las reglas s
 
 ### III. TDD verificable y pruebas reproducibles
 
-Cada CA tiene al menos un test que lo referencia. Primero se observa y registra el fallo esperado. El historial conserva el commit rojo antes del verde y la eventual refactorización pasa nuevamente las pruebas y se registra por separado. El verde requiere que pasen las pruebas exigidas. Un CA equivocado requiere primero una modificación aprobada de la spec en un commit propio. `npm test` ejecuta unitarios, resolvers e integración HTTP sin Docker con datos aislados. Las regresiones del TP4 conservan su intención y cualquier test eliminado se justifica en la PR.
+Cada CA tiene al menos un test que lo referencia. Primero se observa y registra el fallo esperado. El historial de cada funcionalidad usa, en este orden, `spec: <funcionalidad>` para los documentos, `test: <funcionalidad> (rojo)` para los tests fallidos y `feat: <funcionalidad> (verde)` para la implementación que los hace pasar; `refactor: <funcionalidad>` se agrega sólo si hace falta. Los commits RED/GREEN no llevan esos prefijos como etiquetas separadas. El verde requiere que pasen las pruebas exigidas. Un CA equivocado requiere primero una modificación aprobada de la spec en un commit propio. `npm test` ejecuta unitarios, resolvers e integración HTTP sin Docker con datos aislados. Las regresiones del TP4 conservan su intención y cualquier test eliminado se justifica en la PR.
 
 ### IV. Seguridad heredada y controles GraphQL
 
@@ -45,4 +45,4 @@ El servidor limita alias, profundidad, costo, paginación, batching y tamaño de
 
 La consigna prevalece sobre esta constitución. El equipo ratifica el documento mediante la revisión del PR inicial. Las enmiendas se proponen en una PR con el motivo, impacto y adaptación de las specs afectadas. Incrementar la versión mayor para cambios incompatibles de principios, la menor para nuevas reglas compatibles y el parche para aclaraciones. Cada revisión verifica el cumplimiento y registra las decisiones pendientes en el plan. [Reglas para agentes](../../AGENTS.md) · [Plan general](../../docs/PLAN-TP-FINAL.md)
 
-**Version**: 0.2.0 | **Ratified**: pendiente de aprobación del equipo | **Last Amended**: 2026-12-01
+**Version**: 0.2.1 | **Ratified**: pendiente de aprobación del equipo | **Last Amended**: 2026-12-09
