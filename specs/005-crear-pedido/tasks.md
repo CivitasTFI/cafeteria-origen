@@ -53,9 +53,11 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 - [x] T012 [US1] Implementar la proyección de `Pedido.estado` desde el estado persistido `abierto` a `PENDIENTE` con tipos generados en `src/graphql/resolvers/pedidos.ts` y agregar el resolver a `src/graphql/resolvers/index.ts`.
 - [x] T013 [US1] Implementar `Mutation.crearPedido` con llamada al servicio, errores públicos y respuesta tipada en `src/graphql/resolvers/pedidos.ts`; resolver `Pedido.mesa` e `ItemPedido.producto` con DataLoaders comunes y preservar orden de ítems.
 - [x] T014 [US1] Ejecutar las mismas pruebas T004–T007, `npm run typecheck` y `npm run codegen` si cambió el SDL; registrar resultados GREEN, revisar staging y crear, sólo con autorización Git vigente, el commit separado `feat: crea pedidos (verde)`. **Validaciones GREEN registradas; commit feat de la funcionalidad creado en esta fase.**
+
 ### REFACTOR — US1 (si aplica)
 
 - [x] T015 [US1] Si una mejora concreta simplifica la transacción o el mapeo sin cambiar el comportamiento, refactorizar `src/services/pedidos.service.ts` o `src/graphql/resolvers/pedidos.ts`, repetir T004–T007 y chequeos requeridos, y crear, sólo con autorización Git vigente, el commit separado `refactor: simplifica creación de pedidos`. **Revisión: no se encontró un refactor adicional concreto que justificara cambios.**
+
 ## Fase 4: US2 — Rechazar entradas inválidas sin escrituras parciales (P1)
 
 **Objetivo**: rechazar entradas fuera de límites, referencias inválidas, desbordes y peticiones sin CSRF válido con el código esperado y cero escrituras parciales.
@@ -79,29 +81,32 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 - [x] T025 [US2] Integrar `crearPedido` bajo el control de origen y CSRF común de 002, sin añadir una guardia de sesión ni duplicar middleware en `src/graphql/resolvers/index.ts`; si la protección común no está integrada, registrar el bloqueo en `specs/005-crear-pedido/tasks.md` y resolverlo en 002.
 - [x] T026 [US2] Comprobar que el formateador común usado por `src/graphql/resolvers/pedidos.ts` presenta excepciones inesperadas como `INTERNAL_SERVER_ERROR` genérico sin causa interna; no duplicar `formatError` de 002.
 - [x] T027 [US2] Ejecutar las mismas pruebas T016–T020 y repetir T004–T007; registrar resultados GREEN y chequeos, revisar staging y crear, sólo con autorización Git vigente, el commit separado `feat: rechaza pedidos inválidos (verde)`. **Validaciones GREEN registradas; commit feat de la funcionalidad creado en esta fase.**
+
 ### REFACTOR — US2 (si aplica)
 
 - [x] T028 [US2] Si existe duplicación concreta en validación o traducción de errores, simplificarla sin mover controles HTTP al resolver ni cambiar códigos públicos en `src/graphql/validaciones/pedidos.ts`, `src/graphql/resolvers/pedidos.ts` o `src/services/pedidos.service.ts`; repetir T016–T020 y chequeos requeridos y crear, sólo con autorización Git vigente, el commit REFACTOR separado `refactor: simplifica validación de pedidos`. **Revisión: no se encontró duplicación concreta que justificara otro refactor.**
+
 ## Fase 5: Verificación de integración
 
 **Objetivo**: revisar la mutación con sus dependencias GraphQL, seguridad común y regresión TP4.
 
 - [x] T029 Verificar con `npm test` y `npm run typecheck` la suite GraphQL de pedidos y las suites REST TP4; conservar `tests/pedidos.test.ts` sin cambios para forzar resultados y registrar comandos/resultados en `specs/005-crear-pedido/tasks.md`.
 - [ ] T030 Confirmar que V26–V29, V31 y V32 rechazan operaciones excedidas antes de `crearPedido`, y que la suite común cubre V25; anotar los tests comunes y resultados en `specs/005-crear-pedido/tasks.md`. **Parcial: V25, V29, V31 y V32 están cubiertos; V26-V28 no tienen implementación ni pruebas aprobadas en este repo (sus features están en borrador), por lo que esta dependencia queda fuera de 005.**
-- [ ] T031 Revisar el diff de implementación, el orden/evidencia de pruebas y commits RED/GREEN/REFACTOR, el estado final de Git y las aprobaciones P-02/P-03; registrar revisión cruzada y bloqueos en `specs/005-crear-pedido/tasks.md`. **Rama, diff, aprobaciones y commits locales revisados; revisión cruzada pendiente.**
+- [x] T031 Revisar el diff de implementación, el orden/evidencia de pruebas y commits RED/GREEN/REFACTOR, el estado final de Git y las aprobaciones P-02/P-03; registrar revisión cruzada y bloqueos en `specs/005-crear-pedido/tasks.md`. **Revisión cruzada aprobada por `HomeroColomboArg` el 2026-12-10 en la PR #21. La PR se fusionó el 2026-12-11. El diff incluye el ciclo RED/GREEN documentado, conserva P-02/P-03 y los commits locales llegaron a `develop` sin refactor adicional.**
+
 ## Trazabilidad de criterios y requisitos
 
-| Criterio | Tarea RED nombrada | Ruta del test |
-|---|---|---|
-| CA-1 | T004 — `CA-1 — persiste abierto y proyecta PENDIENTE` | `tests/graphql/pedidos.http.test.ts` |
-| CA-2 | T005 — `CA-2 — permite retiro anónimo sin cliente` | `tests/graphql/pedidos.http.test.ts` |
-| CA-3 | T006 — `CA-3 — conserva precio histórico y calcula subtotales`; `CA-3 — rechaza importes enviados por el cliente` | `tests/graphql/pedidos.service.test.ts`; `tests/graphql/pedidos.http.test.ts` |
-| CA-4 | T007 — `CA-4 — revierte pedido e ítems si falla una escritura` | `tests/graphql/pedidos.service.test.ts` |
-| CA-5 | T016 — `CA-5 — rechaza límites de lista, cantidad y cliente` | `tests/graphql/pedidos.validacion.test.ts` |
-| CA-6 | T017 — `CA-6 — rechaza mesa inexistente y producto inexistente o inactivo` | `tests/graphql/pedidos.service.test.ts` |
-| CA-7 | T018 — `CA-7 — rechaza total fuera del rango Int antes de insertar` | `tests/graphql/pedidos.service.test.ts` |
-| CA-8 | T019 — `CA-8 — rechaza creación sin origen o token CSRF válido` | `tests/graphql/pedidos.http.test.ts` |
-| RF-006 | T020 — `RF-006 — enmascara una excepción inesperada al crear` | `tests/graphql/pedidos.http.test.ts` |
+| Criterio | Tarea RED nombrada                                                                                                | Ruta del test                                                                 |
+| -------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| CA-1     | T004 — `CA-1 — persiste abierto y proyecta PENDIENTE`                                                             | `tests/graphql/pedidos.http.test.ts`                                          |
+| CA-2     | T005 — `CA-2 — permite retiro anónimo sin cliente`                                                                | `tests/graphql/pedidos.http.test.ts`                                          |
+| CA-3     | T006 — `CA-3 — conserva precio histórico y calcula subtotales`; `CA-3 — rechaza importes enviados por el cliente` | `tests/graphql/pedidos.service.test.ts`; `tests/graphql/pedidos.http.test.ts` |
+| CA-4     | T007 — `CA-4 — revierte pedido e ítems si falla una escritura`                                                    | `tests/graphql/pedidos.service.test.ts`                                       |
+| CA-5     | T016 — `CA-5 — rechaza límites de lista, cantidad y cliente`                                                      | `tests/graphql/pedidos.validacion.test.ts`                                    |
+| CA-6     | T017 — `CA-6 — rechaza mesa inexistente y producto inexistente o inactivo`                                        | `tests/graphql/pedidos.service.test.ts`                                       |
+| CA-7     | T018 — `CA-7 — rechaza total fuera del rango Int antes de insertar`                                               | `tests/graphql/pedidos.service.test.ts`                                       |
+| CA-8     | T019 — `CA-8 — rechaza creación sin origen o token CSRF válido`                                                   | `tests/graphql/pedidos.http.test.ts`                                          |
+| RF-006   | T020 — `RF-006 — enmascara una excepción inesperada al crear`                                                     | `tests/graphql/pedidos.http.test.ts`                                          |
 
 ## Dependencias, paralelismo y estrategia de entrega
 
@@ -149,7 +154,6 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 - La spec fija `BAD_USER_INPUT` cuando la coercion de variables rechaza campos de importe que no existen en `NuevoPedidoInput`; el rechazo ocurre antes del resolver y no escribe datos.
 - Las correcciones de los fixtures `executeOperation`, CA-8 y CA-3 se aplicaron durante GREEN, sin cambiar criterios ni debilitar aserciones.
 
-
 ## Evidencia GREEN y verificaciones - 2026-12-10
 
 - Se corrigieron los fixtures conforme a las aclaraciones aprobadas: el test `executeOperation` monta los resolvers de campos de `Pedido`; CA-8 intercepta el módulo de servicio importado por el resolver; CA-3 espera `BAD_USER_INPUT` para campos de importe no admitidos. No se cambiaron criterios ni se debilitaron aserciones.
@@ -159,4 +163,4 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 - `docker compose --profile test run --build --rm test-runner npm run test:seguridad`: pasó; 29 pruebas en 9 suites, sin fallos ni omisiones.
 - `docker compose --profile test run --build --rm test-runner npm run check:security`: pasó, 45/45 controles estáticos. El chequeo lista V25, V29, V31 y V32; no lista V26-V28.
 - Los comandos Docker usaron `origen_graphql_test`, la base aislada con almacenamiento temporal del servicio PostgreSQL de test. `db-test-migrate` aplica la migración antes de ejecutar las pruebas.
-- `git diff --check`: pasó. La rama activa es `feature/005-crearpedido`. Commits locales: `dbe3a5c` (spec), `53ed530` (test rojo) y `e51cba1` (feat verde). Se integró origin/develop con la PR #19 (33b8ae6); no se hizo push. La revisión cruzada de T031 queda pendiente.
+- `git diff --check`: pasó. La rama activa es `feature/005-crearpedido`. Commits locales: `dbe3a5c` (spec), `53ed530` (test rojo) y `e51cba1` (feat verde). Los commits RED/GREEN llegaron a `develop` mediante la PR #21. `HomeroColomboArg` aprobó la revisión cruzada el 2026-12-10 y la PR se fusionó el 2026-12-11. T031 queda completo.
