@@ -174,6 +174,16 @@ export async function listar(mesa?: string): Promise<Pedido[]> {
   }
 }
 
+/** Devuelve la cabecera de un pedido sin recalcular importes ni cargar relaciones. */
+export async function obtenerPorId(id: Id): Promise<Pedido | null> {
+  const pedidoId = validarIdPedido(id);
+  const { rows } = await db.query<Pedido>(
+    'SELECT * FROM pedidos WHERE id = $1',
+    [pedidoId],
+  );
+  return rows[0] ?? null;
+}
+
 /** Devuelve un pedido con sus items. */
 export async function obtenerConItems(id: Id): Promise<PedidoConItems | null> {
   const pedidoId = validarIdPedido(id);

@@ -62,33 +62,43 @@ El trabajo sigue RED → GREEN → REFACTOR opcional: escribir y ejecutar las pr
 - `npm run test:seguridad`: código 1; 59 pasan, 2 fallan y 8 quedan omitidas; también se bloquea una suite de integración por la ausencia del resolver pendiente `Query.pedido`.
 - `npm run test:graphql -- tests/graphql/seguridad/tamano-body.test.ts`: código 0; 7/7 pasan.
 
+### Evidencia GREEN — 2026-12-11
+
+- `npx vitest run tests/graphql/seguimiento.validacion.test.ts tests/graphql/seguimiento.service.test.ts tests/graphql/seguimiento.resolver.test.ts tests/graphql/seguimiento.http.test.ts --reporter=dot`: código 0; 16/16 pruebas de 006 pasan.
+- `npm run codegen`: código 0; los tipos generados quedan sincronizados con el SDL.
+- `npm run typecheck`: código 0.
+- `npm run test:docker`: código 0; Vitest pasa 177 pruebas GraphQL y omite 16 por la configuración prevista; las pruebas REST pasan 28/28.
+- `npm run test:seguridad` dentro de Docker: código 0; pasan 69 pruebas GraphQL de seguridad y 29 pruebas REST de seguridad.
+- `npm run check:security`: código 0; cubre 45/45 controles críticos.
+- REFACTOR: se revisaron los módulos separados de consulta, campos comunes, cliente protegido y validación; no se encontró duplicación que justifique cambios sin añadir nuevos commits ni modificar contratos.
+
 ## Fase 5: GREEN — US1: Implementación de la consulta pública
 
-- [ ] T017 [P] [US1] Implementar `obtenerPorId(id)` con lectura parametrizada y proyección de la cabecera en `src/services/pedidos.service.ts`, preservando estado y fecha sin recalcular ni escribir importes.
-- [ ] T018 [P] [US1] Implementar o ampliar los batch loaders de pedido/ítems, producto y mesa en `src/graphql/loaders.ts`; conservar el orden de claves e ítems y permitir cargar productos referenciados por pedidos aunque estén inactivos.
-- [ ] T019 [US1] Implementar `Query.pedido` y los resolvers `Pedido.items`, `Pedido.mesa` e `ItemPedido.producto` en `src/graphql/resolvers/pedidos.ts`, consumiendo servicio y loaders comunes y manteniendo `mesa: null` para retiro.
-- [ ] T020 [US1] Agregar en `src/graphql/schema.graphql` la firma aprobada `pedido(id: ID!): Pedido` y componer los resolvers en `src/graphql/resolvers/index.ts` sin reemplazar campos ni redefinir contratos compartidos; ejecutar `npm run codegen` y `npm run typecheck` y revisar la salida generada.
-- [ ] T021 [US1] Ejecutar nuevamente las pruebas T005–T009 y `npm test`; registrar GREEN de US1 sólo si pasan las comprobaciones requeridas.
+- [X] T017 [P] [US1] Implementar `obtenerPorId(id)` con lectura parametrizada y proyección de la cabecera en `src/services/pedidos.service.ts`, preservando estado y fecha sin recalcular ni escribir importes.
+- [X] T018 [P] [US1] Implementar o ampliar los batch loaders de pedido/ítems, producto y mesa en `src/graphql/loaders.ts`; conservar el orden de claves e ítems y permitir cargar productos referenciados por pedidos aunque estén inactivos.
+- [X] T019 [US1] Implementar `Query.pedido` y los resolvers `Pedido.items`, `Pedido.mesa` e `ItemPedido.producto` en `src/graphql/resolvers/pedidos.ts`, consumiendo servicio y loaders comunes y manteniendo `mesa: null` para retiro.
+- [X] T020 [US1] Agregar en `src/graphql/schema.graphql` la firma aprobada `pedido(id: ID!): Pedido` y componer los resolvers en `src/graphql/resolvers/index.ts` sin reemplazar campos ni redefinir contratos compartidos; ejecutar `npm run codegen` y `npm run typecheck` y revisar la salida generada.
+- [X] T021 [US1] Ejecutar nuevamente las pruebas T005–T009 y `npm test`; registrar GREEN de US1 sólo si pasan las comprobaciones requeridas.
 
 ## Fase 6: GREEN — US2: Errores y autorización
 
-- [ ] T022 [P] [US2] Implementar o reutilizar la validación Zod compartida del ID en `src/graphql/validaciones/ids.ts`; normalizar con el mismo formato de 005 y emitir `BAD_USER_INPUT` ante formato inválido.
-- [ ] T023 [US2] Mapear en `src/graphql/resolvers/pedidos.ts` la ausencia de fila a `null` más `NOT_FOUND`, y traducir errores esperados con los códigos/mensajes comunes sin exponer detalles internos.
-- [ ] T024 [US2] Implementar la guardia de `Pedido.cliente` en `src/graphql/resolvers/pedidos.ts` antes de consultar o revelar el dato; aplicar `UNAUTHENTICATED`/`FORBIDDEN` y la nulabilidad declarada en el SDL sincronizado.
-- [ ] T025 [US2] Ejecutar nuevamente las pruebas T010–T016, `npm test` y `npm run typecheck`; registrar GREEN de US2 sólo si pasan las comprobaciones requeridas.
+- [X] T022 [P] [US2] Implementar o reutilizar la validación Zod compartida del ID en `src/graphql/validaciones/ids.ts`; normalizar con el mismo formato de 005 y emitir `BAD_USER_INPUT` ante formato inválido.
+- [X] T023 [US2] Mapear en `src/graphql/resolvers/pedidos.ts` la ausencia de fila a `null` más `NOT_FOUND`, y traducir errores esperados con los códigos/mensajes comunes sin exponer detalles internos.
+- [X] T024 [US2] Implementar la guardia de `Pedido.cliente` en `src/graphql/resolvers/pedidos.ts` antes de consultar o revelar el dato; aplicar `UNAUTHENTICATED`/`FORBIDDEN` y la nulabilidad declarada en el SDL sincronizado.
+- [X] T025 [US2] Ejecutar nuevamente las pruebas T010–T016, `npm test` y `npm run typecheck`; registrar GREEN de US2 sólo si pasan las comprobaciones requeridas.
 
 ## Fase 7: REFACTOR (si corresponde)
 
-- [ ] T026 [US1] Si la revisión de `src/graphql/resolvers/pedidos.ts` o `src/graphql/loaders.ts` detecta duplicación o una mejora necesaria, refactorizar sin cambiar el contrato y volver a ejecutar las pruebas T005–T009 y comprobaciones aplicables; registrar el resultado separado según `AGENTS.md`.
-- [ ] T027 [US2] Si la revisión de `src/graphql/validaciones/ids.ts` o `src/graphql/resolvers/pedidos.ts` encuentra duplicación o una mejora necesaria, refactorizar sin alterar códigos ni nulabilidad y volver a ejecutar las pruebas T010–T016 y comprobaciones aplicables; registrar el resultado separado según `AGENTS.md`.
+- [X] T026 [US1] Si la revisión de `src/graphql/resolvers/pedidos.ts` o `src/graphql/loaders.ts` detecta duplicación o una mejora necesaria, refactorizar sin cambiar el contrato y volver a ejecutar las pruebas T005–T009 y comprobaciones aplicables; registrar el resultado separado según `AGENTS.md`.
+- [X] T027 [US2] Si la revisión de `src/graphql/validaciones/ids.ts` o `src/graphql/resolvers/pedidos.ts` encuentra duplicación o una mejora necesaria, refactorizar sin alterar códigos ni nulabilidad y volver a ejecutar las pruebas T010–T016 y comprobaciones aplicables; registrar el resultado separado según `AGENTS.md`.
 
 ## Fase 8: Integración y cierre
 
 **Propósito**: comprobar convivencia con los controles comunes sin atribuir a 006 mediciones de 011.
 
-- [ ] T028 Ejecutar `npm test` para unitarios, resolvers, integración HTTP y regresión REST TP4 con datos aislados; registrar resultado, conservando `tests/pedidos.test.ts` sin cambios para forzar compatibilidad.
-- [ ] T029 Verificar la operación de seguimiento con la política compartida de producción en `tests/graphql/seguimiento.http.test.ts`: introspección (V25), exceso de alias (V26), profundidad (V27), costo (V28), arreglo de operaciones (V29), sugerencias (V31) y body superior a 100 KiB (V32) deben rechazarse en la capa y con el resultado definidos por 001/002; verificar que los rechazos previos a resolver no acceden al servicio.
-- [ ] T030 Ejecutar `npm run check:security` y `npm run test:seguridad` definidos en `package.json`, registrar resultados observados y revisar `tests/seguridad.test.ts` para confirmar que la cobertura TP4 no se haya debilitado.
+- [X] T028 Ejecutar `npm test` para unitarios, resolvers, integración HTTP y regresión REST TP4 con datos aislados; registrar resultado, conservando `tests/pedidos.test.ts` sin cambios para forzar compatibilidad.
+- [X] T029 Verificar la operación de seguimiento con la política compartida de producción en `tests/graphql/seguimiento.http.test.ts`: introspección (V25), exceso de alias (V26), profundidad (V27), costo (V28), arreglo de operaciones (V29), sugerencias (V31) y body superior a 100 KiB (V32) deben rechazarse en la capa y con el resultado definidos por 001/002; verificar que los rechazos previos a resolver no acceden al servicio.
+- [X] T030 Ejecutar `npm run check:security` y `npm run test:seguridad` definidos en `package.json`, registrar resultados observados y revisar `tests/seguridad.test.ts` para confirmar que la cobertura TP4 no se haya debilitado.
 
 ## Dependencias y orden de ejecución
 

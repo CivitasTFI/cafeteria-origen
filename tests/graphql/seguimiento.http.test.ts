@@ -8,16 +8,24 @@ vi.mock('../../src/db', () => ({
   pool: { connect: vi.fn() },
 }));
 
-import type { ModuloResolvers } from '../../src/graphql/resolvers';
 import { cookieSid, limpiarSesion, sembrarSesion } from './helpers/resenas-graphql';
 import { montarAplicacion } from './servidor-prueba';
 import {
+  pedidoConMesaSeguimiento,
   pedidosSeguimiento,
   productoActivoSeguimiento,
   productoInactivoSeguimiento,
 } from './seguimiento.fixtures';
 
 const origen = 'http://127.0.0.1:3000';
+const consultaPublica = `query Seguimiento($id: ID!) {
+  pedido(id: $id) {
+    id estado creadoEn total
+    mesa { id numero }
+    items { cantidad subtotal producto { id nombre descripcion tipo } }
+  }
+}`;
+
 const consultaDetalle = `query Seguimiento($id: ID!) {
   pedido(id: $id) {
     id estado creadoEn total cliente
@@ -25,12 +33,6 @@ const consultaDetalle = `query Seguimiento($id: ID!) {
     items { cantidad subtotal producto { id nombre descripcion tipo } }
   }
 }`;
-const resolverRaizDePrueba: ModuloResolvers = {
-  Query: {
-    pedido: (_padre, { id }) => pedidosSeguimiento[id] ?? null,
-  },
-};
-
 let aplicacion: Awaited<ReturnType<typeof montarAplicacion>> | undefined;
 
 function filasPorId(ids: unknown, filas: readonly { id: number }[]) {
@@ -45,13 +47,23 @@ function configurarLecturas() {
       return { rows: filasPorId(parametros[0], [productoActivoSeguimiento, productoInactivoSeguimiento]) };
     }
     if (sql.includes('FROM mesas')) return { rows: [{ numero: 3 }] };
+    if (sql.includes('FROM pedidos') && sql.includes('WHERE id = $1')) {
+      const id = parametros[0];
+      const pedido = pedidosSeguimiento[String(id)] ?? null;
+      return { rows: pedido ? [pedido] : [] };
+    }
+    if (sql.includes('FROM pedido_items')) {
+      const pedidoIds = parametros[0];
+      const ids = Array.isArray(pedidoIds) ? pedidoIds : [pedidoIds];
+      return { rows: ids.flatMap(id => pedidosSeguimiento[String(id)]?.items ?? []) };
+    }
     return { rows: [] };
   });
 }
 
 beforeAll(async () => {
   vi.stubEnv('DB_PASSWORD', 'clave-local-solo-para-tests');
-  aplicacion = await montarAplicacion({ modulos: [resolverRaizDePrueba] });
+  aplicacion = await montarAplicacion();
 });
 
 beforeEach(() => {
@@ -64,10 +76,10 @@ afterAll(async () => {
   vi.unstubAllEnvs();
 });
 
-function consultar(id: string, cookie?: string) {
+function consultar(id: string, cookie?: string, conCliente = false) {
   let llamada = request(aplicacion!.http).post('/graphql').set('Origin', origen);
   if (cookie) llamada = llamada.set('Cookie', cookie);
-  return llamada.send({ query: consultaDetalle, variables: { id } });
+  return llamada.send({ query: conCliente ? consultaDetalle : consultaPublica, variables: { id } });
 }
 
 test('CA-1, CA-2 y CA-3: consultaHttpPublicaDevuelveDetalleCompleto', async () => {
@@ -102,7 +114,7 @@ test('CA-4 y CA-5: erroresDeIdYClienteConservanContratoHttp', async () => {
   const sid = 'seguimiento-admin-test';
   sembrarSesion(sid, { id: 1, username: 'admin-test', nombre: 'Admin', rol: 'admin' });
   try {
-    const admin = await consultar('44', cookieSid(sid));
+    const admin = await consultar('44', cookieSid(sid), true);
     expect(admin.status).toBe(200);
     expect(admin.body).toMatchObject({ data: { pedido: { id: '44', cliente: 'Ana Prueba', total: 19_720 } } });
     expect(admin.body.errors).toBeUndefined();
@@ -110,7 +122,7 @@ test('CA-4 y CA-5: erroresDeIdYClienteConservanContratoHttp', async () => {
     limpiarSesion(sid);
   }
 
-  const anonimo = await consultar('44');
+  const anonimo = await consultar('44', undefined, true);
   expect(anonimo.status).toBe(200);
   expect.soft(anonimo.body).toMatchObject({
     data: { pedido: { id: '44', cliente: null, total: 19_720 } },
@@ -120,8 +132,14 @@ test('CA-4 y CA-5: erroresDeIdYClienteConservanContratoHttp', async () => {
 
 test('RF-008: errorInesperadoSeEnmascaraEnHttpSinPerderElDetallePúblico', async () => {
   const detalleInterno = 'SELECT secreto FROM pedidos_private';
-  queryDb.mockImplementation(async (sql: string) => {
+  queryDb.mockImplementation(async (sql: string, parametros: unknown[] = []) => {
     if (sql.includes('FROM mesas')) throw new Error(detalleInterno);
+    if (sql.includes('FROM pedidos') && sql.includes('WHERE id = $1')) {
+      return { rows: [pedidosSeguimiento[String(parametros[0])] ?? null].filter(Boolean) };
+    }
+    if (sql.includes('FROM pedido_items')) {
+      return { rows: pedidoConMesaSeguimiento.items };
+    }
     if (sql.includes('FROM productos')) return { rows: [productoActivoSeguimiento, productoInactivoSeguimiento] };
     return { rows: [] };
   });

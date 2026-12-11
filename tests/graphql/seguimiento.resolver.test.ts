@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { ApolloServer } from '@apollo/server';
 import { beforeEach, expect, test, vi } from 'vitest';
 
 const queryDb = vi.hoisted(() => vi.fn());
@@ -12,7 +10,6 @@ vi.mock('../../src/db', () => ({
 import { crearLoaders } from '../../src/graphql/loaders';
 import { crearServidorGraphQL } from '../../src/graphql';
 import type { ContextoGraphQL } from '../../src/graphql/contexto';
-import type { ModuloResolvers } from '../../src/graphql/resolvers';
 import type { PedidoItem, Producto, UsuarioSesion } from '../../src/tipos';
 import {
   pedidoConMesaSeguimiento,
@@ -21,7 +18,14 @@ import {
   productoInactivoSeguimiento,
 } from './seguimiento.fixtures';
 
-const typeDefs = readFileSync('src/graphql/schema.graphql', 'utf8');
+const consultaPublica = `query Seguimiento($id: ID!) {
+  pedido(id: $id) {
+    id estado creadoEn total
+    mesa { id numero }
+    items { cantidad subtotal producto { id nombre descripcion tipo } }
+  }
+}`;
+
 const consultaDetalle = `query Seguimiento($id: ID!) {
   pedido(id: $id) {
     id estado creadoEn total cliente
@@ -29,12 +33,6 @@ const consultaDetalle = `query Seguimiento($id: ID!) {
     items { cantidad subtotal producto { id nombre descripcion tipo } }
   }
 }`;
-
-const resolverRaizDePrueba: ModuloResolvers = {
-  Query: {
-    pedido: (_padre, { id }) => pedidosSeguimiento[id] ?? null,
-  },
-};
 
 function filasPorId(ids: unknown, filas: readonly { id: number }[]) {
   if (!Array.isArray(ids)) return [];
@@ -49,7 +47,14 @@ function configurarLecturas() {
     }
     if (sql.includes('FROM mesas')) return { rows: [{ numero: 3 }] };
     if (sql.includes('FROM pedido_items')) {
-      return { rows: pedidoConMesaSeguimiento.items };
+      const pedidoIds = parametros[0];
+      const ids = Array.isArray(pedidoIds) ? pedidoIds : [pedidoIds];
+      return { rows: ids.flatMap(id => pedidosSeguimiento[String(id)]?.items ?? []) };
+    }
+    if (sql.includes('FROM pedidos') && sql.includes('WHERE id = $1')) {
+      const id = parametros[0];
+      const pedido = pedidosSeguimiento[String(id)] ?? null;
+      return { rows: pedido ? [pedido] : [] };
     }
     return { rows: [] };
   });
@@ -68,9 +73,9 @@ function crearContexto(usuario: UsuarioSesion | null = null): ContextoGraphQL {
   };
 }
 
-async function ejecutar(servidor: Awaited<ReturnType<typeof crearServidorGraphQL>>['servidor'], id = '44', usuario: UsuarioSesion | null = null) {
+async function ejecutar(servidor: Awaited<ReturnType<typeof crearServidorGraphQL>>['servidor'], id = '44', usuario: UsuarioSesion | null = null, conCliente = false) {
   const respuesta = await servidor.executeOperation(
-    { query: consultaDetalle, variables: { id } },
+    { query: conCliente ? consultaDetalle : consultaPublica, variables: { id } },
     { contextValue: crearContexto(usuario) },
   );
   if (respuesta.body.kind !== 'single') throw new Error('Se esperaba una respuesta GraphQL individual.');
@@ -83,12 +88,10 @@ beforeEach(() => {
 });
 
 test('CA-1: consultaPublicaDevuelveResumenCompleto con executeOperation y contexto anónimo', async () => {
-  const { resolversCamposPedido, resolversPedidos } = await import('../../src/graphql/resolvers/pedidos.js');
-  const servidor = new ApolloServer({ typeDefs, resolvers: [resolversPedidos, resolversCamposPedido] });
-  await servidor.start();
+  const { servidor } = await crearServidorGraphQL();
   try {
     const respuesta = await servidor.executeOperation(
-      { query: consultaDetalle, variables: { id: '44' } },
+      { query: consultaPublica, variables: { id: '44' } },
       { contextValue: crearContexto() },
     );
     if (respuesta.body.kind !== 'single') throw new Error('Se esperaba una respuesta GraphQL individual.');
@@ -112,7 +115,7 @@ test('CA-1: consultaPublicaDevuelveResumenCompleto con executeOperation y contex
 });
 
 test('CA-2: detalleDevuelveMesaOPedidoParaRetirar', async () => {
-  const { servidor } = await crearServidorGraphQL({ modulos: [resolverRaizDePrueba] });
+  const { servidor } = await crearServidorGraphQL();
   try {
     const mesa = await ejecutar(servidor, '44');
     const retiro = await ejecutar(servidor, '45');
@@ -127,7 +130,7 @@ test('CA-2: detalleDevuelveMesaOPedidoParaRetirar', async () => {
 
 
 test('CA-3: itemsConservanProductoCantidadSubtotalYOrdenHistorico', async () => {
-  const { servidor } = await crearServidorGraphQL({ modulos: [resolverRaizDePrueba] });
+  const { servidor } = await crearServidorGraphQL();
   try {
     const respuesta = await ejecutar(servidor);
 
@@ -144,7 +147,7 @@ test('CA-3: itemsConservanProductoCantidadSubtotalYOrdenHistorico', async () => 
 });
 
 test('CA-4: idValidoInexistenteDevuelveNullYNotFound', async () => {
-  const { servidor } = await crearServidorGraphQL({ modulos: [resolverRaizDePrueba] });
+  const { servidor } = await crearServidorGraphQL();
   try {
     const respuesta = await ejecutar(servidor, '2147483647');
     expect(respuesta).toMatchObject({ data: { pedido: null }, errors: [{ extensions: { code: 'NOT_FOUND' } }] });
@@ -162,9 +165,9 @@ const casosDeRol: readonly { nombre: string; usuario: UsuarioSesion | null; codi
 ];
 
 test.each(casosDeRol)('CA-5: clienteProtegidoRespetaRolesYSoloAnulaElCampo para $nombre', async ({ usuario, codigo }) => {
-  const { servidor } = await crearServidorGraphQL({ modulos: [resolverRaizDePrueba] });
+  const { servidor } = await crearServidorGraphQL();
   try {
-    const respuesta = await ejecutar(servidor, '44', usuario);
+    const respuesta = await ejecutar(servidor, '44', usuario, true);
     if (codigo) {
       expect(respuesta).toMatchObject({
         data: { pedido: { id: '44', cliente: null, total: 19_720 } },
@@ -208,12 +211,18 @@ test('RF-007: loadersSonPorPeticionYConservanOrden', async () => {
 
 test('RF-008: errorInesperadoSeEnmascaraSinExponerDetalles y conserva campos públicos', async () => {
   const detalleInterno = 'SELECT secreto FROM pedidos_private';
-  queryDb.mockImplementation(async (sql: string) => {
+  queryDb.mockImplementation(async (sql: string, parametros: unknown[] = []) => {
     if (sql.includes('FROM mesas')) throw new Error(detalleInterno);
+    if (sql.includes('FROM pedidos') && sql.includes('WHERE id = $1')) {
+      return { rows: [pedidosSeguimiento[String(parametros[0])] ?? null].filter(Boolean) };
+    }
+    if (sql.includes('FROM pedido_items')) {
+      return { rows: pedidoConMesaSeguimiento.items };
+    }
     if (sql.includes('FROM productos')) return { rows: [productoActivoSeguimiento, productoInactivoSeguimiento] };
     return { rows: [] };
   });
-  const { servidor } = await crearServidorGraphQL({ modulos: [resolverRaizDePrueba] });
+  const { servidor } = await crearServidorGraphQL();
   try {
     const respuesta = await ejecutar(servidor);
     expect(respuesta).toMatchObject({
