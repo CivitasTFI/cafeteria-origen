@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-06
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO.
 
 **Entrada** — F5 del [Plan del TP Final](../../docs/PLAN-TP-FINAL.md#inventario-de-especificaciones) y contratos de [001 — Contratos comunes](../001-contratos-comunes/spec.md).
 
@@ -14,7 +14,13 @@ Esta funcionalidad permite que cualquier visitante consulte por ID el estado y e
 
 La funcionalidad depende de la creación y persistencia de pedidos de 005 y reutiliza el contrato compartido de lectura de 001. Los cambios de estado y las listas de pedidos para el personal pertenecen a 007. La medición comparativa de consultas con 1 y 20 pedidos pertenece a 011; esta spec cubre que el detalle use el contrato de lecturas por lote y preserve la proyección y el orden de sus relaciones.
 
-Las propuestas de 001 y del plan general siguen pendientes de aprobación. Esta spec no cambia esos contratos.
+Los contratos compartidos de 001 y las decisiones aplicables de 005 están aprobados. Esta spec implementa la consulta aprobada `Query.pedido` y sincroniza su firma en el SDL fuente, sin redefinir los contratos compartidos. El campo `Pedido.cliente` debe estar sincronizado desde 001/005 antes de iniciar la implementación de 006.
+
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: ¿Cómo debe quedar reflejada en la spec 006 la diferencia entre el SDL aprobado en 001 y `src/graphql/schema.graphql`, que todavía no define la consulta `pedido` ni el campo `Pedido.cliente`? → A: 006 agrega `pedido(id: ID!): Pedido` al SDL; `Pedido.cliente: String` sigue siendo el contrato de 001 y debe sincronizarse desde 001/005 antes de implementar 006.
 
 ## Escenarios y criterios de aceptación
 
@@ -26,7 +32,7 @@ Como visitante que acaba de confirmar un pedido, quiero consultarlo por su ident
 
 **Prueba independiente**: Con pedidos de prueba de mesa y de retiro, consultar cada ID como visitante y comprobar el estado y todos los campos públicos del detalle.
 
-- **CA-1**. **Dado** un pedido existente y un visitante sin sesión, **cuando** consulta `pedido(id)` con un ID válido, **entonces** recibe su identificador, estado, ítems con cantidades y subtotales, total y fecha; la respuesta se ejecuta con HTTP `200`.
+- **CA-1**. **Dado** un pedido existente y un contexto anónimo o autenticado con cualquier rol, **cuando** consulta `pedido(id)` con un ID válido sin seleccionar campos protegidos, **entonces** recibe su identificador, estado, ítems con cantidades y subtotales, total y fecha; la consulta no requiere sesión y se ejecuta con HTTP `200`.
 - **CA-2**. **Dado** un pedido existente asociado a una mesa, **cuando** un visitante consulta su detalle seleccionando `mesa`, **entonces** recibe la mesa con su identificador y número. **Dado** un pedido para retirar, **cuando** consulta el mismo campo, **entonces** recibe `mesa: null` sin error.
 - **CA-3**. **Dado** un pedido existente con uno o más ítems, **cuando** un visitante consulta `items.producto`, **entonces** cada ítem conserva la cantidad y el subtotal del pedido y muestra los datos públicos del producto asociado, incluso si ese producto dejó de ofrecerse en el catálogo después de la compra.
 
@@ -38,8 +44,8 @@ Como visitante o integrante del personal, quiero que un ID incorrecto o la solic
 
 **Prueba independiente**: Consultar con un ID mal formado, uno válido que no existe y la selección de `cliente` con contextos anónimo, de cliente autenticado y de administrador.
 
-- **CA-4**. **Dado** un ID con formato inválido, **cuando** se ejecuta `pedido(id)`, **entonces** la operación devuelve `errors[].extensions.code=BAD_USER_INPUT`. **Dado** un ID válido que no corresponde a un pedido, **cuando** se ejecuta la consulta, **entonces** devuelve `data.pedido: null`, `errors[].extensions.code=NOT_FOUND` y HTTP `200`.
-- **CA-5**. **Dado** un pedido existente y una selección de `Pedido.cliente`, **cuando** consulta un visitante sin sesión, **entonces** el campo queda nulo por la propagación de nulabilidad y el error indica `UNAUTHENTICATED`; **cuando** consulta una sesión que no es `ADMIN`, **entonces** el error indica `FORBIDDEN`; **cuando** consulta un `ADMIN`, **entonces** recibe el nombre conservado al crear el pedido, o `null` si no se informó. En los casos sin permiso, los demás campos públicos del pedido permanecen disponibles.
+- **CA-4**. **Dado** un ID con formato inválido, **cuando** se ejecuta `pedido(id)`, **entonces** `data.pedido` es `null`, `errors[].extensions.code` es `BAD_USER_INPUT` y HTTP es `200`. **Dado** un ID válido que no corresponde a un pedido, **cuando** se ejecuta la consulta, **entonces** `data.pedido` es `null`, `errors[].extensions.code` es `NOT_FOUND` y HTTP es `200`.
+- **CA-5**. **Dado** un pedido existente y una selección de `Pedido.cliente`, **cuando** consulta un usuario anónimo, **entonces** `data.pedido.cliente` es `null` y el error tiene `extensions.code=UNAUTHENTICATED`; **cuando** consulta un usuario con rol `CLIENTE`, `BARISTA` o `MOZO`, **entonces** el campo es `null` y el error tiene `extensions.code=FORBIDDEN`; **cuando** consulta un `ADMIN`, **entonces** recibe el nombre conservado al crear el pedido, o `null` si no se informó. En los casos sin permiso, el objeto `pedido` y los demás campos públicos seleccionados permanecen disponibles.
 
 ### Casos límite
 
@@ -57,18 +63,18 @@ Como visitante o integrante del personal, quiero que un ID incorrecto o la solic
 - **RF-002**: La proyección pública del pedido permite consultar estado, ítems, total, fecha y mesa. Cada ítem expone el producto asociado, la cantidad y el subtotal guardados para ese pedido.
 - **RF-003**: La relación con mesa es opcional. La ausencia de mesa representa retiro y se devuelve como `null`.
 - **RF-004**: El producto asociado a un ítem histórico se puede consultar aunque ya no esté disponible para nuevas ventas.
-- **RF-005**: El campo `Pedido.cliente` sólo se revela a `ADMIN`; los errores de autorización respetan la nulabilidad y propagación definidas en 001.
-- **RF-006**: Un ID mal formado se rechaza con `BAD_USER_INPUT`. Un ID válido sin pedido correspondiente se devuelve como `null` junto con `NOT_FOUND`.
+- **RF-005**: La raíz `Query.pedido` y sus campos públicos son accesibles sin sesión para todos los roles. `Pedido.cliente` sólo se revela a `ADMIN`; sin sesión el campo es `null` con `UNAUTHENTICATED` y para `CLIENTE`, `BARISTA` y `MOZO` es `null` con `FORBIDDEN`, sin anular el pedido ni sus campos públicos.
+- **RF-006**: Un ID mal formado devuelve `data.pedido: null` con `BAD_USER_INPUT`. Un ID válido sin pedido correspondiente devuelve `data.pedido: null` con `NOT_FOUND`. Ambas son respuestas de ejecución GraphQL con HTTP `200`.
 - **RF-007**: Las relaciones se resuelven según el contrato de lecturas en lote de 001: los resultados mantienen el orden de las claves solicitadas y el estado de loaders y caché no se comparte entre peticiones.
 - **RF-008**: Los errores esperados tienen mensaje en castellano y código estable. Una excepción inesperada se enmascara como `INTERNAL_SERVER_ERROR` con mensaje genérico y sin detalles internos.
 
 ### SDL
 
-Esta funcionalidad **reutiliza el SDL de 001**. No agrega ni modifica tipos, campos ni operaciones. El fragmento relevante, reproducido para facilitar la revisión, es:
+Esta funcionalidad reutiliza los tipos y nulabilidades aprobados en 001. El SDL actual ya define `Mesa`, `ItemPedido` y `Pedido`, pero todavía no define la consulta `pedido` ni el campo `Pedido.cliente`. 006 agrega la consulta raíz; la extensión nullable `Pedido.cliente: String` pertenece al contrato compartido de 001 y debe sincronizarse desde 001/005 en `src/graphql/schema.graphql` antes de implementar 006. El fragmento contractual relevante es:
 
 ```graphql
 type ItemPedido { producto: Producto!, cantidad: Int!, subtotal: Int! }
-type Mesa { id: ID!, numero: Int!, pedidos(estado: EstadoPedido): [Pedido!]! }
+type Mesa { id: ID!, numero: Int! }
 type Pedido {
   id: ID!
   mesa: Mesa
@@ -78,22 +84,21 @@ type Pedido {
   creadoEn: String!
 }
 extend type Pedido { cliente: String }
-
-type Query {
+extend type Query {
   pedido(id: ID!): Pedido
 }
 ```
 
-`Pedido.cliente` corresponde a la extensión propuesta en 001 y permanece nullable para que un rechazo de autorización no elimine los demás datos del pedido. `pedido(id)` mantiene un retorno nullable para representar un ID válido sin resultado. Las relaciones de cola (`Mesa.pedidos`) y la consulta de listas (`pedidos`) no forman parte del alcance de esta operación de seguimiento.
+`Pedido.cliente` permanece nullable; ante un rechazo de autorización, el campo queda nulo y no se anula el objeto `Pedido` ni sus otros campos. `pedido(id)` mantiene un retorno nullable para representar un ID válido sin resultado. Las relaciones de cola (`Mesa.pedidos`) y la consulta de listas (`pedidos`) no forman parte del alcance de esta operación de seguimiento.
 
 ### Errores públicos
 
 | Situación | `extensions.code` | Resultado esperado |
 |---|---|---|
-| ID de pedido con formato inválido | `BAD_USER_INPUT` | Se informa una entrada inválida en castellano. |
+| ID de pedido con formato inválido | `BAD_USER_INPUT` | `data.pedido` es `null`; se informa una entrada inválida en castellano y la respuesta de ejecución usa HTTP `200`. |
 | ID válido sin un pedido correspondiente | `NOT_FOUND` | `data.pedido` es `null`; la respuesta de ejecución usa HTTP `200`. |
-| Selección de `Pedido.cliente` sin sesión | `UNAUTHENTICATED` | El campo protegido queda nulo según la propagación acordada; se conservan los campos públicos. |
-| Selección de `Pedido.cliente` con sesión distinta de `ADMIN` | `FORBIDDEN` | El campo protegido queda nulo según la propagación acordada; se conservan los campos públicos. |
+| Selección de `Pedido.cliente` sin sesión | `UNAUTHENTICATED` | `data.pedido.cliente` es `null`; el objeto y los campos públicos seleccionados se conservan. |
+| Selección de `Pedido.cliente` con rol `CLIENTE`, `BARISTA` o `MOZO` | `FORBIDDEN` | `data.pedido.cliente` es `null`; el objeto y los campos públicos seleccionados se conservan. |
 | Excepción inesperada al consultar el detalle o sus relaciones | `INTERNAL_SERVER_ERROR` | Mensaje genérico en castellano; no se exponen trazas ni datos internos. |
 
 Los errores de validación y autorización que ocurren durante la ejecución GraphQL usan HTTP `200`, de acuerdo con 001. Los rechazos de transporte previos a la ejecución siguen el contrato de 002.
@@ -106,7 +111,12 @@ Los errores de validación y autorización que ocurren durante la ejecución Gra
 - **Mesa**: destino opcional del pedido; `null` representa retiro.
 - **Cliente del pedido**: dato reservado que sólo puede leer un `ADMIN`.
 
-La consulta `pedido` es pública. Las guardias se aplican al campo sensible `Pedido.cliente`: la ausencia de sesión produce `UNAUTHENTICATED` y una sesión sin rol suficiente produce `FORBIDDEN`, conforme a la matriz de 001. La lectura de una mesa no habilita `Mesa.pedidos`, que conserva sus permisos propios.
+| Elemento | Anónimo | `CLIENTE` | `BARISTA` | `MOZO` | `ADMIN` |
+|---|---|---|---|---|---|
+| Raíz `Query.pedido` y campos públicos del pedido | Permitido | Permitido | Permitido | Permitido | Permitido |
+| Campo `Pedido.cliente` | `UNAUTHENTICATED` | `FORBIDDEN` | `FORBIDDEN` | `FORBIDDEN` | Permitido |
+
+La lectura de una mesa no habilita `Mesa.pedidos`, que conserva sus permisos propios.
 
 ## Resultados medibles y decisiones
 
