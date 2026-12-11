@@ -39,7 +39,7 @@ Identificadores `TNNN`, historias **US1–US3** (fase A). Tareas **T12x** etique
 - [ ] T008 [US1] **RED** — `011 CA-2 · items y mesas lotifican con orden de ítems` en `tests/graphql/loaders.test.ts`.
 - [ ] T009 [US1] **RED** — `011 CA-3 · dos contextos no comparten caché` en `tests/graphql/loaders.test.ts`.
 - [ ] T010 [US1] Ejecutar T007–T009; registrar evidencia RED.
-- [ ] T011 [US1] **GREEN** — Ajustar `src/graphql/loaders.ts` según CA-1–CA-3.
+- [ ] T011 [US1] **GREEN** — Ajustar `src/graphql/loaders.ts` según CA-1–CA-3. _Pendiente (sin tests unitarios RED)._
 - [ ] T012 [US1] Ejecutar T007–T009 en verde; commit `feat: corrige loaders sin n+1 (verde)` si aplica.
 
 ---
@@ -52,8 +52,8 @@ Identificadores `TNNN`, historias **US1–US3** (fase A). Tareas **T12x** etique
 - [ ] T014 [US2] **RED** — `011 CA-5 · producto y mesa lotifican con varios ítems` — GREEN.
 - [ ] T015 [US2] **RED** — `011 CA-6 · crearPedido conserva proyección` — cubierto por 005; opcional en GREEN.
 - [x] T016 [US2] **RED** — `npm run test:graphql -- tests/graphql/lecturas-pedidos.resolver.test.ts` → 3 failed (P-13): `Cannot return null for non-nullable field Pedido.items` y `itemsPorPedidoId.load` 0 llamadas. Commit `test: registra lecturas sin n+1 (rojo)`.
-- [ ] T017 [US2] **GREEN** — P-13 y loaders en `src/graphql/resolvers/pedidos.ts`.
-- [ ] T018 [US2] Ejecutar T013–T015 en verde; `npm run typecheck`; commit `feat: implementa resolvers sin n+1 (verde)` si aplica.
+- [x] T017 [US2] **GREEN** — P-13 en `Pedido.items` (`itemsPorPedidoId` si no hay ítems embebidos).
+- [x] T018 [US2] **GREEN** — `npm run test:graphql -- tests/graphql/lecturas-pedidos.resolver.test.ts` → 3 passed. Regresión: `pedidos.resolver`, `validacion`, `service` OK; `pedidos.http` requiere PostgreSQL local (2 fallos por DB, no por P-13). Commit `feat: implementa lecturas sin n+1 (verde)`.
 
 ---
 
