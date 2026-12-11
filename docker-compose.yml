@@ -40,6 +40,89 @@ services:
       timeout: 5s
       retries: 10
 
+  db-migrate:
+    image: postgres:16-alpine
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: "${POSTGRES_PASSWORD:?Configurar POSTGRES_PASSWORD en .env}"
+    volumes:
+      - ./docker/migrations/005-mesas.sql:/migration.sql:ro
+    networks:
+      - red_origen
+    entrypoint: ["psql"]
+    command: ["-X", "-w", "-h", "db", "-U", "postgres", "-d", "origen", "-v", "ON_ERROR_STOP=1", "-f", "/migration.sql"]
+
+  db-test:
+    image: postgres:16-alpine
+    container_name: origen_test_db
+    profiles: ["test"]
+    restart: "no"
+    environment:
+      POSTGRES_DB: origen_graphql_test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?Definí DB_PASSWORD para Docker Compose}"
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=scram-sha-256"
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      ORIGEN_TEST_DB_PASSWORD: "clave-local-solo-para-tests"
+    volumes:
+      - ./docker/initdb/01-esquema.sql:/docker-entrypoint-initdb.d/01-esquema.sql:ro
+      - ./docker/testdb/02-usuario-test.sql:/docker-entrypoint-initdb.d/02-usuario-test.sql:ro
+      - ./docker/testdb/03-fixtures.sql:/docker-entrypoint-initdb.d/03-fixtures.sql:ro
+    tmpfs:
+      - /var/lib/postgresql/data
+    networks:
+      - red_origen
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d origen_graphql_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  db-test-migrate:
+    image: postgres:16-alpine
+    profiles: ["test"]
+    restart: "no"
+    depends_on:
+      db-test:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: "${DB_PASSWORD:?Definí DB_PASSWORD para Docker Compose}"
+    volumes:
+      - ./docker/migrations/005-mesas.sql:/migration.sql:ro
+    networks:
+      - red_origen
+    entrypoint: ["psql"]
+    command: ["-X", "-w", "-h", "db-test", "-U", "postgres", "-d", "origen_graphql_test", "-v", "ON_ERROR_STOP=1", "-f", "/migration.sql"]
+
+  test-runner:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db-test-migrate:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: test
+      DB_HOST: db-test
+      DB_PORT: 5432
+      DB_NAME: origen_graphql_test
+      DB_USER: origen_app
+      DB_PASSWORD: "clave-local-solo-para-tests"
+      ADMIN_PASSWORD: "TestOnly_Admin_2026!"
+      UPLOADS_DIR: /tmp/origen_test_uploads
+      VITEST_FS_MODULE_CACHE: "false"
+    volumes:
+      - ./src:/app/src:ro
+      - ./tests:/app/tests:ro
+      - ./scripts:/app/scripts:ro
+    networks:
+      - red_origen
+    command: ["npm", "test"]
+
   app:
     build:
       context: .
@@ -49,6 +132,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
     environment:
       NODE_ENV: development
       PORT: 3000

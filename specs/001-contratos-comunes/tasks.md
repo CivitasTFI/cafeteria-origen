@@ -10,9 +10,9 @@
 
 ## Fase 1 — Aprobación y base común
 
-- [x] T001 Revisar la spec con el equipo y registrar P-01 a P-08 en el PR documental. [Decisiones revisadas](spec.md#decisiones-del-contrato)
-- [x] T002 [P] Acreditar la línea de base TP4 con las tres verificaciones en datos descartables. Guardar la medición REST del recorrido de pedidos. [Línea de base de 002](../002-endpoint/tasks.md#evidencia-de-ejecución) · [Medición REST](../../REST-VS-GRAPHQL.md#medición-rest-del-1-de-diciembre-de-2026)
-- [x] T003 Definir en la spec 002 cómo integrar el SDL, `package.json`, Codegen y la fábrica de app. Pasar los contratos de sesión, datos y cliente a sus responsables. [Contratos revisados por el equipo](https://github.com/CivitasTFI/cafeteria-origen/pull/11) · [Plan aprobado de 002](../002-endpoint/plan.md)
+- [x] T001 Revisar la spec con el equipo y registrar P-01 a P-08 en el PR documental.
+- [ ] T002 [P] Acreditar la línea de base TP4 con las tres verificaciones en datos descartables. Guardar la medición REST del recorrido de pedidos.
+- [ ] T003 Definir en la spec 002 cómo integrar el SDL, `package.json`, Codegen y la fábrica de app. Pasar los contratos de sesión, datos y cliente a sus responsables.
 
 ## Fase 2 — US1 · Contratos y dominio
 

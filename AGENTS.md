@@ -14,12 +14,21 @@ Este repositorio es la base del TP Final de Programación IV de la UTN FRBB. La 
 
 1. Usar Spec Kit con la integración genérica. Cada funcionalidad y cada falla nueva tiene un directorio `specs/NNN-nombre/` con `spec.md`, `plan.md` y `tasks.md`. Escribir criterios numerados en formato Dado/Cuando/Entonces y documentar SDL, errores, validaciones y riesgos.
 2. Presentar la spec en una PR documental. Otro integrante debe revisarla y aprobarla antes de implementar. Las decisiones abiertas quedan como propuestas en la spec.
-3. **RED.** Escribir antes del código los tests que referencian la spec y sus CA. Ejecutarlos y observar el fallo por el comportamiento pendiente. Un error de configuración, sintaxis o infraestructura invalida la evidencia de RED. Registrar el comando y el resultado observado.
-4. El asunto de cada commit de RED empieza literalmente con `RED:` en mayúsculas. Registrar el commit `RED: test: catalogo GraphQL` antes de implementar. Se pueden agrupar CA relacionados de una misma funcionalidad si todos sus tests están identificados y hay evidencia del rojo correspondiente.
-5. **GREEN.** El asunto de cada commit de GREEN empieza literalmente con `GREEN:` en mayúsculas. Implementar la funcionalidad, volver a ejecutar los mismos tests y las demás pruebas requeridas, y comprobar que pasan antes de registrar `GREEN: feat: implementar catalogo GraphQL`. Mientras falle una prueba requerida, GREEN queda pendiente.
-6. **REFACTOR.** Si hace falta, conservar el comportamiento, volver a ejecutar las pruebas y registrar las mejoras en un commit separado como `refactor: simplificar catalogo GraphQL`. El historial debe mostrar primero la spec aprobada, luego RED, GREEN y el refactor que corresponda.
-7. Está prohibido modificar o debilitar un test para forzar un resultado verde. Si el requisito o el criterio es incorrecto, corregir primero la spec mediante el procedimiento de revisión y en un commit propio. Una eliminación de un test del TP4 necesita justificación en la PR.
+3. Una vez aprobados, registrar la especificación, el plan y las tareas en un commit `spec: <funcionalidad>` antes de iniciar la implementación.
+4. **RED.** Escribir antes del código los tests que referencian la spec y sus CA. Ejecutarlos y observar el fallo por el comportamiento pendiente. Un error de configuración, sintaxis o infraestructura invalida la evidencia de RED. Registrar el comando y el resultado observado. El asunto usa `test: <funcionalidad> (rojo)`; no se antepone `RED:`.
+5. **GREEN.** Implementar la funcionalidad, volver a ejecutar los mismos tests y las demás pruebas requeridas, y comprobar que pasan antes de registrar `feat: <funcionalidad> (verde)`. Mientras falle una prueba requerida, GREEN queda pendiente; no se antepone `GREEN:`.
+6. **REFACTOR.** Si hace falta, conservar el comportamiento, volver a ejecutar las pruebas y registrar la mejora en un commit separado `refactor: <funcionalidad>`. El historial debe mostrar primero `spec`, luego `test (rojo)`, `feat (verde)` y el refactor que corresponda.
+7. Está prohibido modificar o debilitar un test para forzar un resultado verde. Si el requisito o el criterio es incorrecto, corregir primero la spec mediante el procedimiento de revisión y en un commit `spec` propio. Una eliminación de un test del TP4 necesita justificación en la PR.
 8. Si un bloqueo impide demostrar el ciclo, detenerse e informar el comando, el resultado observado y lo que falta. Registrar únicamente evidencia obtenida de las ejecuciones reales.
+
+## Formato de commits
+
+- Usar asuntos en español, en tercera persona del presente, con descripción en minúsculas, menos de 72 caracteres y sin punto final.
+- Los tipos permitidos son `spec`, `test`, `feat`, `fix`, `docs`, `style`, `refactor` y `chore`.
+- Seguir este orden para cada funcionalidad: `spec: <funcionalidad>` para la especificación, el plan y las tareas; `test: <funcionalidad> (rojo)` para los tests que fallan por el comportamiento pendiente; `feat: <funcionalidad> (verde)` para la implementación que los hace pasar; y, si hace falta, `refactor: <funcionalidad>`.
+- Los asuntos RED y GREEN no llevan prefijos `RED:` ni `GREEN:`. Las marcas `(rojo)` y `(verde)` identifican esas fases.
+- Ejemplo para pedidos: `spec: define creación de pedidos`, `test: registra creación de pedidos (rojo)`, `feat: implementa creación de pedidos (verde)` y, si hace falta, `refactor: simplifica creación de pedidos`.
+- Cada commit con asistencia de IA incluye el trailer de coautoría definido en «Atribución de agentes», una sola vez por agente colaborador.
 
 ## Autorización de Git
 

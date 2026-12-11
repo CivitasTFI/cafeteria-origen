@@ -14,6 +14,7 @@ type Query {
 type Mutation {
   crearResena(texto: String!, puntaje: Int!): Resena!
 }
+
 enum TipoProducto { EXPRESO FILTRADO PASTELERIA }
 
 type Variedad {
@@ -43,4 +44,41 @@ extend type Query {
   productos(filtro: FiltroProductos, limit: Int, offset: Int): [Producto!]!
   producto(id: ID!): Producto
   totalProductos(filtro: FiltroProductos): Int!
+}
+
+enum EstadoPedido { PENDIENTE EN_PREPARACION LISTO ENTREGADO CANCELADO }
+
+type Mesa {
+  id: ID!
+  numero: Int!
+}
+
+type ItemPedido {
+  producto: Producto!
+  cantidad: Int!
+  subtotal: Int!
+}
+
+type Pedido {
+  id: ID!
+  mesa: Mesa
+  estado: EstadoPedido!
+  items: [ItemPedido!]!
+  total: Int!
+  creadoEn: String!
+}
+
+input ItemPedidoInput {
+  productoId: ID!
+  cantidad: Int!
+}
+
+input NuevoPedidoInput {
+  mesaId: Int
+  cliente: String
+  items: [ItemPedidoInput!]!
+}
+
+extend type Mutation {
+  crearPedido(input: NuevoPedidoInput!): Pedido!
 }

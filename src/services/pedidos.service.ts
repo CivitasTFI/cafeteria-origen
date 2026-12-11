@@ -1,6 +1,7 @@
 import * as db from '../db';
 import type { PoolClient } from 'pg';
 import { calcularPrecio } from '../catalogo';
+import { ErrorPublicoGraphQL } from '../graphql/errores';
 import type { Pedido, PedidoConItems, PedidoItem, Producto } from '../tipos';
 
 /** Un renglón del pedido, tal como llega en el cuerpo de la petición. */
@@ -14,6 +15,12 @@ export interface NuevoPedido {
   mesa: string;
   cliente: string;
   items: ItemPedido[];
+}
+
+export interface NuevoPedidoGraphQL {
+  mesaId?: number;
+  cliente?: string;
+  items: readonly ItemPedido[];
 }
 
 /** Id tal como llega en la URL (texto) o ya convertido. */
@@ -43,75 +50,108 @@ function validarIdPedido(id: Id): number {
  * Crea un pedido a partir de una lista de items { productoId, cantidad }.
  * Total = suma de calcularPrecio(producto) x cantidad
  */
-export async function crear({ mesa, cliente, items }: NuevoPedido): Promise<PedidoConItems | null> {
-  if (!Array.isArray(items) || items.length > 50 || items.length < 1 || items.some((item) => item == null || !Number.isInteger(item.cantidad) || item.cantidad <= 0 || item.cantidad > 100 )) {
-      throw Object.assign(new Error('Items inválidos'), { status: 400 });
+export async function crear(entrada: NuevoPedido | NuevoPedidoGraphQL): Promise<PedidoConItems | null> {
+  const esGraphQL = 'mesaId' in entrada;
+  const items = entrada.items;
+  const mesaId = esGraphQL ? entrada.mesaId : undefined;
+  const mesaLegada = 'mesa' in entrada ? entrada.mesa : undefined;
+  const cliente = entrada.cliente;
+
+  const cantidadMaxima = esGraphQL ? 20 : 100;
+  const cantidadItemsMaxima = esGraphQL ? 20 : 50;
+  if (!Array.isArray(items) || items.length < 1 || items.length > cantidadItemsMaxima ||
+      items.some(item => item == null || !Number.isInteger(item.cantidad) || item.cantidad < 1 || item.cantidad > cantidadMaxima)) {
+    return rechazarEntrada(esGraphQL, 'Los ítems del pedido no son válidos.');
   }
-  if (typeof mesa !== 'string' || mesa.trim().length < 1 || mesa.trim().length > 10) {
-    throw Object.assign(new Error('Mesa inválida'), { status: 400 });
+  if (esGraphQL && mesaId !== undefined &&
+      (!Number.isInteger(mesaId) || mesaId < 1 || mesaId > 2_147_483_647)) {
+    return rechazarEntrada(true, 'La mesa seleccionada no es válida.');
   }
-  if (typeof cliente !== 'string' || cliente.trim().length < 2 || cliente.trim().length > 40) {
-    throw Object.assign(new Error('Cliente inválido'), { status: 400 });
+  if (!esGraphQL && (typeof mesaLegada !== 'string' || mesaLegada.trim().length < 1 || mesaLegada.trim().length > 10)) {
+    return rechazarEntrada(false, 'Mesa inválida');
+  }
+  if ((!esGraphQL && (typeof cliente !== 'string' || cliente.trim().length < 2 || cliente.trim().length > 40)) ||
+      (esGraphQL && cliente !== undefined && (cliente.trim().length < 2 || cliente.trim().length > 40))) {
+    return rechazarEntrada(esGraphQL, 'El nombre del cliente no es válido.');
   }
 
-  const filas: { productoId: number; cantidad: number; precioUnitario: number }[] = [];
-
+  const filas: { productoId: number; cantidad: number; precioUnitario: number; subtotal: number }[] = [];
   const conexion = await db.pool.connect();
   let pedidoId: number;
 
   try {
     await conexion.query('BEGIN');
+    if (esGraphQL && mesaId !== undefined) {
+      const { rows } = await conexion.query<{ numero: number }>(
+        'SELECT numero FROM mesas WHERE numero = $1', [mesaId],
+      );
+      if (rows.length === 0) return rechazarEntrada(true, 'La mesa seleccionada no existe.');
+    }
+
     for (const item of items) {
-      let productoId: unknown = item.productoId;
-
-      if (typeof productoId === 'string' && /^[0-9]+$/.test(productoId)) {
-        productoId = Number(productoId);
-      }
-      if (
-        typeof productoId !== 'number' ||
-        !Number.isInteger(productoId) ||
-        productoId < 1 ||
-        productoId > 2_147_483_647
-      ) {
-        throw Object.assign(new Error('ID de producto inválido'), { status: 400 });
-      }
+      const productoId = normalizarId(item.productoId);
+      if (productoId === null) return rechazarEntrada(esGraphQL, 'El ID del producto no es válido.');
       const producto = await buscarProducto(conexion, productoId);
-
       if (producto === undefined || !producto.activo) {
-        throw Object.assign(new Error('Producto no encontrado'), { status: 400 });
+        return rechazarEntrada(esGraphQL, esGraphQL ? 'El producto no existe o no está disponible.' : 'Producto no encontrado');
       }
       const precioUnitario = calcularPrecio(producto);
-      filas.push({
-        productoId: producto.id,
-        cantidad: item.cantidad,
-        precioUnitario,
-      });
-    }
-      const total = filas.reduce((acc, f) => acc + f.precioUnitario * f.cantidad,0);
-
-      const { rows } = await conexion.query<Pedido>(
-        `INSERT INTO pedidos (mesa, cliente, estado, total)
-        VALUES ($1, $2, 'abierto', $3)
-        RETURNING *`,
-        [mesa.trim(), cliente.trim(), total]
-      );
-      pedidoId = rows[0].id;
-      for (const fila of filas) {
-        await conexion.query(
-          `INSERT INTO pedido_items (pedido_id, producto_id, cantidad, precio_unitario)
-          VALUES ($1, $2, $3, $4)`,
-          [pedidoId, fila.productoId, fila.cantidad, fila.precioUnitario]
-        );
+      const subtotal = precioUnitario * item.cantidad;
+      if (!Number.isSafeInteger(precioUnitario) || precioUnitario < 0 ||
+          !Number.isSafeInteger(subtotal) || subtotal < 0) {
+        return rechazarEntrada(esGraphQL, 'El importe del pedido no es válido.');
       }
+      filas.push({ productoId: producto.id, cantidad: item.cantidad, precioUnitario, subtotal });
+    }
 
-      await conexion.query('COMMIT');
+    const total = filas.reduce((acumulado, fila) => acumulado + fila.subtotal, 0);
+    if (esGraphQL && (!Number.isSafeInteger(total) || total > 2_147_483_647)) {
+      return rechazarEntrada(true, 'El total del pedido excede el rango permitido.');
+    }
+
+    const resultadoPedido = esGraphQL
+      ? await conexion.query<Pedido>(
+        `INSERT INTO pedidos (mesa, mesa_id, cliente, estado, total)
+         VALUES ($1, $2, $3, 'abierto', $4)
+         RETURNING *`,
+        [mesaId === undefined ? null : String(mesaId), mesaId ?? null, cliente ?? null, total],
+      )
+      : await conexion.query<Pedido>(
+        `INSERT INTO pedidos (mesa, cliente, estado, total)
+         VALUES ($1, $2, 'abierto', $3)
+         RETURNING *`,
+        [mesaLegada?.trim(), cliente?.trim(), total],
+      );
+
+    pedidoId = resultadoPedido.rows[0].id;
+    for (const fila of filas) {
+      await conexion.query(
+        `INSERT INTO pedido_items (pedido_id, producto_id, cantidad, precio_unitario)
+         VALUES ($1, $2, $3, $4)
+         RETURNING *, $5::numeric AS subtotal`,
+        [pedidoId, fila.productoId, fila.cantidad, fila.precioUnitario, fila.subtotal],
+      );
+    }
+
+    await conexion.query('COMMIT');
   } catch (error) {
-      await conexion.query('ROLLBACK');
-      throw error;
+    await conexion.query('ROLLBACK');
+    throw error;
   } finally {
     conexion.release();
   }
   return obtenerConItems(pedidoId);
+}
+
+function normalizarId(id: string | number): number | null {
+  const numero = typeof id === 'string' && /^[0-9]+$/.test(id) ? Number(id) : id;
+  if (typeof numero !== 'number' || !Number.isSafeInteger(numero) || numero < 1 || numero > 2_147_483_647) return null;
+  return numero;
+}
+
+function rechazarEntrada(esGraphQL: boolean, mensaje: string): never {
+  if (esGraphQL) throw new ErrorPublicoGraphQL('BAD_USER_INPUT', mensaje);
+  throw Object.assign(new Error(mensaje), { status: 400 });
 }
 /** Busca un producto por id (helper interno). */
 async function buscarProducto(conexion: PoolClient, productoId: number): Promise<Producto> {
@@ -145,10 +185,11 @@ export async function obtenerConItems(id: Id): Promise<PedidoConItems | null> {
   if (!pedido) return null;
 
   const { rows: items } = await db.query<PedidoItem>(
-    `SELECT pi.*, pr.nombre AS producto_nombre
+    `SELECT pi.*, pi.precio_unitario * pi.cantidad AS subtotal, pr.nombre AS producto_nombre
        FROM pedido_items pi
        JOIN productos pr ON pr.id = pi.producto_id
-      WHERE pi.pedido_id = $1`,
+      WHERE pi.pedido_id = $1
+      ORDER BY pi.id`,
     [pedidoId]
   );
 

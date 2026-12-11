@@ -28,7 +28,7 @@ async function insertar(cliente: PoolClient, cambios: Partial<typeof semilla>): 
 describe.skipIf(puerto === undefined && clave === undefined)('003 · integración PostgreSQL', () => {
   let pool: Pool;
   let cliente: PoolClient;
-  let consultas: MockInstance<typeof import('../../src/db').query>;
+  let consultas: MockInstance<typeof import('../../src/db.js').query>;
   let aplicacion: Awaited<ReturnType<typeof montarAplicacion>>;
   let porNombre: number;
   let porDescripcion: number;

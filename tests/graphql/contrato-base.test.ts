@@ -72,9 +72,8 @@ test('002 CA-6 · Codegen reproduce en una ruta temporal los tipos del SDL ejecu
 
 test('002 CA-6 y 004 CA-4 · compone un único resolver efectivo de Producto.precio', async () => {
   const { validarPrecioProducto } = await import('../../src/catalogo.js');
-  const { componerResolvers } = await import('../../src/graphql/resolvers/index.js');
-  const { resolversCatalogo } = await import('../../src/graphql/resolvers/catalogo.js');
-  const modulos = componerResolvers(readFileSync(rutaSdl, 'utf8'), [resolversCatalogo]);
+  const { componerResolvers, resolversBase } = await import('../../src/graphql/resolvers/index.js');
+  const modulos = componerResolvers(readFileSync(rutaSdl, 'utf8'), resolversBase);
   const precio = modulos.filter(modulo => modulo.Producto && Object.hasOwn(modulo.Producto, 'precio'));
 
   expect(precio).toHaveLength(1);

@@ -17,8 +17,8 @@ import {
 import { montarAplicacion } from './servidor-prueba';
 
 const { listarPaginado, crear } = vi.hoisted(() => ({
-  listarPaginado: vi.fn<(...args: unknown[]) => Promise<Comentario[]>>(),
-  crear: vi.fn<(...args: unknown[]) => Promise<Comentario>>(),
+  listarPaginado: vi.fn<typeof import('../../src/services/comentarios.service').listarPaginado>(),
+  crear: vi.fn<(entrada: { autor: string; texto: string; calificacion: number }) => Promise<Comentario>>(),
 }));
 
 vi.mock('../../src/services/comentarios.service.ts', () => ({
@@ -68,6 +68,7 @@ beforeAll(async () => {
   sembrarSesion(sidSinNombre, {
     id: 43,
     username: 'solo-usuario',
+    nombre: null,
     rol: 'cliente',
   });
   aplicacion = await montarAplicacion();
@@ -77,11 +78,7 @@ beforeEach(() => {
   listarPaginado.mockReset();
   crear.mockReset();
   listarPaginado.mockImplementation(async () => [...filasOrdenadas]);
-  crear.mockImplementation(async (entrada: {
-    autor: string;
-    texto: string;
-    calificacion: number;
-  }) => ({
+  crear.mockImplementation(async entrada => ({
     id: 99,
     autor: entrada.autor,
     texto: entrada.texto,

@@ -2,7 +2,7 @@
 
 **Branch**: `docs/planificacion-tp-final` | **Date**: 2026-12-01 | **Spec**: [spec.md](spec.md)
 
-**Estado** — APROBADA — INTEGRADA EN `develop` como contrato transversal. [Aprobación en PR #11](https://github.com/CivitasTFI/cafeteria-origen/pull/11) · [Aclaración de P-03 en PR #16](https://github.com/CivitasTFI/cafeteria-origen/pull/16).
+**Estado**: Aprobado por el equipo.
 
 ## Resumen
 
@@ -90,4 +90,4 @@ La revisión inicial, el modelo de datos y el recorrido de validación se docume
 
 ## Complejidad y decisiones abiertas
 
-Usar un SDL, un cliente común y los servicios existentes. Los adaptadores de persistencia cubren pruebas, filtros y lecturas de relaciones. Cada responsable detalla la implementación de su spec y registra las mediciones y casos de datos que requieran ajustes. [Decisiones compartidas P-01 a P-08](spec.md#decisiones-del-contrato)
+Usar un SDL, un cliente común y los servicios existentes. Los adaptadores de persistencia cubren pruebas, filtros y lecturas de relaciones. Aplicar los contratos aprobados [P-01 a P-08](spec.md#decisiones-aprobadas). Cada responsable detalla la implementación de su spec y registra las mediciones y casos de datos que requieran ajustes.
