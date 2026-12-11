@@ -54,7 +54,7 @@ El bloque de Homero (F1–F3, V25, V29, V31 y V32) está aprobado, implementado 
 - [ ] Unitarios con Vitest para Zod, transiciones, roles y formateo de errores.
 - [ ] Tests de resolvers con `executeOperation` para éxito, códigos de error y autorización de anónimo, cliente, barista y admin.
 - [ ] Integración HTTP con Supertest para sesión, CSRF, tamaño y batching. Medir el SQL del caso N+1.
-- [ ] `npm test` en verde sin Docker con datos aislados.
+- [ ] `npm test` en verde sin Docker, conectado a PostgreSQL local dedicado a pruebas y con datos aislados. [Instrucciones](../README.md#reproducir-las-pruebas-con-postgresql-local)
 - [ ] `npm run test:seguridad` y `npm run check:security` en verde con cobertura del TP4 y las fallas 25–32.
 - [ ] Dos E2E en verde mediante `npm run test:e2e`, con API real y reset y seed antes de cada test. Un recorrido envía un pedido y otro lo lleva a `LISTO` desde la barra.
 - [ ] Verificar que `resetear` y `sembrar` formen parte sólo del esquema de test.

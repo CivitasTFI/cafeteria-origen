@@ -117,7 +117,7 @@ Cobertura adicional de unidad y servicio:
 - Crear dos contextos de petición para confirmar que los loaders/caché no se comparten.
 - Simular una falla al cargar una relación y comprobar el error enmascarado y la nulabilidad definida por SDL, sin borrar campos públicos no afectados.
 
-Cobertura de resolvers usa `executeOperation`, servicios falsos y el contexto tipado común. Las pruebas HTTP usan Supertest, fábrica de app de 002, PostgreSQL de test y fixtures aisladas; verifican HTTP, `errors[].extensions.code`, datos parciales y ausencia de efectos de escritura. Las mediciones de conteo para 1 y 20 pedidos corresponden a 011 y al CA-9 de 001, no se atribuyen como resultado de rendimiento de esta spec.
+Cobertura de resolvers usa `executeOperation`, servicios falsos y el contexto tipado común. Las pruebas HTTP se ejecutan en el host con Supertest, fábrica de app de 002, PostgreSQL local de test y fixtures aisladas; verifican HTTP, `errors[].extensions.code`, datos parciales y ausencia de efectos de escritura. No dependen de la base ni del runner de pruebas de Docker Compose. Las mediciones de conteo para 1 y 20 pedidos corresponden a 011 y al CA-9 de 001, no se atribuyen como resultado de rendimiento de esta spec.
 
 Al integrar SDL o tipos, ejecutar `npm run codegen` y `npm run typecheck`. Para el ciclo funcional, ejecutar `npm test` sin Docker y confirmar que las suites unitarias, de resolvers, HTTP y regresión REST corren con datos aislados. La cobertura integral de controles y E2E se completa al integrar las specs correspondientes. Registrar comandos y resultados observados por separado para RED y GREEN; no declarar GREEN mientras falle una prueba requerida.
 

@@ -4,6 +4,8 @@
 
 **Entradas** — [Spec 006](spec.md) y [Plan 006](plan.md).
 
+**Entorno de pruebas** — Ejecutar las suites desde el host contra PostgreSQL local dedicado a pruebas, preparado según la [guía del README](../../README.md#reproducir-las-pruebas-con-postgresql-local). No usar Docker Compose como proveedor de la base de pruebas.
+
 **Prerrequisitos** — La spec 006 está aprobada. Antes de implementar, los contratos de 001/002 y la creación de pedidos de 005 deben estar integrados o contar con interfaces aprobadas. Resolver la compatibilidad con la rama `feature/005-crearpedido` sin cambiar de rama como parte de estas tareas.
 
 ## Organización del ciclo
@@ -21,7 +23,7 @@ El trabajo sigue RED → GREEN → REFACTOR opcional: escribir y ejecutar las pr
 
 **Propósito**: preparar datos independientes y confirmar el harness común antes de comenzar los ciclos por historia.
 
-- [X] T003 Crear fixtures aisladas de pedido con mesa, retiro, varios ítems y producto inactivo en `tests/graphql/seguimiento.fixtures.ts`, reutilizando la base de test y sin datos de producción.
+- [X] T003 Crear fixtures aisladas de pedido con mesa, retiro, varios ítems y producto inactivo en `tests/graphql/seguimiento.fixtures.ts`, usando PostgreSQL local dedicado a pruebas y sin datos de producción.
 - [X] T004 Verificar que `tests/graphql/seguimiento.resolver.test.ts` pueda usar `executeOperation` y contexto controlado, y que `tests/graphql/seguimiento.http.test.ts` use Supertest y la fábrica de `src/app.ts`; corregir sólo el harness específico de seguimiento si falta.
 
 **Checkpoint**: no empezar los ciclos de historia hasta tener aprobados los contratos compartidos y disponibles los datos y harness de prueba aislados.
@@ -67,9 +69,10 @@ El trabajo sigue RED → GREEN → REFACTOR opcional: escribir y ejecutar las pr
 - `npx vitest run tests/graphql/seguimiento.validacion.test.ts tests/graphql/seguimiento.service.test.ts tests/graphql/seguimiento.resolver.test.ts tests/graphql/seguimiento.http.test.ts --reporter=dot`: código 0; 16/16 pruebas de 006 pasan.
 - `npm run codegen`: código 0; los tipos generados quedan sincronizados con el SDL.
 - `npm run typecheck`: código 0.
-- `npm run test:docker`: código 0; Vitest pasa 177 pruebas GraphQL y omite 16 por la configuración prevista; las pruebas REST pasan 28/28.
-- `npm run test:seguridad` dentro de Docker: código 0; pasan 69 pruebas GraphQL de seguridad y 29 pruebas REST de seguridad.
-- `npm run check:security`: código 0; cubre 45/45 controles críticos.
+- `npm test`: código 0; pasan 193 pruebas GraphQL en 24 archivos y 28 pruebas REST.
+- `npm run test:seguridad`: código 0; pasan 69 pruebas GraphQL de seguridad en 9 suites y 29 pruebas REST de seguridad.
+- `npm run check:security`: código 0; pasan 45/45 controles críticos.
+- `npm run test:e2e`: código 0; pasan los 2 smoke tests locales de Playwright.
 - REFACTOR: se revisaron los módulos separados de consulta, campos comunes, cliente protegido y validación; no se encontró duplicación que justifique cambios sin añadir nuevos commits ni modificar contratos.
 
 ## Fase 5: GREEN — US1: Implementación de la consulta pública
@@ -78,14 +81,14 @@ El trabajo sigue RED → GREEN → REFACTOR opcional: escribir y ejecutar las pr
 - [X] T018 [P] [US1] Implementar o ampliar los batch loaders de pedido/ítems, producto y mesa en `src/graphql/loaders.ts`; conservar el orden de claves e ítems y permitir cargar productos referenciados por pedidos aunque estén inactivos.
 - [X] T019 [US1] Implementar `Query.pedido` y los resolvers `Pedido.items`, `Pedido.mesa` e `ItemPedido.producto` en `src/graphql/resolvers/pedidos.ts`, consumiendo servicio y loaders comunes y manteniendo `mesa: null` para retiro.
 - [X] T020 [US1] Agregar en `src/graphql/schema.graphql` la firma aprobada `pedido(id: ID!): Pedido` y componer los resolvers en `src/graphql/resolvers/index.ts` sin reemplazar campos ni redefinir contratos compartidos; ejecutar `npm run codegen` y `npm run typecheck` y revisar la salida generada.
-- [X] T021 [US1] Ejecutar nuevamente las pruebas T005–T009 y `npm test`; registrar GREEN de US1 sólo si pasan las comprobaciones requeridas.
+- [X] T021 [US1] Ejecutar nuevamente las pruebas T005–T009 y `npm test` contra PostgreSQL local; registrar GREEN de US1 sólo si pasan las comprobaciones requeridas.
 
 ## Fase 6: GREEN — US2: Errores y autorización
 
 - [X] T022 [P] [US2] Implementar o reutilizar la validación Zod compartida del ID en `src/graphql/validaciones/ids.ts`; normalizar con el mismo formato de 005 y emitir `BAD_USER_INPUT` ante formato inválido.
 - [X] T023 [US2] Mapear en `src/graphql/resolvers/pedidos.ts` la ausencia de fila a `null` más `NOT_FOUND`, y traducir errores esperados con los códigos/mensajes comunes sin exponer detalles internos.
 - [X] T024 [US2] Implementar la guardia de `Pedido.cliente` en `src/graphql/resolvers/pedidos.ts` antes de consultar o revelar el dato; aplicar `UNAUTHENTICATED`/`FORBIDDEN` y la nulabilidad declarada en el SDL sincronizado.
-- [X] T025 [US2] Ejecutar nuevamente las pruebas T010–T016, `npm test` y `npm run typecheck`; registrar GREEN de US2 sólo si pasan las comprobaciones requeridas.
+- [X] T025 [US2] Ejecutar nuevamente las pruebas T010–T016, `npm test` contra PostgreSQL local y `npm run typecheck`; registrar GREEN de US2 sólo si pasan las comprobaciones requeridas.
 
 ## Fase 7: REFACTOR (si corresponde)
 
@@ -96,9 +99,9 @@ El trabajo sigue RED → GREEN → REFACTOR opcional: escribir y ejecutar las pr
 
 **Propósito**: comprobar convivencia con los controles comunes sin atribuir a 006 mediciones de 011.
 
-- [X] T028 Ejecutar `npm test` para unitarios, resolvers, integración HTTP y regresión REST TP4 con datos aislados; registrar resultado, conservando `tests/pedidos.test.ts` sin cambios para forzar compatibilidad.
+- [X] T028 Ejecutar `npm test` desde el host contra PostgreSQL local para unitarios, resolvers, integración HTTP y regresión REST TP4 con datos aislados; registrar resultado, conservando `tests/pedidos.test.ts` sin cambios para forzar compatibilidad.
 - [X] T029 Verificar la operación de seguimiento con la política compartida de producción en `tests/graphql/seguimiento.http.test.ts`: introspección (V25), exceso de alias (V26), profundidad (V27), costo (V28), arreglo de operaciones (V29), sugerencias (V31) y body superior a 100 KiB (V32) deben rechazarse en la capa y con el resultado definidos por 001/002; verificar que los rechazos previos a resolver no acceden al servicio.
-- [X] T030 Ejecutar `npm run check:security` y `npm run test:seguridad` definidos en `package.json`, registrar resultados observados y revisar `tests/seguridad.test.ts` para confirmar que la cobertura TP4 no se haya debilitado.
+- [X] T030 Ejecutar `npm run check:security` desde el host y `npm run test:seguridad` contra PostgreSQL local, registrar resultados y revisar `tests/seguridad.test.ts` para confirmar que la cobertura TP4 no se haya debilitado.
 
 ## Dependencias y orden de ejecución
 

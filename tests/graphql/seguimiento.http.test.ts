@@ -62,7 +62,6 @@ function configurarLecturas() {
 }
 
 beforeAll(async () => {
-  vi.stubEnv('DB_PASSWORD', 'clave-local-solo-para-tests');
   aplicacion = await montarAplicacion();
 });
 
@@ -73,7 +72,6 @@ beforeEach(() => {
 
 afterAll(async () => {
   await aplicacion?.cerrar();
-  vi.unstubAllEnvs();
 });
 
 function consultar(id: string, cookie?: string, conCliente = false) {

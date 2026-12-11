@@ -160,4 +160,4 @@ npm run test:graphql
 
 **Commit GREEN**: `368ae69` (tras RED `2b75d59`, `3629354`).
 
-**Pendiente local**: `npm run test:seguridad` y `npm test` (REST) requieren `DB_PASSWORD` y base en `.env` / Docker; no ejecutados en este entorno sin credenciales.
+**Pendiente de revalidación**: al registrar esta evidencia no se ejecutaron `npm run test:seguridad` ni `npm test` (REST) porque faltaba una base PostgreSQL de pruebas configurada. La [guía vigente](../../README.md#reproducir-las-pruebas-con-postgresql-local) explica cómo preparar PostgreSQL local sin Docker; repetir esos comandos con dicha base y registrar el resultado antes de dar por cerrada la regresión.
