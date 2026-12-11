@@ -1,12 +1,12 @@
 # Tareas 011 — Lecturas sin N+1
 
-**Estado** — BORRADOR — PENDIENTE DE APROBACIÓN EN PR.
+**Estado** — APROBADO
 
 **Entradas** — [spec.md](spec.md) y [plan.md](plan.md).
 
 ## Formato y alcance
 
-Identificadores `TNNN`, historias **US1–US3** (fase A). Tareas **T12x** etiquetadas **`[007]`** — no iniciar hasta que [007](../007-cola/spec.md) esté aprobada e integrada. Ciclo TDD según [AGENTS.md](../../AGENTS.md).
+Identificadores `TNNN`, historias **US1–US3** (fase A). Tareas **T12x** etiquetadas `[007]` — no iniciar hasta que [007](../007-cola/spec.md) esté aprobada e integrada. Ciclo TDD según [AGENTS.md](../../AGENTS.md).
 
 **Fase A** — documentación + implementación tras aprobar spec en PR.  
 **Fase B** — retomar con 007; cierra F10 y 001 CA-9.
