@@ -1,5 +1,7 @@
 import { ApolloServer } from '@apollo/server';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import type { QueryResult } from 'pg';
+import type { QueryResultRow } from 'pg';
 
 import * as db from '../../src/db';
 import { crearLoaders } from '../../src/graphql/loaders';
@@ -75,19 +77,19 @@ async function montarServidorPedidosPrueba() {
 
 describe('011 lecturas sin N+1 — fase A RED', () => {
   beforeEach(() => {
-    vi.spyOn(db, 'query').mockImplementation(async (sql: string, parametros?: unknown[]) => {
+    vi.spyOn(db, 'query').mockImplementation(async (sql: string, parametros?: unknown[]): Promise<QueryResult<QueryResultRow>> => {
       const texto = String(sql);
       if (texto.includes('pedido_items') && texto.includes('ANY')) {
         const ids = (parametros?.[0] as number[]) ?? [];
-        return filasItemsParaPedidos(ids);
+        return { rows: filasItemsParaPedidos(ids).rows, command: 'SELECT', rowCount: 0, oid: 0, fields: [] };
       }
       if (texto.includes('productos') && texto.includes('ANY')) {
-        return { rows: [] };
+        return { rows: [], command: 'SELECT', rowCount: 0, oid: 0, fields: [] };
       }
       if (texto.includes('mesas') && texto.includes('ANY')) {
-        return { rows: [] };
+        return { rows: [], command: 'SELECT', rowCount: 0, oid: 0, fields: [] };
       }
-      return { rows: [] };
+      return { rows: [], command: 'SELECT', rowCount: 0, oid: 0, fields: [] };
     });
   });
 
@@ -104,7 +106,7 @@ describe('011 lecturas sin N+1 — fase A RED', () => {
       );
       if (respuesta.body.kind !== 'single') throw new Error('Se esperaba un resultado único.');
       expect(respuesta.body.singleResult.errors).toBeUndefined();
-      expect(respuesta.body.singleResult.data?.pedidoSinItems.items).toEqual([
+      expect((respuesta.body.singleResult.data as { pedidoSinItems: { items: { cantidad: number; subtotal: number }[] } })?.pedidoSinItems.items).toEqual([
         { cantidad: 2, subtotal: 100 },
       ]);
       const consultasItems = vi.mocked(db.query).mock.calls.filter(([sql]) =>
