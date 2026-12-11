@@ -1,6 +1,6 @@
 # Especificación 025 — Introspección y herramientas de producción
 
-**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
+**Estado** — APROBADA — IMPLEMENTADA — INTEGRADA EN `develop`. [Aprobación en PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13) · [Implementación en PR #17](https://github.com/CivitasTFI/cafeteria-origen/pull/17).
 
 **Referencia** — V25. [Consigna](../../TP_final_GraphQL.pdf) · [CA-10 de 001](../001-contratos-comunes/spec.md#seguridad-y-datos-de-prueba)
 

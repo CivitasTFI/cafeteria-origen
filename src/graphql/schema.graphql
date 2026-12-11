@@ -1,3 +1,84 @@
+type Resena {
+  id: ID!
+  autor: String!
+  texto: String!
+  puntaje: Int!
+  creadaEn: String!
+}
+
 type Query {
   csrfToken: String!
+  resenas(limit: Int = 20, offset: Int = 0): [Resena!]!
+}
+
+type Mutation {
+  crearResena(texto: String!, puntaje: Int!): Resena!
+}
+
+enum TipoProducto { EXPRESO FILTRADO PASTELERIA }
+
+type Variedad {
+  nombre: String!
+  descripcion: String!
+}
+
+type Producto {
+  id: ID!
+  tipo: TipoProducto!
+  nombre: String!
+  tamanio: String
+  gramosCafe: Int
+  variedad: Variedad
+  precio: Int!
+  descripcion: String
+}
+
+input FiltroProductos {
+  tipo: TipoProducto
+  origen: String
+  texto: String
+  precioMax: Int
+}
+
+extend type Query {
+  productos(filtro: FiltroProductos, limit: Int, offset: Int): [Producto!]!
+  producto(id: ID!): Producto
+  totalProductos(filtro: FiltroProductos): Int!
+}
+
+enum EstadoPedido { PENDIENTE EN_PREPARACION LISTO ENTREGADO CANCELADO }
+
+type Mesa {
+  id: ID!
+  numero: Int!
+}
+
+type ItemPedido {
+  producto: Producto!
+  cantidad: Int!
+  subtotal: Int!
+}
+
+type Pedido {
+  id: ID!
+  mesa: Mesa
+  estado: EstadoPedido!
+  items: [ItemPedido!]!
+  total: Int!
+  creadoEn: String!
+}
+
+input ItemPedidoInput {
+  productoId: ID!
+  cantidad: Int!
+}
+
+input NuevoPedidoInput {
+  mesaId: Int
+  cliente: String
+  items: [ItemPedidoInput!]!
+}
+
+extend type Mutation {
+  crearPedido(input: NuevoPedidoInput!): Pedido!
 }

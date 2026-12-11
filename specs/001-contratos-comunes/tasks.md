@@ -1,21 +1,23 @@
 # Tareas 001 — Contratos comunes
 
+**Estado** — APROBADA — INTEGRADA EN `develop` como contrato transversal. [Aprobación en PR #11](https://github.com/CivitasTFI/cafeteria-origen/pull/11) · [Aclaración de P-03 en PR #16](https://github.com/CivitasTFI/cafeteria-origen/pull/16).
+
 **Entradas**: [spec.md](spec.md) y [plan.md](plan.md).
 
-**Prerrequisito**: PR documental y specs de funcionalidad aprobadas.
+**Prerrequisito** — Cada módulo requiere su spec aprobada antes de implementar.
 
 **Formato**: `[ID] [P si puede avanzar en paralelo] [Historia] tarea`. Nombrar los tests con la spec y el CA, por ejemplo `001 CA-3 · valida mesa existente`. Registrar el fallo esperado observado en el commit RED antes de implementar. Ejecutar los mismos tests y las verificaciones exigidas para registrar un commit GREEN separado. Un REFACTOR justificado se prueba y registra después. Se pueden agrupar CA relacionados en el mismo ciclo conforme a [AGENTS.md](../../AGENTS.md).
 
 ## Fase 1 — Aprobación y base común
 
-- [ ] T001 Revisar la spec con el equipo y registrar P-01 a P-08 en el PR documental.
+- [x] T001 Revisar la spec con el equipo y registrar P-01 a P-08 en el PR documental.
 - [ ] T002 [P] Acreditar la línea de base TP4 con las tres verificaciones en datos descartables. Guardar la medición REST del recorrido de pedidos.
 - [ ] T003 Definir en la spec 002 cómo integrar el SDL, `package.json`, Codegen y la fábrica de app. Pasar los contratos de sesión, datos y cliente a sus responsables.
 
 ## Fase 2 — US1 · Contratos y dominio
 
-- [ ] T004 [US1] **Rojo CA-1**. Probar montaje HTTP, métodos, salud, subida y compilación de tipos generados en 002.
-- [ ] T005 [US1] **Verde CA-1**. Componer Express y Apollo, el parser y los servicios de test en la spec 002.
+- [x] T004 [US1] **Rojo CA-1**. Probar montaje HTTP, métodos, salud, subida y compilación de tipos generados en 002.
+- [x] T005 [US1] **Verde CA-1**. Componer Express y Apollo, el parser y los servicios de test en la spec 002. [Pruebas y commits de 002](../002-endpoint/tasks.md#trazabilidad-de-criterios-en-git)
 - [ ] T006 [P] [US1] **Rojo CA-2**. Probar precio de catálogo de $7.360, salida ISO y subtotal de un ítem con precio persistido en 004 y 005.
 - [ ] T007 [US1] **Verde CA-2**. Reusar `calcularPrecio()` y adaptar fechas e importes según P-05.
 - [ ] T008 [US1] **Rojo CA-3**. Probar creación con mesa y para retiro, los límites 1–20, entidades inexistentes y rollback en 005.
@@ -31,8 +33,8 @@
 - [ ] T015 [US2] **Verde CA-6**. Verificar rol en el resolver de campo antes de consultar sus datos.
 - [ ] T016 [P] [US2] **Rojo CA-7**. Probar autor de sesión, límites de texto y puntaje, login uniforme, logout y `yo` en 008–009. En 010, probar roles de `usuarios`, `cambiarRol` y `probarConexion`, prohibición de cambiar el rol propio y resultado booleano de conectividad con un comprobador controlado.
 - [ ] T017 [US2] **Verde CA-7**. Adaptar sesión y resolvers con exposición de datos públicos, Zod y revocación.
-- [ ] T018 [P] [US2] **Rojo CA-8**. Probar formato uniforme para validación y fallo interno, con mensajes en castellano y códigos estables.
-- [ ] T019 [US2] **Verde CA-8**. Reutilizar el mapeador de errores en los resolvers e integrar `formatError`.
+- [x] T018 [P] [US2] **Rojo CA-8**. Probar formato uniforme para validación y fallo interno, con mensajes en castellano y códigos estables.
+- [x] T019 [US2] **Verde CA-8**. Reutilizar el mapeador de errores en los resolvers e integrar `formatError`. [CA-7 de 002 y ciclo `8cd8635` → `335739d`](../002-endpoint/tasks.md#trazabilidad-de-criterios-en-git)
 
 ## Fase 4 — US3 · Rendimiento, seguridad y frontend
 
@@ -61,5 +63,5 @@
 ## Dependencias y verificación de entrega
 
 - La aprobación del contrato precede a las implementaciones. Cada tarea verde requiere observar el rojo correspondiente. Las tareas marcadas con `[P]` pueden avanzar en módulos distintos una vez aprobados sus contratos y specs.
-- Homero cierra transporte, catálogo y precio con su infraestructura y datos aislados. Las pruebas de pedidos y autenticación pueden empezar con tipos y dependencias controladas. El conteo SQL y los E2E cierran cuando estén integrados los módulos que usan.
+- Catálogo y precio aportan evidencia parcial para CA-2, CA-5 y CA-13. V25, V29, V31 y V32 acreditan parte de CA-10. Las pruebas de pedidos y autenticación pueden empezar con tipos y dependencias controladas. El conteo SQL y los E2E cierran cuando estén integrados los módulos que usan. [Evidencia de catálogo](../003-catalogo/tasks.md#evidencia-de-ejecución) · [Evidencia de precio](../004-precio/tasks.md#integración-con-el-catálogo-público) · [Controles integrados](../../docs/PLAN-TP-FINAL.md#integración-del-bloque-de-homero)
 - [ ] T038 Verificar todo en `npm test`, `npm run test:seguridad`, `npm run check:security`, `npm run test:e2e` y `npm run typecheck`. Comprobar Codegen, Compose y la comparativa REST/GraphQL en un entorno de test.

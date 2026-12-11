@@ -317,24 +317,67 @@
 
   /* --------------------------------------------------------------- reseñas */
   var MAX_AUTOR_RESENA = 40;
-  var MAX_TEXTO_RESENA = 280;
+  var MAX_TEXTO_RESENA = 500;
+  var GRAPHQL_URL = '/graphql';
+  var QUERY_LISTAR_RESENAS = [
+    'query ListarResenas($limit: Int, $offset: Int) {',
+    '  resenas(limit: $limit, offset: $offset) {',
+    '    id',
+    '    autor',
+    '    texto',
+    '    puntaje',
+    '    creadaEn',
+    '  }',
+    '}',
+  ].join('\n');
+  var MUTATION_PUBLICAR_RESENA = [
+    'mutation PublicarResena($texto: String!, $puntaje: Int!) {',
+    '  crearResena(texto: $texto, puntaje: $puntaje) {',
+    '    id',
+    '    autor',
+    '    texto',
+    '    puntaje',
+    '    creadaEn',
+    '  }',
+    '}',
+  ].join('\n');
+
+  function graphqlReseñas(cuerpo, opciones) {
+    var cabeceras = { 'Content-Type': 'application/json' };
+    if (opciones && opciones.csrfToken) {
+      cabeceras['X-CSRF-Token'] = opciones.csrfToken;
+    }
+    return fetch(GRAPHQL_URL, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: cabeceras,
+      body: JSON.stringify(cuerpo),
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        return { ok: res.ok, status: res.status, body: data };
+      });
+    });
+  }
 
   function cargarReseñas() {
-    return api('/comentarios').then(function (resp) {
+    return graphqlReseñas({
+      query: QUERY_LISTAR_RESENAS,
+      operationName: 'ListarResenas',
+    }).then(function (resp) {
       var cont = $('#lista-resenas');
-      var comentarios = resp.data.comentarios;
-      if (!resp.ok || !Array.isArray(comentarios) || comentarios.length === 0) {
+      var resenas = resp.body.data && resp.body.data.resenas;
+      if (resp.body.errors || !Array.isArray(resenas) || resenas.length === 0) {
         cont.replaceChildren(elemento('p', 'empty', 'Todavía no hay reseñas. ¡Sé el primero!'));
         return;
       }
 
       var lista = document.createDocumentFragment();
-      comentarios.forEach(function (c) {
-        var autor = typeof c.autor === 'string' ? c.autor.slice(0, MAX_AUTOR_RESENA) : '';
-        var texto = typeof c.texto === 'string' ? c.texto.slice(0, MAX_TEXTO_RESENA) : '';
-        var calificacion = c.calificacion;
-        var estrellas = Number.isInteger(calificacion) && calificacion >= 1 && calificacion <= 5
-          ? '★'.repeat(calificacion)
+      resenas.forEach(function (resena) {
+        var autor = typeof resena.autor === 'string' ? resena.autor.slice(0, MAX_AUTOR_RESENA) : '';
+        var texto = typeof resena.texto === 'string' ? resena.texto.slice(0, MAX_TEXTO_RESENA) : '';
+        var puntaje = resena.puntaje;
+        var estrellas = Number.isInteger(puntaje) && puntaje >= 1 && puntaje <= 5
+          ? '★'.repeat(puntaje)
           : '';
 
         var cabecera = elemento('div', 'review-head');
@@ -361,16 +404,37 @@
     feedback.className = 'form-feedback';
     feedback.textContent = 'Publicando…';
 
-    postJSON('/comentarios', {
-      autor: $('#resena-autor').value,
-      texto: $('#resena-texto').value,
-      calificacion: Number($('#resena-calificacion').value),
-    }).then(function (resp) {
-      if (!resp.ok) {
+    api('/yo', { credentials: 'same-origin', cache: 'no-store' }).then(function (yo) {
+      if (!yo.ok || !yo.data || !yo.data.usuario) {
         feedback.className = 'form-feedback is-error';
-        feedback.textContent = resp.mensaje || ('No se pudo publicar: ' + (resp.data?.error || 'error desconocido'));
+        feedback.textContent = 'Tenés que iniciar sesión para publicar una reseña.';
+        return null;
+      }
+
+      var texto = $('#resena-texto').value;
+      var puntaje = Number($('#resena-calificacion').value);
+      return obtenerCsrf().then(function (contexto) {
+        return graphqlReseñas({
+          query: MUTATION_PUBLICAR_RESENA,
+          operationName: 'PublicarResena',
+          variables: { texto: texto, puntaje: puntaje },
+        }, { csrfToken: contexto.token });
+      });
+    }).then(function (resp) {
+      if (!resp) return;
+
+      if (resp.body.errors && resp.body.errors.length > 0) {
+        feedback.className = 'form-feedback is-error';
+        feedback.textContent = resp.body.errors[0].message || 'No se pudo publicar la reseña.';
         return;
       }
+
+      if (!resp.body.data || !resp.body.data.crearResena) {
+        feedback.className = 'form-feedback is-error';
+        feedback.textContent = MENSAJE_ENVIO_INCIERTO;
+        return;
+      }
+
       feedback.className = 'form-feedback is-ok';
       feedback.textContent = '¡Gracias por tu reseña!';
       formulario.reset();

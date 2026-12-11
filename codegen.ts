@@ -9,6 +9,12 @@ const config: CodegenConfig = {
         contextType: '../contexto#ContextoGraphQL',
         useTypeImports: true,
         defaultScalarType: 'unknown',
+        mappers: {
+          ItemPedido: '../../tipos#PedidoItem',
+          Mesa: '../../tipos#MesaPersistida',
+          Pedido: '../../tipos#PedidoConItems',
+          Producto: '../../tipos#ProductoConPrecio',
+        },
       },
       hooks: {
         // El plugin emite estas firmas de suscripción incluso sin suscripciones en el SDL.

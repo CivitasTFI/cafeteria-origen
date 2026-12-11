@@ -10,10 +10,11 @@
     "codegen": "graphql-codegen --config codegen.ts",
     "typecheck": "tsc --noEmit",
     "test": "npm run test:graphql && npm run test:rest",
+    "test:docker": "docker compose --profile test run --build --rm test-runner npm test",
     "test:graphql": "vitest run",
     "test:rest": "node --import tsx --test --test-concurrency=1 tests/productos.test.ts tests/pedidos.test.ts tests/auth.test.ts tests/reportes.test.ts",
     "test:compose": "node --import tsx --test tests/compose/endpoint.test.ts",
-    "test:seguridad": "npm run test:graphql -- tests/graphql/csrf.test.ts tests/graphql/errores.test.ts tests/graphql/imagenes-rest.test.ts && npm run test:seguridad:rest",
+    "test:seguridad": "npm run test:graphql -- tests/graphql/csrf.test.ts tests/graphql/csrf-caducidad.test.ts tests/graphql/errores.test.ts tests/graphql/imagenes-rest.test.ts tests/graphql/seguridad && npm run test:seguridad:rest",
     "test:seguridad:rest": "node --import tsx --test --test-concurrency=1 tests/seguridad.test.ts tests/seguridad-login.test.ts tests/seguridad-fuerza-bruta.test.ts",
     "test:todo": "npm run test:graphql && node --import tsx --test --test-concurrency=1 \"tests/*.test.ts\"",
     "check:security": "node --import tsx scripts/check-security.ts"
@@ -24,6 +25,7 @@
   "dependencies": {
     "@apollo/server": "4.13.0",
     "bcryptjs": "^2.4.3",
+    "dataloader": "2.2.3",
     "express": "4.22.3",
     "express-rate-limit": "^7.4.0",
     "graphql": "16.14.2",
@@ -44,5 +46,9 @@
     "supertest": "7.3.2",
     "typescript": "^5.7.2",
     "vitest": "5.1.2"
+  },
+  "allowScripts": {
+    "@apollo/protobufjs@1.2.8": true,
+    "esbuild@0.28.2": true
   }
 }

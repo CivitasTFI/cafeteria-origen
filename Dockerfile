@@ -20,13 +20,14 @@ COPY tsconfig.json codegen.ts vitest.config.mts ./
 COPY src ./src
 COPY scripts ./scripts
 COPY tests ./tests
+COPY docker/migrations ./docker/migrations
 
 # Archivos de infraestructura: el checklist de seguridad los revisa también
 # (configuración de Docker, mínimos privilegios en la base de datos).
 COPY docker-compose.yml Dockerfile ./
 
 # Carpeta de archivos subidos. En un volumen nuevo se conservan estos permisos.
-RUN mkdir -p /app/uploads && chown node:node /app/uploads
+RUN mkdir -p /app/uploads && chown node:node /app /app/uploads
 
 USER node
 

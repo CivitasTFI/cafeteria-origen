@@ -30,7 +30,7 @@ GRANT CONNECT ON DATABASE origen TO origen_app;
 GRANT USAGE ON SCHEMA public TO origen_app;
 
 GRANT SELECT, INSERT ON TABLE
-    public.usuarios, public.productos, public.pedidos, public.pedido_items, public.comentarios
+    public.usuarios, public.productos, public.mesas, public.pedidos, public.pedido_items, public.comentarios
     TO origen_app;
 GRANT UPDATE ON TABLE public.usuarios, public.productos, public.pedidos TO origen_app;
 -- Incluye la limpieza de registros de prueba. Los items se borran en cascada.

@@ -1,14 +1,20 @@
 # ☕ Cafetería Origen — TP Final de Programación IV
 
-El [TP Final](TP_final_GraphQL.pdf) migra a GraphQL el catálogo, los pedidos, las reseñas y el panel de una cafetería de especialidad. El código que hoy se puede ejecutar corresponde a la base REST del TP4 de Ciberseguridad. La implementación GraphQL está pendiente.
+El TP Final migra a GraphQL la API de una cafetería de especialidad. [Consigna](TP_final_GraphQL.pdf)
 
-El [plan general](docs/PLAN-TP-FINAL.md) y los [contratos comunes 001](specs/001-contratos-comunes/spec.md) reúnen las propuestas para la primera PR. Las otras 18 especificaciones son borradores que requieren aprobación antes de implementar cada funcionalidad.
+## Estado de la migración
+
+Las specs **002, 003, 004, 025, 029, 031 y 032** están aprobadas, implementadas e integradas en `develop`. `POST /graphql` sirve el catálogo público y los precios con los controles de introspección, batching, sugerencias de validación y tamaño del cuerpo. Salud y subida de imágenes conservan sus rutas REST. [PRs y evidencia de integración](docs/PLAN-TP-FINAL.md#integración-del-bloque-de-homero)
+
+Las demás operaciones GraphQL avanzan por módulo. El sitio y el panel siguen usando la API REST mientras se prepara su migración y la nueva pantalla de barra. El equipo usa Spec Kit para definir y revisar los contratos de cada módulo. [Plan general](docs/PLAN-TP-FINAL.md) · [Contrato transversal 001 aprobado](specs/001-contratos-comunes/spec.md)
+
+Para la entrega quedan pendientes la validación integral de la API y de seguridad, los dos recorridos E2E y la documentación final, incluida la comparación REST–GraphQL con DevTools. [Checklist de entregables](docs/ENTREGABLES.md)
 
 ---
 
-## 1. Levantar la base REST del TP4
+## 1. Levantar Cafetería Origen en desarrollo
 
-Para iniciar, necesitás **Docker Desktop** en ejecución (o Docker Engine con Compose v2) y un puerto HTTP local disponible. Ejecutá los comandos desde la raíz del repositorio.
+Para iniciar, necesitás **Docker Desktop** en ejecución o Docker Engine con el complemento `docker compose`, además de un puerto HTTP local disponible. Ejecutá los comandos desde la raíz del repositorio.
 
 1. Si todavía no existe `.env`, copiá `.env.example` a `.env`.
 2. Completá `POSTGRES_PASSWORD` para administrar PostgreSQL, `DB_PASSWORD` para el rol de aplicación `origen_app` y `ADMIN_PASSWORD` para entrar al panel como `admin`. Usá valores privados, aleatorios y distintos. El administrador inicial necesita al menos 12 caracteres y como máximo 72 bytes UTF-8.
@@ -24,7 +30,8 @@ docker compose ps
 |---|---|
 | Sitio web | http://localhost:8080 |
 | Panel de administración | http://localhost:8080/admin.html |
-| API | http://localhost:8080/api |
+| GraphQL | `POST http://localhost:8080/graphql` |
+| API REST | http://localhost:8080/api |
 | Healthcheck | http://localhost:8080/api/salud |
 
 Compose publica HTTP en `127.0.0.1` y mantiene PostgreSQL sin puerto publicado. En un **volumen nuevo**, PostgreSQL crea el esquema y el rol `origen_app` con autenticación SCRAM-SHA-256 y permisos limitados. La aplicación usa ese rol y carga el catálogo y los usuarios iniciales. Abrí el catálogo y probá el login para comprobar que la carga terminó.
@@ -39,6 +46,8 @@ docker compose stop
 ```
 
 En desarrollo, `src`, `tests` y `scripts` se montan desde el checkout. Usá `docker compose restart app` tras editar código y `docker compose up -d --build` si cambian la imagen o sus dependencias. `docker compose down` retira los contenedores y la red y conserva los volúmenes.
+
+El Compose del repositorio fija `NODE_ENV=development` y publica sólo en loopback. El perfil local admite introspección por POST y conserva los diagnósticos de validación. Con `NODE_ENV=production` el servidor rechaza la introspección, usa mensajes públicos genéricos para validación y selección de operación, y marca `sid` y `csrf_ctx` como `Secure`. Para usar ese perfil desde un navegador, configurá HTTPS y el `APP_ORIGIN` exacto. La página interactiva de Apollo está deshabilitada en ambos perfiles.
 
 ### Verificar
 
@@ -63,6 +72,43 @@ npm run typecheck
 npm run test:graphql
 ```
 
+`POST /graphql` expone `productos(filtro, limit, offset)`, `producto(id)` y `totalProductos(filtro)` sin sesión. Las lecturas muestran sólo productos activos. `producto` devuelve `null` para un ID válido que no existe o está inactivo. Los filtros por `tipo`, `origen`, `texto` y `precioMax` se combinan antes de paginar. `limit` vale 20 por defecto y admite hasta 50. `totalProductos` cuenta todas las coincidencias y `precioMax` usa el mismo importe validado que `Producto.precio: Int!`. [SDL](src/graphql/schema.graphql) · [Contrato de catálogo](specs/003-catalogo/spec.md) · [Integración de precio](specs/004-precio/tasks.md#integración-con-el-catálogo-público).
+
+Enviá el documento como `query` y los valores como `variables` en el objeto JSON. Para obtener una página y su total, usá `Carta`.
+
+```graphql
+query Carta($filtro: FiltroProductos, $limit: Int, $offset: Int) {
+  productos(filtro: $filtro, limit: $limit, offset: $offset) { id nombre tipo precio }
+  totalProductos(filtro: $filtro)
+}
+```
+
+```json
+{"filtro":{"tipo":"EXPRESO","origen":"Colombia","precioMax":7360},"limit":20,"offset":0}
+```
+
+Para el detalle, pasá en `variables.id` uno de los IDs que devolvió `Carta`.
+
+```graphql
+query Detalle($id: ID!) {
+  producto(id: $id) { id nombre descripcion precio variedad { nombre descripcion } }
+}
+```
+
+```json
+{"id":"5"}
+```
+
+### Reproducir las pruebas con PostgreSQL
+
+1. Prepará un clúster PostgreSQL 16 descartable en `127.0.0.1`, con un puerto propio. Para la integración GraphQL creá `origen_catalogo_test` con el rol propietario. Ejecutá `docker/initdb/01-esquema.sql` sobre esa base.
+2. Con `DB_PASSWORD` configurada para el rol de prueba, ejecutá `docker/initdb/02-usuario-aplicacion.sql` con el propietario. Para `origen_catalogo_test`, reemplazá `ON DATABASE origen` por `ON DATABASE origen_catalogo_test` en una copia del script. Este paso crea `origen_app` y le asigna permisos restringidos.
+3. Configurá `ORIGEN_CATALOGO_TEST_PORT` y `ORIGEN_CATALOGO_TEST_PASSWORD` con el puerto y la contraseña de `origen_app`. Si las dos variables están ausentes, `npm test` omite la integración. Una configuración incompleta falla al iniciar esa suite. La fixture revierte las filas insertadas y las secuencias de ID siguen avanzando.
+
+```bash
+npm run test:graphql -- tests/graphql/catalogo.test.ts tests/graphql/catalogo-postgres.test.ts tests/graphql/precio.test.ts
+```
+
 `npm test` y `npm run test:seguridad` también ejecutan las suites REST. Para correrlas sin Docker, usá una instancia PostgreSQL 16 descartable en loopback con la base `origen`. Ejecutá `docker/initdb/01-esquema.sql` y `docker/initdb/02-usuario-aplicacion.sql` en ese orden con el rol propietario. El segundo script usa la variable `DB_PASSWORD` para configurar el rol restringido `origen_app`.
 
 Configurá `DB_HOST=127.0.0.1`, el `DB_PORT` de la instancia de prueba, `DB_NAME=origen`, `DB_USER=origen_app`, `DB_PASSWORD`, `ADMIN_PASSWORD` y un `UPLOADS_DIR` temporal.
@@ -73,7 +119,7 @@ npm run test:seguridad
 npm run check:security
 ```
 
-`npm run test:compose` verifica el lockfile y el arranque en un proyecto Compose temporal con Docker local. El historial de pruebas está en las [tareas de 002](specs/002-endpoint/tasks.md).
+`npm run test:compose` verifica el lockfile y el arranque en proyectos temporales con Docker local. Revisá `docker compose version`. La prueba usa una versión de Compose que entienda `!override` y `!reset` y arranca con un puerto libre en loopback. `npm run test:graphql -- tests/graphql/contrato-base.test.ts` genera los tipos en un directorio temporal y los compara con la copia del checkout. [Evidencia de ejecución](specs/002-endpoint/tasks.md)
 
 ---
 
@@ -98,6 +144,7 @@ cafeteria-origen/
 │   ├── app.ts                  # Express, middlewares, rutas
 │   ├── config.ts               # configuración por variables de entorno
 │   ├── db.ts                   # pool de PostgreSQL
+│   ├── graphql/                # SDL, transporte, resolvers y tipos generados
 │   ├── catalogo.ts             # catálogo y cálculo de precios
 │   ├── inicializar.ts          # carga inicial de datos
 │   ├── tipos.ts                # tipos compartidos (filas de la base, sesión)
@@ -156,4 +203,4 @@ El catálogo son **20 productos**: 9 espressos + 9 filtrados + 2 de pastelería.
 - [Constitución del proyecto](.specify/memory/constitution.md).
 - [Checklist de entregables y evidencias](docs/ENTREGABLES.md).
 
-El README de GraphQL se completará después de verificar la implementación.
+El SDL versionado documenta las operaciones habilitadas. El video y las sesiones exportadas corresponden a la entrega final.

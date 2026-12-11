@@ -5,9 +5,11 @@ import config from '../config';
 import { leerCookies, obtenerSesion } from './sesion';
 
 const TTL_MS = 8 * 60 * 60 * 1000;
+const INTERVALO_LIMPIEZA_MS = 60_000;
 const COOKIE_CTX = 'csrf_ctx';
 
 const tokens = new Map<string, { token: string; expiraEn: number }>();
+let limpieza: NodeJS.Timeout | undefined;
 
 function generarToken(): string {
   return crypto.randomBytes(32).toString('hex');
@@ -47,6 +49,18 @@ function asegurarClave(req: Pick<Request, 'headers'>, res: Pick<Response, 'cooki
 
 function guardarToken(clave: string, token: string): void {
   tokens.set(clave, { token, expiraEn: Date.now() + TTL_MS });
+  limpieza ??= setInterval(retirarTokensCaducados, INTERVALO_LIMPIEZA_MS).unref();
+}
+
+function retirarTokensCaducados(): void {
+  const ahora = Date.now();
+  for (const [clave, { expiraEn }] of tokens) {
+    if (expiraEn <= ahora) tokens.delete(clave);
+  }
+  if (tokens.size === 0) {
+    clearInterval(limpieza);
+    limpieza = undefined;
+  }
 }
 
 function leerTokenAlmacenado(clave: string): string | undefined {

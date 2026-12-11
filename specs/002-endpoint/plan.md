@@ -1,6 +1,6 @@
 # Plan 002 — Endpoint y transporte GraphQL
 
-**Estado** — APROBADO en la [PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13).
+**Estado** — APROBADA — IMPLEMENTADA — INTEGRADA EN `develop`. [Aprobación en PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13) · [Infraestructura en PR #15](https://github.com/CivitasTFI/cafeteria-origen/pull/15) · [Cierre de CA-2 y correcciones en PR #17](https://github.com/CivitasTFI/cafeteria-origen/pull/17).
 
 **Entradas** — [Spec 002](spec.md) · [Plan 001](../001-contratos-comunes/plan.md) · [Plan general](../../docs/PLAN-TP-FINAL.md)
 
