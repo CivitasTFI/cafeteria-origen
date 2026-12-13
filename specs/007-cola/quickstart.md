@@ -50,7 +50,7 @@ Ejecutar los comandos desde la raíz del repositorio en PowerShell:
 
 5. Medir lecturas por lote por HTTP sobre bases locales aisladas con fixtures de 1 y 20 pedidos. El resultado debe conservar contenido y orden, y no introducir una consulta por cada pedido, ítem, producto o mesa. Registrar los conteos de SQL observados como evidencia para 001 CA-9/011.
 
-6. Ejecutar el smoke test Playwright desde el host con `npm run test:e2e`. El servidor usa únicamente `origen_e2e_test`. La configuración actual comprueba que carguen la página principal y el healthcheck; los recorridos de compra y de preparación de la barra siguen pendientes de sus implementaciones funcionales.
+6. Ejecutar Playwright desde el host con `npm run test:e2e`. El servidor de pruebas carga el SDL de producción más `tests/e2e/schema.graphql`, que contiene sólo las mutaciones de fixtures; valida `NODE_ENV=test`, `DB_NAME=origen_e2e_test` y `DB_HOST=127.0.0.1` antes de iniciar. El recorrido `tests/e2e/barra.spec.ts` reinicia y siembra sus datos por GraphQL, inicia sesión como barista por la interfaz y comprueba el estado final del pedido. En el estado actual, ese recorrido falla porque la pantalla `/barra.html` y las operaciones de cola todavía no están implementadas; las pruebas smoke de página principal y healthcheck deben pasar. El checkout E2E queda fuera de 007 y se asignará a la funcionalidad responsable.
 
 ## Verificaciones manuales del navegador
 

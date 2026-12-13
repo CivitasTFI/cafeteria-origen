@@ -8,7 +8,7 @@ Las specs **002, 003, 004, 025, 029, 031 y 032** están aprobadas, implementadas
 
 Las demás operaciones GraphQL avanzan por módulo. El sitio y el panel siguen usando la API REST mientras se prepara su migración y la nueva pantalla de barra. El equipo usa Spec Kit para definir y revisar los contratos de cada módulo. [Plan general](docs/PLAN-TP-FINAL.md) · [Contrato transversal 001 aprobado](specs/001-contratos-comunes/spec.md)
 
-Para la entrega quedan pendientes la validación integral de la API y de seguridad, los dos recorridos E2E y la documentación final, incluida la comparación REST–GraphQL con DevTools. [Checklist de entregables](docs/ENTREGABLES.md)
+Para la entrega quedan pendientes la validación integral de la API y de seguridad, que pasen los recorridos E2E y la documentación final, incluida la comparación REST–GraphQL con DevTools. El E2E de barra ya está definido; checkout y la implementación GraphQL/UI de 007 siguen pendientes. [Checklist de entregables](docs/ENTREGABLES.md)
 
 ---
 
@@ -121,7 +121,7 @@ npm run test:e2e
 
 Los comandos de pruebas cargan `.env.test.local` automáticamente usando el soporte de Node.js. `npm test` apunta a `origen_test`; la integración PostgreSQL del catálogo apunta a `origen_catalogo_test`. Playwright inicia la app en loopback y la conecta exclusivamente a `origen_e2e_test`. La variable `E2E_ADMIN_PASSWORD` del archivo local sólo configura la cuenta descartable de esa base E2E.
 
-La suite E2E inicial actual es un smoke test del sitio y del healthcheck. No reemplaza los recorridos de compra o de la barra, que requieren las funcionalidades correspondientes. Los informes se generan en `playwright-report/` y los artefactos de fallo en `test-results/`; ambos directorios están ignorados por Git. Instalá Chromium una vez para la versión fijada de Playwright:
+La suite E2E comprueba la página principal, el healthcheck y el recorrido de preparación de un pedido por un barista. Este último todavía falla hasta que se implemente e integre la pantalla y las operaciones de cola de 007; el recorrido de checkout se asignará a su funcionalidad responsable. El servidor E2E se ejecuta en loopback, usa sólo `origen_e2e_test` y agrega `resetearE2E`/`sembrarPedidoBarraE2E` únicamente a su SDL de pruebas. Los informes se generan en `playwright-report/` y los artefactos de fallo en `test-results/`; ambos directorios están ignorados por Git. Instalá Chromium una vez para la versión fijada de Playwright:
 
 ```powershell
 npx playwright install chromium
@@ -174,6 +174,10 @@ cafeteria-origen/
 │   ├── seguridad.test.ts            # batería de seguridad (npm run test:seguridad)
 │   ├── seguridad-login.test.ts      # (aislada: usa el rate limiter)
 │   ├── seguridad-fuerza-bruta.test.ts
+│   ├── e2e/                          # Playwright y servidor exclusivo de pruebas
+│   │   ├── servidor.ts
+│   │   ├── schema.graphql
+│   │   └── barra.spec.ts
 │   └── postgres/                     # permisos y fixtures de bases locales de test
 └── scripts/check-security.ts   # checklist de seguridad (npm run check:security)
 ```

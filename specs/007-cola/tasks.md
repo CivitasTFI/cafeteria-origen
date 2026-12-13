@@ -21,13 +21,15 @@
 - [x] T004 Preparar las bases PostgreSQL locales `origen_test`, `origen_catalogo_test` y `origen_e2e_test` separadas de la base de desarrollo; aplicar esquema, migración y permisos.
 - [x] T005 Ejecutar la configuración local de Playwright y comprobar que el servidor E2E usa `origen_e2e_test` sin exponerla al servidor de desarrollo.
 
-**Avance de infraestructura** — `@playwright/test` 1.66.0 y Chromium están instalados; las bases de pruebas locales se prepararon y la configuración E2E usa `origen_e2e_test`. `npm run test:e2e` pasó el 2026-12-11: 2 smoke tests en Chromium (página principal y healthcheck). Los recorridos funcionales de compra y barra siguen pendientes de sus implementaciones.
+**Avance de infraestructura** — `@playwright/test` 1.66.0 y Chromium están instalados; las bases de pruebas locales se prepararon y el servidor E2E usa `origen_e2e_test`, enlazado sólo a loopback. `tests/e2e/schema.graphql` agrega las mutaciones de fixtures únicamente al servidor de pruebas. El recorrido de barra reinicia y siembra la base antes de iniciar sesión como barista.
+
+**Validación del harness** — `npm run typecheck`: código 0. `npm run test:e2e`: los dos smoke tests pasan; el E2E de barra falla como RED esperado porque todavía no existe `/barra.html`.
 
 ## Fase 2: Base de pruebas E2E
 
 **Propósito**: proporcionar un servidor real y fixtures reiniciables exclusivos del entorno E2E antes de escribir los recorridos de usuario.
 
-- [ ] T006 Crear `tests/e2e/servidor.ts` y `tests/e2e/schema.graphql` para servir los recursos reales y componer los resolvers de negocio contra `origen_e2e_test`; agregar `resetear` y `sembrar` sólo a este SDL de test y garantizar su ejecución antes de cada test.
+- [x] T006 Crear `tests/e2e/servidor.ts` y `tests/e2e/schema.graphql` para servir los recursos reales y componer los resolvers de negocio contra `origen_e2e_test`; agregar `resetear` y `sembrar` sólo a este SDL de test y garantizar su ejecución antes de cada test.
 
 ## Fase 3: RED — US1 Consultar y preparar pedidos en la barra (P1, MVP)
 
@@ -41,7 +43,8 @@
 - [ ] T010 [P] [US1] Agregar «V30 rechaza acceso anidado a cola sin consultar datos protegidos» para CA-2 en `tests/graphql/seguridad/cola-permisos.test.ts`, incluyendo `Pedido.cliente` y las raíces/relaciones protegidas.
 - [ ] T011 [US1] Agregar «barra muestra carga, vacío por columna y conserva la última cola ante error» para CA-3 y CA-8 en `tests/graphql/cola-ui.test.ts`; verificar error inicial, refresco, mensajes como texto y documentos GraphQL estáticos que envían valores sólo en `variables`.
 - [ ] T012 [US1] Agregar «transición de preparación es autorizada, atómica y no mueve la fila antes de confirmar» para CA-4 y CA-6 en `tests/graphql/cola.service.test.ts`, `tests/graphql/cola.resolver.test.ts` y `tests/graphql/cola-ui.test.ts`.
-- [ ] T013 [P] [US1] Agregar «barista prepara un pedido sembrado hasta LISTO» para CA-3 y CA-4 en `tests/e2e/barra.spec.ts`; reiniciar y sembrar los datos antes del test usando `tests/e2e/servidor.ts`. El E2E de checkout desde el sitio queda fuera de 007; el plan general lo requiere, pero debe asignarse explícitamente en la feature que el equipo designe como responsable.
+- [x] T013 [P] [US1] Agregar «barista prepara un pedido sembrado hasta LISTO» para CA-3 y CA-4 en `tests/e2e/barra.spec.ts`; reiniciar y sembrar los datos antes del test usando `tests/e2e/servidor.ts`. El E2E de checkout desde el sitio queda fuera de 007; el plan general lo requiere, pero debe asignarse explícitamente en la feature que el equipo designe como responsable.
+- Evidencia RED observada el 2026-12-11: `npm run test:e2e -- --grep "barista prepara un pedido sembrado hasta LISTO"` inicia el servidor, reinicia y siembra fixtures y autentica al barista; falla al no encontrar el encabezado de `/barra.html`, que aún no existe. La ejecución completa `npm run test:e2e` devuelve 2 smoke tests aprobados y este mismo fallo esperado. No es un fallo de configuración.
 - [ ] T014 [US1] Ejecutar los tests RED de T007–T013, registrar los fallos causados por comportamiento pendiente y el comando real; un fallo de configuración no acredita RED. Crear el commit RED sólo con autorización expresa.
 
 ## Fase 4: RED — US2 Consultar pedidos y registrar transiciones administrativas (P1)

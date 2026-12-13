@@ -12,6 +12,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
   outputDir: 'test-results',
+  workers: 1,
   use: {
     baseURL,
     trace: 'retain-on-failure',
@@ -24,7 +25,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run start',
+    command: 'node --import tsx tests/e2e/servidor.ts',
     url: `${baseURL}/api/salud`,
     reuseExistingServer: false,
     timeout: 120_000,
