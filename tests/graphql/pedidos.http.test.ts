@@ -11,14 +11,12 @@ const pedidoValido = { items: [{ productoId: '12', cantidad: 1 }] };
 let aplicacion: Awaited<ReturnType<typeof import('./servidor-prueba.js')['montarAplicacion']>> | undefined;
 
 beforeAll(async () => {
-  vi.stubEnv('DB_PASSWORD', 'clave-local-solo-para-tests');
   const harness = await import('./servidor-prueba.js');
   aplicacion = await harness.montarAplicacion();
 });
 
 afterAll(async () => {
   await aplicacion?.cerrar();
-  vi.unstubAllEnvs();
 });
 
 async function agenteConToken(app: NonNullable<typeof aplicacion> = aplicacion!) {

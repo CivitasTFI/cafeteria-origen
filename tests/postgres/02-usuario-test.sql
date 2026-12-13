@@ -18,7 +18,8 @@ ALTER ROLE origen_app
     PASSWORD :'test_password';
 \unset test_password
 
-GRANT CONNECT ON DATABASE origen_graphql_test TO origen_app;
+SELECT format('GRANT CONNECT ON DATABASE %I TO origen_app', current_database())
+\gexec
 GRANT USAGE ON SCHEMA public TO origen_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO origen_app;
 GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO origen_app;

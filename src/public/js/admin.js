@@ -297,23 +297,145 @@
     });
   }
 
+  var OPERACION_PEDIDOS_LISTOS = {
+    operationName: 'PedidosListosParaEntrega',
+    query: [
+      'query PedidosListosParaEntrega($limit: Int!, $offset: Int!) {',
+      '  pedidos(estado: LISTO, limit: $limit, offset: $offset) {',
+      '    id estado creadoEn',
+      '    mesa { numero }',
+      '    items { cantidad producto { nombre } }',
+      '  }',
+      '}',
+    ].join('\n'),
+  };
+
+  var OPERACION_ENTREGAR_PEDIDO = {
+    operationName: 'EntregarPedido',
+    query: [
+      'mutation EntregarPedido($id: ID!) {',
+      '  cambiarEstadoPedido(id: $id, estado: ENTREGADO) { id estado }',
+      '}',
+    ].join('\n'),
+  };
+
+  function mensajeErrorGraphQL(error) {
+    var codigo = error && error.extensions && error.extensions.code;
+    if (codigo === 'UNAUTHENTICATED') return 'Tenés que iniciar sesión.';
+    if (codigo === 'FORBIDDEN') return 'No tenés permiso para realizar esta acción.';
+    if (codigo === 'BAD_USER_INPUT') return error.message || 'Los datos enviados no son válidos.';
+    if (codigo === 'NOT_FOUND') return 'El pedido no existe.';
+    if (codigo === 'TOO_MANY_REQUESTS') return 'Demasiadas peticiones. Esperá un momento antes de volver a intentar.';
+    return 'No se pudo completar la operación. Intentá nuevamente.';
+  }
+
+  function mostrarPedidosListos(tabla, filas) {
+    if (!tabla) return;
+    var cuerpo = prepararTabla(tabla, ['#', 'Mesa', 'Ítems', 'Estado', 'Fecha', 'Acción']);
+    if (!filas || !filas.length) {
+      cuerpo.insertRow().append(nodoTexto('td', 'No hay pedidos listos para entrega.', 'muted'));
+      return;
+    }
+
+    filas.forEach(function (p) {
+      var fila = cuerpo.insertRow();
+      var itemsTexto = (p.items || []).map(function (item) {
+        return item.cantidad + '×' + (item.producto && item.producto.nombre ? item.producto.nombre : 'Producto');
+      }).join(', ');
+      fila.append(
+        nodoTexto('td', p.id),
+        nodoTexto('td', p.mesa && p.mesa.numero != null ? p.mesa.numero : 'Retiro'),
+        nodoTexto('td', itemsTexto)
+      );
+      fila.insertCell().append(nodoTexto('span', p.estado, 'badge badge-listo'));
+      fila.append(nodoTexto('td', new Date(p.creadoEn).toLocaleString('es-AR')));
+      var boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = 'btn btn-primary btn-sm btn-entregar';
+      boton.textContent = 'Marcar entregado';
+      boton.dataset.pedido = p.id != null ? String(p.id) : '';
+      fila.insertCell().append(boton);
+    });
+  }
+
   function cargarPedidos() {
+    var contexto = usuario;
+    var caja = $('#pedidos-feedback');
+    if (!window.GraphQLClient) return;
+
+    window.GraphQLClient.consultar(OPERACION_PEDIDOS_LISTOS, { limit: 20, offset: 0 }).then(function (resp) {
+      if (usuario !== contexto) return;
+      if (resp.body && resp.body.errors && resp.body.errors.length > 0) {
+        var error = resp.body.errors[0];
+        if (error && error.extensions && error.extensions.code === 'UNAUTHENTICATED') {
+          volverAlLogin('Tu sesión expiró. Volvé a iniciar sesión.', false);
+          return;
+        }
+        if (caja) feedback(caja, mensajeErrorGraphQL(error), false);
+        return;
+      }
+      if (!resp.ok || !resp.body || !resp.body.data || !Array.isArray(resp.body.data.pedidos)) {
+        if (caja) feedback(caja, 'No se pudieron cargar los pedidos listos.', false);
+        return;
+      }
+      if (caja) {
+        caja.className = 'form-feedback';
+        caja.textContent = '';
+      }
+      mostrarPedidosListos($('#tabla-pedidos'), resp.body.data.pedidos);
+    }).catch(function () {
+      if (usuario !== contexto) return;
+      if (caja) feedback(caja, 'Error de conexión al consultar pedidos listos.', false);
+    });
+
     leerPanel('/pedidos', function (resp) {
       var pedidos = resp.data.pedidos || [];
-      mostrarPedidos($('#tabla-pedidos'), pedidos, true);
       mostrarPedidos($('#tabla-ultimos'), pedidos.slice(0, 5), false);
     });
   }
 
   function cambiarEstado(evento) {
-    var select = evento.target.closest('.sel-estado');
-    if (!select) return;
-    var id = select.getAttribute('data-pedido');
-    escribirPanel('PATCH', '/pedidos/' + id + '/estado', { estado: select.value }, function (resp) {
-      if (!resp.ok) {
-        alert('No se pudo cambiar el estado: ' + (resp.data.error || 'error'));
+    var boton = evento.target.closest('.btn-entregar');
+    if (!boton || boton.disabled || !window.GraphQLClient) return;
+    var contexto = usuario;
+    var id = boton.getAttribute('data-pedido');
+    var caja = $('#pedidos-feedback');
+    boton.disabled = true;
+
+    obtenerCsrf(contexto).then(function (csrf) {
+      if (!csrf.ok || usuario !== contexto) {
+        if (caja) feedback(caja, (csrf.data && csrf.data.error) || 'No se pudo obtener el token de seguridad.', false);
+        boton.disabled = false;
+        return;
       }
-      cargarPedidos();
+      return window.GraphQLClient.consultar(
+        OPERACION_ENTREGAR_PEDIDO,
+        { id: id },
+        { csrfToken: csrf.data.token }
+      ).then(function (resp) {
+        if (usuario !== contexto) return;
+        if (resp.body && resp.body.errors && resp.body.errors.length > 0) {
+          var error = resp.body.errors[0];
+          if (error && error.extensions && error.extensions.code === 'UNAUTHENTICATED') {
+            volverAlLogin('Tu sesión expiró. Volvé a iniciar sesión.', false);
+            return;
+          }
+          if (caja) feedback(caja, mensajeErrorGraphQL(error), false);
+          boton.disabled = false;
+          return;
+        }
+        if (!resp.ok || !resp.body || !resp.body.data || !resp.body.data.cambiarEstadoPedido) {
+          if (caja) feedback(caja, 'No se pudo completar la entrega del pedido.', false);
+          boton.disabled = false;
+          return;
+        }
+        if (caja) feedback(caja, 'Pedido #' + id + ' marcado como entregado.', true);
+        cargarPedidos();
+      });
+    }).catch(function () {
+      if (usuario !== contexto) return;
+      if (caja) feedback(caja, 'Error de conexión al entregar el pedido.', false);
+      boton.disabled = false;
     });
   }
 
@@ -561,7 +683,7 @@
     $('#btn-logout').addEventListener('click', cerrarSesion);
     $('#btn-refrescar').addEventListener('click', cargarTodo);
     $('#tabs').addEventListener('click', activarTab);
-    $('#tabla-pedidos').addEventListener('change', cambiarEstado);
+    $('#tabla-pedidos').addEventListener('click', cambiarEstado);
     $('#tabla-productos').addEventListener('click', borrarProducto);
     $('#form-producto').addEventListener('submit', guardarProducto);
     $('#btn-limpiar-producto').addEventListener('click', limpiarFormularioProducto);

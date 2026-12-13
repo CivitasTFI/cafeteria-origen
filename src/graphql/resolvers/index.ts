@@ -3,6 +3,7 @@ import { buildSchema, isObjectType } from 'graphql';
 
 import type { ContextoGraphQL } from '../contexto';
 import { resolversCatalogo } from './catalogo';
+import { resolversCola } from './cola';
 import { resolversCsrf } from './csrf';
 import { resolversCamposPedido, resolversClientePedido, resolversConsultaPedido, resolversPedidos } from './pedidos';
 import { resolversPrecio } from './precio';
@@ -18,6 +19,7 @@ export const resolversBase: readonly ModuloResolvers[] = [
   resolversCamposPedido,
   resolversClientePedido,
   resolversResenas,
+  resolversCola,
 ];
 
 export function componerResolvers(typeDefs: string, adicionales: readonly ModuloResolvers[]): ModuloResolvers[] {

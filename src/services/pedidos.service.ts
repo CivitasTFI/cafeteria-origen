@@ -219,3 +219,89 @@ export async function cambiarEstado(id: Id, estado: string): Promise<Pedido | nu
   );
   return rows[0] || null;
 }
+
+const ESTADOS_PERSISTIDOS: Record<string, string> = {
+  PENDIENTE: 'abierto',
+  EN_PREPARACION: 'preparando',
+  LISTO: 'listo',
+  ENTREGADO: 'entregado',
+  CANCELADO: 'cancelado',
+};
+
+const TRANSICIONES_VALIDAS: Record<string, string[]> = {
+  abierto: ['EN_PREPARACION', 'CANCELADO'],
+  preparando: ['LISTO'],
+  listo: ['ENTREGADO'],
+};
+
+export interface FiltrosListarPedidos {
+  mesaId?: number | null;
+  estado?: string | null;
+  limit: number;
+  offset: number;
+}
+
+export async function listarPedidos(filtros: FiltrosListarPedidos): Promise<Pedido[]> {
+  const { mesaId, estado, limit, offset } = filtros;
+  let estadoPersistido: string | null = null;
+
+  if (estado !== undefined && estado !== null) {
+    estadoPersistido = ESTADOS_PERSISTIDOS[estado] ?? null;
+    if (!estadoPersistido) {
+      throw new ErrorPublicoGraphQL('BAD_USER_INPUT', 'Estado de pedido no válido.');
+    }
+  }
+
+  const { rows } = await db.query<Pedido>(
+    `SELECT *
+       FROM pedidos
+      WHERE ($1::int IS NULL OR mesa_id = $1)
+        AND ($2::text IS NULL OR estado = $2)
+      ORDER BY creado_en DESC, id DESC
+      LIMIT $3 OFFSET $4`,
+    [mesaId ?? null, estadoPersistido, limit, offset]
+  );
+  return rows;
+}
+
+export async function cambiarEstadoGraphQL(id: number, estadoNuevo: string): Promise<Pedido | null> {
+  const estadoActualPersistido = ESTADOS_PERSISTIDOS[estadoNuevo];
+  if (!estadoActualPersistido) {
+    throw new ErrorPublicoGraphQL('BAD_USER_INPUT', 'Estado de pedido no válido.');
+  }
+
+  const conexion = await db.pool.connect();
+  try {
+    await conexion.query('BEGIN');
+
+    const { rows: pedidosActuales } = await conexion.query<Pedido>(
+      'SELECT estado FROM pedidos WHERE id = $1 FOR UPDATE',
+      [id]
+    );
+    const pedidoActual = pedidosActuales[0];
+    if (!pedidoActual) {
+      await conexion.query('ROLLBACK');
+      throw new ErrorPublicoGraphQL('NOT_FOUND', 'El pedido no existe.');
+    }
+
+    const estadoActual = pedidoActual.estado;
+    const transicionesPermitidas = TRANSICIONES_VALIDAS[estadoActual];
+    if (!transicionesPermitidas || !transicionesPermitidas.includes(estadoNuevo)) {
+      await conexion.query('ROLLBACK');
+      throw new ErrorPublicoGraphQL('BAD_USER_INPUT', 'El pedido no se puede cambiar a ese estado desde su estado actual.');
+    }
+
+    const { rows } = await conexion.query<Pedido>(
+      'UPDATE pedidos SET estado = $1 WHERE id = $2 RETURNING *',
+      [estadoActualPersistido, id]
+    );
+
+    await conexion.query('COMMIT');
+    return rows[0] ?? null;
+  } catch (error) {
+    await conexion.query('ROLLBACK');
+    throw error;
+  } finally {
+    conexion.release();
+  }
+}

@@ -326,9 +326,38 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
   .footer-inner { flex-direction: column; }
   .footer-meta { text-align: left; }
 }
+/* ============================== BARRA ============================== */
+.barra-body { background: #f4efe8; }
+.barra-main { padding: 1.5rem 0 3rem; }
+.barra-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+.barra-head h1 { font-size: 1.8rem; margin: 0; }
+.barra-actions { display: flex; gap: .5rem; }
+.barra-user { font-size: .86rem; color: var(--tinta-suave); text-align: right; }
+.barra-user strong { color: var(--tinta); }
+.barra-estado { padding: .7rem 1rem; border-radius: var(--radius-sm); font-size: .86rem; margin-bottom: 1rem; }
+.barra-estado.is-error { background: #fdeaea; color: var(--rojo); border: 1px solid #f5c6cb; }
+.barra-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; }
+.barra-columna { background: var(--papel); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1.2rem; box-shadow: var(--sombra-sm); }
+.barra-columna h2 { font-size: 1.1rem; margin-bottom: .8rem; color: var(--tinta); border-bottom: 1px solid var(--borde); padding-bottom: .5rem; }
+.barra-columna .table-wrap { overflow-x: auto; }
+.barra-columna table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.barra-columna th, .barra-columna td { text-align: left; padding: .5rem .4rem; border-bottom: 1px solid var(--borde); vertical-align: middle; }
+.barra-columna th { font-size: .68rem; letter-spacing: .09em; text-transform: uppercase; color: var(--tinta-suave); font-weight: 700; }
+.barra-columna tbody tr:hover { background: var(--crema); }
+.barra-columna td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.barra-columna .badge { font-size: .7rem; font-weight: 700; padding: .18rem .5rem; border-radius: 999px; }
+.barra-columna .badge-pendiente      { background: #fdecd2; color: #8a5a1e; }
+.barra-columna .badge-en-preparacion { background: #dce9f5; color: #22547f; }
+.barra-columna .badge-listo          { background: #dcefe0; color: #2c6b39; }
+.barra-columna .empty { text-align: center; padding: 2rem 1rem; color: var(--tinta-suave); }
+.barra-columna .btn-sm { padding: .4rem .7rem; font-size: .78rem; }
+
+@media (max-width: 900px) {
+  .barra-grid { grid-template-columns: 1fr; }
+  .barra-head { flex-direction: column; align-items: flex-start; }
+}
+
 @media (max-width: 560px) {
-  .grid-2, .grid-3 { grid-template-columns: 1fr; }
-  .nav a:not(.nav-admin) { display: none; }
-  .hero-stats { gap: 1.4rem; }
-  .filters { flex-direction: column; align-items: stretch; }
+  .barra-actions { width: 100%; }
+  .barra-actions .btn { flex: 1; }
 }

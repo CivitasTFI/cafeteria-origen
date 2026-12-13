@@ -1,4 +1,5 @@
 \set ON_ERROR_STOP on
+\echo 'Cargando fixture mínima de producto y mesa para tests locales.'
 
 INSERT INTO productos (
     id, nombre, tipo, variedad, tamano, gramos,

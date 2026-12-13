@@ -76,7 +76,7 @@ La autorización de `Pedido.cliente` sigue en la guardia de campo establecida en
 | `src/graphql/generado/resolvers.ts` | Generado, no editar a mano | Regenerar desde el SDL integrado con `npm run codegen`; revisar que la firma y contexto coincidan. |
 | `tests/graphql/pedidos.validacion.test.ts` | Crear | Unitarios de Zod y normalización de límites, entradas inválidas y `cliente` opcional. |
 | `tests/graphql/pedidos.resolver.test.ts` | Crear | Pruebas `executeOperation` componiendo el resolver de mutación con los resolvers de campos de pedido, servicio controlado, contexto anónimo y errores de dominio; ante error de `Pedido!`, comprobar `data: null`. |
-| `tests/graphql/pedidos.service.test.ts` | Crear | Pruebas de persistencia y reversión de transacción sobre la base aislada de test. |
+| `tests/graphql/pedidos.service.test.ts` | Crear | Pruebas de persistencia y reversión de transacción sobre PostgreSQL local aislado para tests. |
 | `tests/graphql/pedidos.http.test.ts` | Crear | Integración HTTP con Supertest, fábrica de app y datos aislados para CSRF, escritura y respuesta GraphQL. |
 | `package.json` y `package-lock.json` | Integrar sólo si todavía no lo hizo 002 | Incorporar scripts/dependencias de Vitest y GraphQL por el cambio compartido de 002, sin agregar una configuración divergente propia de 005. |
 | `tests/pedidos.test.ts` | No modificar para forzar compatibilidad | Conservar la regresión REST TP4; añadir cobertura GraphQL en archivos separados. |
@@ -129,7 +129,7 @@ Además:
 
 - Los unitarios e integración cubren límites válidos exactos (1 y 20 ítems; cantidad 1 y 20), mesa omitida, `cliente` omitido y longitudes de borde de cliente. Una prueba HTTP de fallo inesperado comprueba `INTERNAL_SERVER_ERROR` genérico y ausencia de detalles internos.
 - Las pruebas de resolvers usan `executeOperation` con el contexto común, servicio simulado y loaders del request; validan el código GraphQL y que Zod se ejecute antes del servicio.
-- Las pruebas HTTP usan la fábrica de app de 002, Supertest y una base PostgreSQL dedicada a test, con fixtures que se limpian sin afectar otras suites. Incluir protección CSRF, contenido de respuesta y verificación de efectos en base.
+- Las pruebas HTTP usan la fábrica de app de 002, Supertest y PostgreSQL local dedicado a test, con fixtures que se limpian sin afectar otras suites. Se ejecutan desde el host y no dependen de la base ni del runner de pruebas de Docker Compose. Incluir protección CSRF, contenido de respuesta y verificación de efectos en base.
 - `npm test` debe incluir la nueva suite Vitest a través de la integración común de 002 y conservar las suites REST. Ejecutar `npm run typecheck` y `npm run codegen` al integrar SDL/tipos. La regresión TP4 y los controles comunes de seguridad se ejecutan según el alcance de integración; esta fase no modifica ni acredita por sí sola las suites completas de E2E.
 - Registrar comandos y resultados reales de RED y GREEN en la PR. No se declara GREEN si falla alguna prueba requerida.
 
