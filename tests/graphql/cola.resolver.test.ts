@@ -79,6 +79,7 @@ function contexto(rol: string): ContextoGraphQL {
       productoPorId: new DataLoader(async ids => ids.map(() => null)),
       mesaPorNumero: new DataLoader(async ids => ids.map(numero => ({ numero }))),
       itemsPorPedidoId: new DataLoader(async ids => ids.map(() => [])),
+      pedidosPorMesa: new DataLoader(async claves => claves.map(() => [])),
     },
   };
 }
