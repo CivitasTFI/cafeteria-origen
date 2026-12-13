@@ -4,11 +4,11 @@ El TP Final migra a GraphQL la API de una cafetería de especialidad. [Consigna]
 
 ## Estado de la migración
 
-Las specs **002, 003, 004, 025, 029, 031 y 032** están aprobadas, implementadas e integradas en `develop`. `POST /graphql` sirve el catálogo público y los precios con los controles de introspección, batching, sugerencias de validación y tamaño del cuerpo. Salud y subida de imágenes conservan sus rutas REST. [PRs y evidencia de integración](docs/PLAN-TP-FINAL.md#integración-del-bloque-de-homero)
+Las specs **002, 003, 004, 005, 006, 007, 025, 029, 031 y 032** están implementadas (con **007-cola** lista para integrar en `develop`). `POST /graphql` sirve el catálogo público, los precios, la creación y el seguimiento de pedidos, la cola de barra (`Query.pedidos`, `Mesa.pedidos`, `Mutation.cambiarEstadoPedido`) con los controles de introspección, batching, permisos por campo/rol, sugerencias de validación y tamaño del cuerpo. Salud y subida de imágenes conservan sus rutas REST. [PRs y evidencia de integración](docs/PLAN-TP-FINAL.md#integración-del-bloque-de-homero)
 
-Las demás operaciones GraphQL avanzan por módulo. El sitio y el panel siguen usando la API REST mientras se prepara su migración y la nueva pantalla de barra. El equipo usa Spec Kit para definir y revisar los contratos de cada módulo. [Plan general](docs/PLAN-TP-FINAL.md) · [Contrato transversal 001 aprobado](specs/001-contratos-comunes/spec.md)
+Las demás operaciones GraphQL avanzan por módulo. El sitio ya usa el cliente GraphQL compartido (`src/public/js/graphql.js`) en `/barra.html` y en la cola de pedidos listos de `/admin.html`, mientras el resto del panel administrativo continúa migrando por módulo. El equipo usa Spec Kit para definir y revisar los contratos de cada módulo. [Plan general](docs/PLAN-TP-FINAL.md) · [Contrato transversal 001 aprobado](specs/001-contratos-comunes/spec.md)
 
-Para la entrega quedan pendientes la validación integral de la API y de seguridad, que pasen los recorridos E2E y la documentación final, incluida la comparación REST–GraphQL con DevTools. El E2E de barra ya está definido; checkout y la implementación GraphQL/UI de 007 siguen pendientes. [Checklist de entregables](docs/ENTREGABLES.md)
+Para la entrega quedan pendientes los módulos restantes de migración, el recorrido E2E de checkout desde el sitio, la validación integral final y la documentación de cierre, incluida la comparación REST–GraphQL con DevTools. La cola de la barra y su recorrido E2E (`tests/e2e/barra.spec.ts`) ya están implementados y pasando. [Checklist de entregables](docs/ENTREGABLES.md)
 
 ---
 
@@ -29,6 +29,7 @@ docker compose ps
 | Qué | Dónde con el puerto predeterminado |
 |---|---|
 | Sitio web | http://localhost:8080 |
+| Cola de la barra | http://localhost:8080/barra.html |
 | Panel de administración | http://localhost:8080/admin.html |
 | GraphQL | `POST http://localhost:8080/graphql` |
 | API REST | http://localhost:8080/api |
@@ -121,7 +122,7 @@ npm run test:e2e
 
 Los comandos de pruebas cargan `.env.test.local` automáticamente usando el soporte de Node.js. `npm test` apunta a `origen_test`; la integración PostgreSQL del catálogo apunta a `origen_catalogo_test`. Playwright inicia la app en loopback y la conecta exclusivamente a `origen_e2e_test`. La variable `E2E_ADMIN_PASSWORD` del archivo local sólo configura la cuenta descartable de esa base E2E.
 
-La suite E2E comprueba la página principal, el healthcheck y el recorrido de preparación de un pedido por un barista. Este último todavía falla hasta que se implemente e integre la pantalla y las operaciones de cola de 007; el recorrido de checkout se asignará a su funcionalidad responsable. El servidor E2E se ejecuta en loopback, usa sólo `origen_e2e_test` y agrega `resetearE2E`/`sembrarPedidoBarraE2E` únicamente a su SDL de pruebas. Los informes se generan en `playwright-report/` y los artefactos de fallo en `test-results/`; ambos directorios están ignorados por Git. Instalá Chromium una vez para la versión fijada de Playwright:
+La suite E2E comprueba la página principal, el healthcheck y el recorrido de preparación de un pedido por un barista en `/barra.html` hasta `LISTO`. Los 3 tests E2E actuales pasan contra la base local de pruebas; el recorrido de checkout se asignará a su funcionalidad responsable. El servidor E2E se ejecuta en loopback, usa sólo `origen_e2e_test` y agrega `resetearE2E`/`sembrarPedidoBarraE2E` únicamente a su SDL de pruebas. Los informes se generan en `playwright-report/` y los artefactos de fallo en `test-results/`; ambos directorios están ignorados por Git. Instalá Chromium una vez para la versión fijada de Playwright:
 
 ```powershell
 npx playwright install chromium
