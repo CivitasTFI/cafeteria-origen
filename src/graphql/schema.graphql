@@ -84,6 +84,15 @@ input NuevoPedidoInput {
   items: [ItemPedidoInput!]!
 }
 
+extend type Query {
+  pedidos(mesaId: Int, estado: EstadoPedido, limit: Int = 20, offset: Int = 0): [Pedido!]!
+}
+
+extend type Mesa {
+  pedidos(estado: EstadoPedido, limit: Int = 20, offset: Int = 0): [Pedido!]!
+}
+
 extend type Mutation {
   crearPedido(input: NuevoPedidoInput!): Pedido!
+  cambiarEstadoPedido(id: ID!, estado: EstadoPedido!): Pedido!
 }

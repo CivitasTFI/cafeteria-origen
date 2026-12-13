@@ -1,8 +1,11 @@
 node_modules/
 npm-debug.log*
 .env
+.env.test.local
 uploads/*
 !uploads/.gitkeep
+playwright-report/
+test-results/
 .DS_Store
 *.zip
 .vscode/

@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, rmdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { buildSchema } from 'graphql';
+import { buildSchema, isObjectType } from 'graphql';
 import request from 'supertest';
 import { expect, expectTypeOf, test } from 'vitest';
 
@@ -119,4 +119,26 @@ test('002 CA-6 · detecta un campo raíz sin resolver y resolvers duplicados', a
   const modulo = { Query: { sondaContexto: () => 'prueba' } };
   await expect(crearServidorGraphQL({ typeDefs: sdlDePrueba, modulos: [modulo, modulo] }))
     .rejects.toThrow(/Query\.sondaContexto/);
+});
+
+test('CA-1, CA-4, CA-5 y CA-9: conserva las firmas GraphQL de la cola acordadas en 001', () => {
+  const esquema = buildSchema(readFileSync(rutaSdl, 'utf8'));
+  const pedidos = esquema.getQueryType()?.getFields().pedidos;
+  const mesa = esquema.getType('Mesa');
+  const pedidosMesa = mesa && isObjectType(mesa) ? mesa.getFields().pedidos : undefined;
+  const cambiarEstado = esquema.getMutationType()?.getFields().cambiarEstadoPedido;
+
+  expect(pedidos?.type.toString()).toBe('[Pedido!]!');
+  expect(pedidos?.args.map(arg => [arg.name, arg.type.toString(), arg.defaultValue])).toEqual([
+    ['mesaId', 'Int', undefined],
+    ['estado', 'EstadoPedido', undefined],
+    ['limit', 'Int', 20],
+    ['offset', 'Int', 0],
+  ]);
+  expect(pedidosMesa?.type.toString()).toBe('[Pedido!]!');
+  expect(cambiarEstado?.type.toString()).toBe('Pedido!');
+  expect(cambiarEstado?.args.map(arg => [arg.name, arg.type.toString()])).toEqual([
+    ['id', 'ID!'],
+    ['estado', 'EstadoPedido!'],
+  ]);
 });

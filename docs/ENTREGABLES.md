@@ -20,7 +20,7 @@ El bloque de Homero (F1–F3, V25, V29, V31 y V32) está aprobado, implementado 
   - [x] Acreditar CA-2 con la frontera de 100 KiB y la precedencia sobre batching. [Evidencia conjunta de 029 y 032](../specs/002-endpoint/tasks.md#evidencia-de-ejecución).
 - [x] **F2** · Catálogo público con lista, detalle y total. PostgreSQL verifica filtros parametrizados, orden mixto, paginación y representabilidad de altas y ediciones REST válidas. [Spec 003](../specs/003-catalogo/spec.md) · [Verificación posterior a la auditoría](../specs/003-catalogo/tasks.md#verificación-posterior-a-la-auditoría).
 - [x] **F3** · Precio de dominio verificado en las consultas públicas y el filtro, con aritmética decimal exacta y casos `NUMERIC` de PostgreSQL. [Spec 004](../specs/004-precio/spec.md) · [Verificación posterior a la auditoría](../specs/004-precio/tasks.md#verificación-posterior-a-la-auditoría).
-- [ ] **F4** · [Creación de pedidos](../specs/005-crear-pedido/spec.md). Crear en `PENDIENTE` con mesa opcional, validación de 1–20 ítems y cantidades enteras de 1–20, precio y total en servidor y transacción. Verificar `BAD_USER_INPUT` ante mesas o productos inexistentes.
+- [x] **F4** · [Creación de pedidos](../specs/005-crear-pedido/spec.md). Crear en `PENDIENTE` con mesa opcional, validación de 1–20 ítems y cantidades enteras de 1–20, precio y total en servidor y transacción. Verificar `BAD_USER_INPUT` ante mesas o productos inexistentes. (Integrado en `develop` mediante PR #21).
 - [ ] **F5** · [Seguimiento de pedidos](../specs/006-seguimiento/spec.md). Consultar por ID el estado, los ítems y el total de un pedido sin exigir sesión.
 - [ ] **F6** · [Cola de la barra y transiciones](../specs/007-cola/spec.md). Reservar la cola y el cambio de estado al personal según el contrato y verificar `PENDIENTE → EN_PREPARACION → LISTO → ENTREGADO` y la cancelación sólo desde `PENDIENTE`.
 - [ ] **F7** · [Reseñas](../specs/008-resenas/spec.md). Crear reseñas con sesión, texto de 1–500 caracteres y puntaje de 1–5, guardando el texto original y escapándolo al mostrarlo.
@@ -54,7 +54,7 @@ El bloque de Homero (F1–F3, V25, V29, V31 y V32) está aprobado, implementado 
 - [ ] Unitarios con Vitest para Zod, transiciones, roles y formateo de errores.
 - [ ] Tests de resolvers con `executeOperation` para éxito, códigos de error y autorización de anónimo, cliente, barista y admin.
 - [ ] Integración HTTP con Supertest para sesión, CSRF, tamaño y batching. Medir el SQL del caso N+1.
-- [ ] `npm test` en verde sin Docker con datos aislados.
+- [ ] `npm test` en verde sin Docker, conectado a PostgreSQL local dedicado a pruebas y con datos aislados. [Instrucciones](../README.md#reproducir-las-pruebas-con-postgresql-local)
 - [ ] `npm run test:seguridad` y `npm run check:security` en verde con cobertura del TP4 y las fallas 25–32.
 - [ ] Dos E2E en verde mediante `npm run test:e2e`, con API real y reset y seed antes de cada test. Un recorrido envía un pedido y otro lo lleva a `LISTO` desde la barra.
 - [ ] Verificar que `resetear` y `sembrar` formen parte sólo del esquema de test.

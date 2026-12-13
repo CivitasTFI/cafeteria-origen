@@ -1,0 +1,4 @@
+extend type Mutation {
+  resetearE2E: Boolean!
+  sembrarPedidoBarraE2E: ID!
+}
