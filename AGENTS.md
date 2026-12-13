@@ -45,7 +45,6 @@ Cada commit con asistencia de IA conserva la identidad Git humana como autor pri
 | Agente | Trailer `Co-authored-by` | Nota en GitHub |
 |---|---|---|
 | GitHub Copilot | `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>` | Cuenta bot oficial en GitHub (muestra avatar). |
-| Gemini Code Assist | `Co-authored-by: gemini-code-assist[bot] <176961590+gemini-code-assist[bot]@users.noreply.github.com>` | Cuenta bot oficial en GitHub (muestra avatar). |
 | Codex | `Co-authored-by: Codex <noreply@openai.com>` | Identidad oficial de OpenAI en GitHub. |
 | Claude Code | `Co-authored-by: Claude <noreply@anthropic.com>` | Identidad oficial de Anthropic. |
 | Cursor | `Co-authored-by: Cursor <cursoragent@cursor.com>` | Identidad oficial de Cursor Agent. |
