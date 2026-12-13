@@ -40,7 +40,18 @@ Antes de cada commit, comprobar la rama activa y el estado de Git. Preparar los 
 
 ## Atribución de agentes
 
-Cada commit con asistencia de IA conserva la identidad Git humana como autor principal e incluye un trailer `Co-authored-by` por cada agente que realmente contribuyó. La referencia para Codex es `Co-authored-by: Codex <noreply@openai.com>`. Para Gemini CLI, OpenCode u otros agentes, usar una identidad comprobada. Si falta una identidad verificable o la política del entorno impide la atribución requerida, detenerse e informarlo antes del commit.
+Cada commit con asistencia de IA conserva la identidad Git humana como autor principal e incluye un trailer `Co-authored-by` por cada agente que realmente contribuyó. Usar únicamente las identidades comprobadas de la tabla siguiente (y nunca correos genéricos sin `noreply` como `antigravity@google.com` o `gemini@google.com` que GitHub pueda asociar por error a cuentas personales reales). Si falta una identidad verificable para un agente nuevo o la política del entorno impide la atribución requerida, detenerse e informarlo antes del commit.
+
+| Agente | Trailer `Co-authored-by` | Nota en GitHub |
+|---|---|---|
+| GitHub Copilot | `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>` | Cuenta bot oficial en GitHub (muestra avatar). |
+| Gemini Code Assist | `Co-authored-by: gemini-code-assist[bot] <176961590+gemini-code-assist[bot]@users.noreply.github.com>` | Cuenta bot oficial en GitHub (muestra avatar). |
+| Codex | `Co-authored-by: Codex <noreply@openai.com>` | Identidad oficial de OpenAI en GitHub. |
+| Claude Code | `Co-authored-by: Claude <noreply@anthropic.com>` | Identidad oficial de Anthropic. |
+| Cursor | `Co-authored-by: Cursor <cursoragent@cursor.com>` | Identidad oficial de Cursor Agent. |
+| OpenCode | `Co-authored-by: opencode <noreply@opencode.ai>` | Identidad oficial de OpenCode. |
+| Kilo / Kilo Code | `Co-authored-by: Kilo <noreply@kilo.ai>` | Identidad oficial de Kilo. |
+| Antigravity / Gemini CLI | `Co-authored-by: Antigravity <noreply@google.com>` (o `Gemini <noreply@google.com>`) | Sin cuenta bot propia en GitHub; `noreply@google.com` evita vincular usuarios reales (muestra ícono genérico). |
 
 Revisar el mensaje para incluir cada trailer una sola vez. Cuando la herramienta ya lo incluya, conservar esa entrada. Después de cada commit, comprobar el trailer con `git show -s --format=%B <sha> | git interpret-trailers --parse`. Ante una omisión o duplicación en el commit creado, informar su SHA y detenerse para revisión humana. La atribución se gestiona en el mensaje de cada commit, sin instalar hooks globales.
 
