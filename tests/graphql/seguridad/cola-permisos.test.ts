@@ -61,6 +61,7 @@ function contexto(rol: string): ContextoGraphQL {
       productoPorId: new DataLoader(async ids => ids.map(() => null)),
       mesaPorNumero: new DataLoader(async ids => ids.map(numero => ({ numero }))),
       itemsPorPedidoId: new DataLoader(async ids => ids.map(() => [])),
+      pedidosPorMesa: new DataLoader(async claves => claves.map(() => [])),
     },
   };
 }
@@ -124,11 +125,10 @@ test('V30 CA-2: ADMIN conserva acceso al cliente sin ampliar las selecciones de 
   });
 });
 
-test.each(['anónimo', 'CLIENTE', 'MOZO'])(
-  'V30 CA-2 y CA-6: rechaza la raíz y la mutación antes de acceder al servicio para %s',
+test.each(['anónimo', 'CLIENTE'])(
+  'V30 CA-2: rechaza la raíz Query.pedidos antes de acceder al servicio para %s',
   async rol => {
     listarPedidos.mockClear();
-    cambiarEstadoGraphQL.mockClear();
     const respuesta = await servidor.executeOperation(
       { query: 'query Protegida { pedidos { id } }' },
       { contextValue: contexto(rol) },
@@ -136,7 +136,14 @@ test.each(['anónimo', 'CLIENTE', 'MOZO'])(
     const codigo = rol === 'anónimo' ? 'UNAUTHENTICATED' : 'FORBIDDEN';
     expect(respuesta.body).toMatchObject({ kind: 'single', singleResult: { errors: [{ extensions: { code: codigo } }] } });
     expect(listarPedidos).not.toHaveBeenCalled();
+  },
+);
 
+test.each(['anónimo', 'CLIENTE', 'MOZO'])(
+  'V30 CA-6: rechaza la mutación cambiarEstadoPedido antes de acceder al servicio para %s',
+  async rol => {
+    cambiarEstadoGraphQL.mockClear();
+    const codigo = rol === 'anónimo' ? 'UNAUTHENTICATED' : 'FORBIDDEN';
     const mutacion = await servidor.executeOperation(
       { query: 'mutation Cambiar($id: ID!, $estado: EstadoPedido!) { cambiarEstadoPedido(id: $id, estado: $estado) { id estado } }',
         variables: { id: '44', estado: 'ENTREGADO' } },
