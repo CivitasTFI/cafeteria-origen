@@ -42,9 +42,8 @@ export function crearLoaders(): LoadersGraphQL {
     }),
     itemsPorPedidoId: new DataLoader(async ids => {
       const { rows } = await db.query<PedidoItem>(
-        `SELECT pi.*, pi.precio_unitario * pi.cantidad AS subtotal, p.nombre AS producto_nombre
+        `SELECT pi.*, pi.precio_unitario * pi.cantidad AS subtotal
            FROM pedido_items pi
-           JOIN productos p ON p.id = pi.producto_id
           WHERE pi.pedido_id = ANY($1::integer[])
           ORDER BY pi.pedido_id, pi.id`,
         [Array.from(new Set(ids))],

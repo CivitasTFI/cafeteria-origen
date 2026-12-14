@@ -1,6 +1,6 @@
 import { listarPedidos, cambiarEstadoGraphQL } from '../../services/pedidos.service';
+import { cargarPedidosConRelacionesEnLote } from '../lecturas-listado-pedidos';
 import type { ContextoGraphQL } from '../contexto';
-import type { PedidoConItems } from '../../tipos';
 import { ErrorPublicoGraphQL, validarEntrada } from '../errores';
 import { EstadoPedido, type Resolvers } from '../generado/resolvers';
 import { esquemaCambiarEstadoPedido, esquemaListarPedidos } from '../validaciones/cola';
@@ -25,20 +25,13 @@ function autorizarCambioEstado(usuario: ContextoGraphQL['usuario'] | null, estad
   }
 }
 
-async function cargarPedidosConItems(pedidos: { id: number }[], contexto: ContextoGraphQL): Promise<PedidoConItems[]> {
-  const loader = contexto.loaders?.itemsPorPedidoId;
-  if (!loader) throw new Error('Falta el loader de ítems del contexto.');
-  const itemsPorPedido = await loader.loadMany(pedidos.map(p => p.id));
-  return pedidos.map((pedido, i) => ({ ...pedido, items: itemsPorPedido[i] ?? [] })) as PedidoConItems[];
-}
-
 export const resolversCola = {
   Query: {
     pedidos: async (_padre, args, contexto: ContextoGraphQL) => {
       autorizarCola(contexto.usuario);
       const filtros = validarEntrada(esquemaListarPedidos, args, 'Los filtros de la cola no son válidos.');
       const pedidos = await listarPedidos(filtros);
-      return cargarPedidosConItems(pedidos, contexto);
+      return cargarPedidosConRelacionesEnLote(pedidos, contexto);
     },
   },
   Mesa: {
@@ -46,7 +39,7 @@ export const resolversCola = {
       autorizarCola(contexto.usuario);
       const filtros = validarEntrada(esquemaListarPedidos, { ...args, mesaId: mesa.numero }, 'Los filtros de la cola no son válidos.');
       const pedidos = await listarPedidos(filtros);
-      return cargarPedidosConItems(pedidos, contexto);
+      return cargarPedidosConRelacionesEnLote(pedidos, contexto);
     },
   },
   Mutation: {
@@ -56,7 +49,7 @@ export const resolversCola = {
       autorizarCambioEstado(contexto.usuario, estadoNuevo);
       const pedido = await cambiarEstadoGraphQL(entrada.id, entrada.estado);
       if (!pedido) throw new ErrorPublicoGraphQL('NOT_FOUND', 'El pedido no existe.');
-      const conItems = await cargarPedidosConItems([pedido], contexto);
+      const conItems = await cargarPedidosConRelacionesEnLote([pedido], contexto);
       return conItems[0];
     },
   },
