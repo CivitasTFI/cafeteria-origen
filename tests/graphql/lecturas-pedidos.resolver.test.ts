@@ -75,7 +75,7 @@ async function montarServidorPedidosPrueba() {
   return servidor;
 }
 
-describe('011 lecturas sin N+1 — fase A RED', () => {
+describe('011 lecturas sin N+1 — fase A', () => {
   beforeEach(() => {
     vi.spyOn(db, 'query').mockImplementation(async (sql: string, parametros?: unknown[]): Promise<QueryResult<QueryResultRow>> => {
       const texto = String(sql);
@@ -155,6 +155,126 @@ describe('011 lecturas sin N+1 — fase A RED', () => {
         { contextValue: contextoConLoaders(loaders) },
       );
       expect(espiaItems).toHaveBeenCalledExactlyOnceWith(10);
+    } finally {
+      await servidor.stop();
+    }
+  });
+
+  test('011 CA-5 · producto y mesa lotifican con varios ítems', async () => {
+    const typeDefsCa5 = `
+      type Query {
+        pedidoRelaciones: Pedido!
+      }
+      type Pedido {
+        id: ID!
+        mesa: Mesa
+        items: [ItemPedido!]!
+      }
+      type Mesa {
+        numero: Int!
+      }
+      type ItemPedido {
+        producto_id: Int!
+        producto: Producto!
+      }
+      type Producto {
+        id: ID!
+        precio: Int!
+      }
+    `;
+    const { resolversCamposPedido } = await import('../../src/graphql/resolvers/pedidos.js');
+    const items = [
+      { id: 1, pedido_id: 20, producto_id: 12, cantidad: 1, precio_unitario: 10, subtotal: 10, producto_nombre: 'A' },
+      { id: 2, pedido_id: 20, producto_id: 12, cantidad: 1, precio_unitario: 10, subtotal: 10, producto_nombre: 'A' },
+      { id: 3, pedido_id: 20, producto_id: 15, cantidad: 1, precio_unitario: 10, subtotal: 10, producto_nombre: 'B' },
+    ];
+    const resolvers = {
+      Query: {
+        pedidoRelaciones: () => ({
+          ...pedidoSinItemsEmbebidos(20),
+          mesa_id: 3,
+          items,
+        }),
+      },
+      Pedido: {
+        items: resolversCamposPedido.Pedido.items,
+        mesa: resolversCamposPedido.Pedido.mesa,
+      },
+      ItemPedido: {
+        producto: resolversCamposPedido.ItemPedido.producto,
+      },
+      Producto: {
+        id: (p: { id: number }) => String(p.id),
+        precio: (p: { precio: number }) => p.precio,
+      },
+      Mesa: {
+        numero: (m: { numero: number }) => m.numero,
+      },
+    };
+    vi.mocked(db.query).mockImplementation(async (sql: string, parametros?: unknown[]) => {
+      const texto = String(sql);
+      if (texto.includes('pedido_items')) {
+        return { rows: items, command: 'SELECT', rowCount: items.length, oid: null, fields: [] };
+      }
+      if (texto.includes('FROM productos') && texto.includes('ANY')) {
+        return {
+          rows: [
+            {
+              id: 12,
+              nombre: 'P12',
+              tipo: 'espresso',
+              variedad: 'Colombia',
+              tamano: 'Pocillo',
+              gramos: 18,
+              precio_base: '2500',
+              precio_por_gramo: '180',
+              descripcion: 'x',
+              activo: true,
+            },
+            {
+              id: 15,
+              nombre: 'P15',
+              tipo: 'pasteleria',
+              variedad: null,
+              tamano: null,
+              gramos: null,
+              precio_base: '500',
+              precio_por_gramo: '0',
+              descripcion: 'y',
+              activo: true,
+            },
+          ],
+          command: 'SELECT',
+          rowCount: 2,
+          oid: null,
+          fields: [],
+        };
+      }
+      if (texto.includes('mesas') && texto.includes('ANY')) {
+        return { rows: [{ numero: 3 }], command: 'SELECT', rowCount: 1, oid: null, fields: [] };
+      }
+      return { rows: [], command: 'SELECT', rowCount: 0, oid: null, fields: [] };
+    });
+
+    const servidor = new ApolloServer({ typeDefs: typeDefsCa5, resolvers });
+    await servidor.start();
+    try {
+      const respuesta = await servidor.executeOperation(
+        { query: '{ pedidoRelaciones { mesa { numero } items { producto { id precio } } } }' },
+        { contextValue: contextoConLoaders() },
+      );
+      if (respuesta.body.kind !== 'single') throw new Error('Se esperaba un resultado único.');
+      expect(respuesta.body.singleResult.errors).toBeUndefined();
+      const consultasProducto = vi.mocked(db.query).mock.calls.filter(([sql]) =>
+        String(sql).includes('FROM productos'),
+      );
+      const consultasMesa = vi.mocked(db.query).mock.calls.filter(([sql]) =>
+        String(sql).includes('mesas') && String(sql).includes('ANY'),
+      );
+      expect(consultasProducto.length).toBe(1);
+      expect(consultasMesa.length).toBe(1);
+      expect(consultasProducto.length).toBeLessThan(items.length);
+      expect(consultasMesa.length).toBeLessThan(items.length);
     } finally {
       await servidor.stop();
     }
