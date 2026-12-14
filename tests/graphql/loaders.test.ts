@@ -27,7 +27,12 @@ const productoDos: Producto = {
 };
 
 function resultadoQuery<T extends QueryResultRow>(rows: T[]): QueryResult<T> {
-  return { rows, command: 'SELECT', rowCount: rows.length, oid: null, fields: [] };
+  return { rows, command: 'SELECT', rowCount: rows.length, oid: 0, fields: [] };
+}
+
+function sinError<T>(valor: T | Error): T {
+  if (valor instanceof Error) throw valor;
+  return valor;
 }
 
 describe('011 lecturas sin N+1 — loaders fase A', () => {
@@ -80,7 +85,8 @@ describe('011 lecturas sin N+1 — loaders fase A', () => {
 
   test('011 CA-1 · productoPorId lotifica y preserva orden', async () => {
     const loaders = crearLoaders();
-    const resultados = await loaders.productoPorId.loadMany([1, 2, 1, 99]);
+    const brutos = await loaders.productoPorId.loadMany([1, 2, 1, 99]);
+    const resultados = brutos.map(sinError);
     const consultasProducto = vi.mocked(db.query).mock.calls.filter(([sql]) =>
       String(sql).includes('productos'),
     );
@@ -96,10 +102,12 @@ describe('011 lecturas sin N+1 — loaders fase A', () => {
 
   test('011 CA-2 · items y mesas lotifican con orden de ítems', async () => {
     const loaders = crearLoaders();
-    const [itemsPorPedido, mesas] = await Promise.all([
+    const [itemsBrutos, mesasBrutos] = await Promise.all([
       loaders.itemsPorPedidoId.loadMany([10, 11]),
       loaders.mesaPorNumero.loadMany([3, 4]),
     ]);
+    const itemsPorPedido = itemsBrutos.map(sinError);
+    const mesas = mesasBrutos.map(sinError);
     const consultasItems = vi.mocked(db.query).mock.calls.filter(([sql]) =>
       String(sql).includes('pedido_items'),
     );

@@ -211,10 +211,10 @@ describe('011 lecturas sin N+1 — fase A', () => {
         numero: (m: { numero: number }) => m.numero,
       },
     };
-    vi.mocked(db.query).mockImplementation(async (sql: string, parametros?: unknown[]) => {
+    vi.mocked(db.query).mockImplementation(async (sql: string, parametros?: unknown[]): Promise<QueryResult<QueryResultRow>> => {
       const texto = String(sql);
       if (texto.includes('pedido_items')) {
-        return { rows: items, command: 'SELECT', rowCount: items.length, oid: null, fields: [] };
+        return { rows: items, command: 'SELECT', rowCount: items.length, oid: 0, fields: [] };
       }
       if (texto.includes('FROM productos') && texto.includes('ANY')) {
         return {
@@ -246,14 +246,14 @@ describe('011 lecturas sin N+1 — fase A', () => {
           ],
           command: 'SELECT',
           rowCount: 2,
-          oid: null,
+          oid: 0,
           fields: [],
         };
       }
       if (texto.includes('mesas') && texto.includes('ANY')) {
-        return { rows: [{ numero: 3 }], command: 'SELECT', rowCount: 1, oid: null, fields: [] };
+        return { rows: [{ numero: 3 }], command: 'SELECT', rowCount: 1, oid: 0, fields: [] };
       }
-      return { rows: [], command: 'SELECT', rowCount: 0, oid: null, fields: [] };
+      return { rows: [], command: 'SELECT', rowCount: 0, oid: 0, fields: [] };
     });
 
     const servidor = new ApolloServer({ typeDefs: typeDefsCa5, resolvers });

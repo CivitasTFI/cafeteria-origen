@@ -51,7 +51,7 @@ const pedidoFixture: PedidoConItems = {
 const conteo = crearConteoSql();
 
 function resultadoQuery<T extends QueryResultRow>(rows: T[]): QueryResult<T> {
-  return { rows, command: 'SELECT', rowCount: rows.length, oid: null, fields: [] };
+  return { rows, command: 'SELECT', rowCount: rows.length, oid: 0, fields: [] };
 }
 
 vi.mock('../../src/db', async importOriginal => {
