@@ -9,7 +9,7 @@
 Identificadores `TNNN`, historias **US1–US3** (fase A). Tareas **T12x** etiquetadas `[007]` — iniciar tras cierre fase A; 007 [aprobada](../007-cola/spec.md). Ciclo TDD según [AGENTS.md](../../AGENTS.md).
 
 **Fase A** — cerrada en esta rama.  
-**Fase B** — habilitada; cierra F10 y 001 CA-9.
+**Fase B** — entregada (`lecturas-listado-pedidos.ts`, medición PostgreSQL CA-7b–CA-9); cierra 001 CA-9; F10 en ENTREGABLES.
 
 ---
 
@@ -81,18 +81,16 @@ Identificadores `TNNN`, historias **US1–US3** (fase A). Tareas **T12x** etique
 
 ---
 
-## Fase 8 — Fase B `[007]` (listo para iniciar)
+## Fase 8 — Fase B `[007]` (entregada)
 
-**Prerrequisitos**: 007 aprobada, `Query.pedidos` en SDL, resolver y permisos de personal.
+**Prerrequisitos**: cumplidos (007 aprobada, `Query.pedidos`, permisos de personal).
 
-| Tarea | Descripción |
-|---|---|
-| **T120** `[007]` | Verificar integración 007: `Query.pedidos`, guardias, datos de prueba 1 y 20 pedidos. |
-| **T121** `[007]` | Activar `medicion-pedidos.graphql`; crear `lecturas-sin-n-mas-uno.postgres.test.ts` con CA-7b, CA-8, CA-9. |
-| **T122** `[007]` | **GREEN** fase B; cerrar [001 T020/T021](../001-contratos-comunes/tasks.md) (CA-9). |
-| **T123** `[007]` | Marcar **F10** en [ENTREGABLES.md](../../docs/ENTREGABLES.md); bitácora con conteos 1 y 20. |
+- [x] **T120** `[007]` Smoke cola + fixtures 1/20 (`lecturas-pedidos.fixtures.ts`).
+- [x] **T121** `[007]` `medicion-pedidos.graphql` activo; `lecturas-sin-n-mas-uno.postgres.test.ts` + `lecturas-listado-pedidos.test.ts` (CA-7b–CA-9).
+- [x] **T122** `[007]` **GREEN** — `feat: cierra lecturas sin n+1 (verde)`; [001 T020/T021](../001-contratos-comunes/tasks.md) cerrados.
+- [x] **T123** `[007]` F10 documentado en [ENTREGABLES.md](../../docs/ENTREGABLES.md) (commit `docs:`).
 
-Commits fase B sugeridos: `test: registra medicion sql pedidos (rojo)` → `feat: cierra lecturas sin n+1 (verde)` separados de fase A.
+Commits fase B: `test: registra medicion sql pedidos (rojo)` → `feat: cierra lecturas sin n+1 (verde)` → `spec:` → `docs:`.
 
 ---
 

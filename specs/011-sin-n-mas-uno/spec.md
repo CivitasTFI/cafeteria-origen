@@ -17,7 +17,7 @@ La documentación y la implementación se organizan en **dos fases contractuales
 | Fase | Qué incluye | Estado |
 |---|---|---|
 | **A** | Loaders, resolvers en rutas ya integradas (`crearPedido`), medición parcial (CA-7a), tests CA-1–CA-7a | **Entregada** en rama `feature/lectura-sin-n+1` |
-| **B** | Medición HTTP 1 vs 20 pedidos, operación `MedicionLecturasPedidos`, cierre F10 y 001 CA-9 | **Habilitada** — [007](../007-cola/spec.md) aprobada; implementación T120–T123 pendiente |
+| **B** | Medición HTTP 1 vs 20 pedidos, operación `MedicionLecturasPedidos`, cierre F10 y 001 CA-9 | **Entregada** en rama `feature/lectura-sin-n+1` (T120–T123) |
 
 **Dependencias fase A**
 
@@ -117,7 +117,7 @@ Sin códigos nuevos. La medición parcial no selecciona campos protegidos (`Pedi
 
 ---
 
-## Fase B — Medición final (habilitada; código pendiente)
+## Fase B — Medición final (entregada)
 
 [007](../007-cola/spec.md) está **aprobada** e integrada (`Query.pedidos`, permisos de personal). Los ítems siguientes cierran F10 y **001 CA-9**; no forman parte de la fase A ya entregada.
 
@@ -128,7 +128,7 @@ Sin códigos nuevos. La medición parcial no selecciona campos protegidos (`Pedi
 | **CA-9** | Segunda petición HTTP; loaders nuevos; datos y orden conservados | Operación nombrada sobre listado | 007 + 011 |
 | **001 CA-9** | Cierre de T020/T021 en [001 tasks](../001-contratos-comunes/tasks.md) | Depende de CA-7b–CA-9 | 011 fase B |
 | **F10** | [ENTREGABLES](../../docs/ENTREGABLES.md) — conteo SQL con 20 pedidos | CA-8 en verde | Tras fase B |
-| **Operación** | `query MedicionLecturasPedidos { pedidos { ... } }` | Borrador comentado en repo; activar en T121 | 007 + 011 |
+| **Operación** | `query MedicionLecturasPedidos { pedidos { ... } }` | Activa en `tests/graphql/operaciones/medicion-pedidos.graphql` | 007 + 011 |
 | **Permisos** | Sesión `BARISTA` / `MOZO` / `ADMIN` en medición | Guardias de cola en 007 / 030 | 007 |
 | **006** | Medición opcional de `pedido(id)` con cabecera sin ítems embebidos | `Query.pedido` no está en SDL | 006; 011 solo reutiliza loaders |
 
