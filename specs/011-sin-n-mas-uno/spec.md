@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-11
 
-**Estado** — BORRADOR — PENDIENTE DE APROBACIÓN EN PR.
+**Estado** — APROBADO
 
 **Entrada** — F10 del [Plan del TP Final](../../docs/PLAN-TP-FINAL.md#inventario-de-especificaciones) y el criterio **CA-9** de [001 — Contratos comunes](../001-contratos-comunes/spec.md) (cierre en **fase B**, tras 007).
 

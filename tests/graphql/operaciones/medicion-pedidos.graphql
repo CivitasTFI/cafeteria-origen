@@ -1,0 +1,13 @@
+# ACTIVAR CON 007 — no ejecutar en fase A de 011
+# query MedicionLecturasPedidos {
+#   pedidos {
+#     id
+#     total
+#     mesa { id numero }
+#     items {
+#       cantidad
+#       subtotal
+#       producto { id nombre precio }
+#     }
+#   }
+# }

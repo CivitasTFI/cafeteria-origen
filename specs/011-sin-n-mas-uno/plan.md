@@ -1,6 +1,6 @@
 # Plan 011 — Lecturas sin N+1
 
-**Estado** — BORRADOR — PENDIENTE DE APROBACIÓN EN PR.
+**Estado** — APROBADO
 
 **Entradas** — [spec.md](spec.md) · [Contratos comunes 001](../001-contratos-comunes/plan.md) · [Endpoint 002](../002-endpoint/plan.md) · [Creación de pedidos 005](../005-crear-pedido/plan.md) · [Plan general](../../docs/PLAN-TP-FINAL.md).
 
