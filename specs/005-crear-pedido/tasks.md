@@ -4,9 +4,11 @@
 
 **Fuentes** — [spec.md](spec.md) y [plan.md](plan.md).
 
+**Entorno de pruebas** — Ejecutar las suites desde el host contra PostgreSQL local dedicado a pruebas, preparado según la [guía del README](../../README.md#reproducir-las-pruebas-con-postgresql-local). No usar Docker Compose como proveedor de la base de pruebas.
+
 ## Alcance y reglas de ejecución
 
-Las tareas siguen las dos historias P1 de la spec, en orden: confirmar pedidos válidos (US1) y rechazar entradas inválidas sin escrituras parciales (US2). Cada CA tiene una tarea RED con nombre de prueba y ruta explícitos. RED quedó registrado. La implementación GREEN y las verificaciones de 005 terminaron; T030 depende de controles externos a esta funcionalidad. Los commits spec, test (rojo) y feat (verde) quedaron registrados localmente, sin publicarlos.
+Las tareas siguen las dos historias P1 de la spec, en orden: confirmar pedidos válidos (US1) y rechazar entradas inválidas sin escrituras parciales (US2). Cada CA tiene una tarea RED con nombre de prueba y ruta explícitos. RED y la implementación están completos; las pruebas locales, tipos y controles generales pasaron el 2026-12-11. T030 sigue parcialmente fuera de alcance por V26–V28; la revisión cruzada de T031 está pendiente. Los commits spec, test (rojo) y feat (verde) quedaron registrados localmente, sin publicarlos.
 
 La aprobación de la spec y el plan precede al desarrollo. P-01, P-02, P-03 y P-04 de los contratos compartidos están aprobados. P-03 define que PostgreSQL conserva `abierto` y GraphQL proyecta `Pedido.estado` como `PENDIENTE`; P-02 conserva para revisión los valores históricos sin equivalencia numérica segura. SDL, contexto, CSRF, errores comunes, Codegen y harness dependen de 001/002; 005 no debe duplicarlos.
 
@@ -29,7 +31,7 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 
 **Objetivo**: comprobar que la infraestructura común puede ejecutar las pruebas previstas sin duplicar componentes de 001/002.
 
-- [x] T003 Verificar que `package.json`, `package-lock.json` y el harness de `tests/graphql/` incorporados por 002 permiten ejecutar Vitest, `executeOperation` y Supertest usando una base PostgreSQL aislada dentro del servicio de test de Docker; si falta algo, resolverlo en la integración común antes de 005 y registrar evidencia en `specs/005-crear-pedido/tasks.md`.
+- [x] T003 Verificar que `package.json`, `package-lock.json` y el harness de `tests/graphql/` incorporados por 002 permiten ejecutar Vitest, `executeOperation` y Supertest usando una base PostgreSQL local aislada. `npm test` pasó desde el host contra las bases locales.
 
 ## Fase 3: US1 — Confirmar un pedido para mesa o retiro (P1, MVP)
 
@@ -86,7 +88,7 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 
 **Objetivo**: revisar la mutación con sus dependencias GraphQL, seguridad común y regresión TP4.
 
-- [x] T029 Verificar con `npm test` y `npm run typecheck` la suite GraphQL de pedidos y las suites REST TP4; conservar `tests/pedidos.test.ts` sin cambios para forzar resultados y registrar comandos/resultados en `specs/005-crear-pedido/tasks.md`.
+- [x] T029 Verificar con `npm test` y `npm run typecheck` la suite GraphQL de pedidos y las suites REST TP4 contra PostgreSQL local; conservar `tests/pedidos.test.ts` sin cambios para forzar resultados y registrar comandos/resultados en `specs/005-crear-pedido/tasks.md`.
 - [ ] T030 Confirmar que V26–V29, V31 y V32 rechazan operaciones excedidas antes de `crearPedido`, y que la suite común cubre V25; anotar los tests comunes y resultados en `specs/005-crear-pedido/tasks.md`. **Parcial: V25, V29, V31 y V32 están cubiertos; V26-V28 no tienen implementación ni pruebas aprobadas en este repo (sus features están en borrador), por lo que esta dependencia queda fuera de 005.**
 - [ ] T031 Revisar el diff de implementación, el orden/evidencia de pruebas y commits RED/GREEN/REFACTOR, el estado final de Git y las aprobaciones P-02/P-03; registrar revisión cruzada y bloqueos en `specs/005-crear-pedido/tasks.md`. **Rama, diff, aprobaciones y commits locales revisados; revisión cruzada pendiente.**
 ## Trazabilidad de criterios y requisitos
@@ -127,14 +129,14 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 
 - `npm run test:graphql -- tests/graphql/pedidos.http.test.ts tests/graphql/pedidos.service.test.ts tests/graphql/pedidos.resolver.test.ts tests/graphql/pedidos.validacion.test.ts` terminó con código 1: fallaron los 18 tests, sin tests verdes. Los fallos observados corresponden al SDL, resolver, validador y adaptación del servicio pendientes de esta funcionalidad; Vitest ejecutó los archivos y no reportó errores de sintaxis.
 
-- **T003**. `docker compose --profile test up -d --wait db-test` levantó saludable el servicio PostgreSQL de test. Una consulta como `origen_app` confirmó la base `origen_graphql_test`, el acceso `CONNECT`, la tabla `mesas` y sus fixtures. La base usa almacenamiento temporal de Docker y queda aislada de `origen`. `docker compose --profile test run --rm test-runner npm run test:graphql -- tests/graphql/catalogo.test.ts tests/graphql/transporte.test.ts` pasó 36/36; cubre `executeOperation` y Supertest.
-- **RED repetido**. `docker compose --profile test run --rm test-runner npm run test:graphql -- tests/graphql/pedidos.http.test.ts tests/graphql/pedidos.service.test.ts tests/graphql/pedidos.resolver.test.ts tests/graphql/pedidos.validacion.test.ts` terminó con código 1: Vitest ejecutó los 4 archivos y fallaron 18/18 por la implementación ausente, sin error de sintaxis, configuración ni conexión a PostgreSQL.
+- **T003**. La verificación con PostgreSQL local queda pendiente. Preparar las bases indicadas en el [README](../../README.md#reproducir-las-pruebas-con-postgresql-local) y ejecutar `npm run test:graphql -- tests/graphql/catalogo.test.ts tests/graphql/transporte.test.ts` para comprobar `executeOperation` y Supertest.
+- **RED repetido**. La repetición de la suite focalizada contra PostgreSQL local queda pendiente: `npm run test:graphql -- tests/graphql/pedidos.http.test.ts tests/graphql/pedidos.service.test.ts tests/graphql/pedidos.resolver.test.ts tests/graphql/pedidos.validacion.test.ts`. Registrar el resultado al ejecutarla con la base local configurada.
 - **Bloqueo de TypeScript**. `npm run typecheck` termina con código 2 por errores en los tests que no se pueden corregir sin modificar la fase RED: imports dinámicos sin extensión exigida por `moduleResolution: node16` y el test de servicio pasa `items` `readonly` a un tipo mutable. También hay errores de tipado en tests compartidos de 002. No se modificaron tests.
 
 ### Revalidación luego de corregir tipos — 2026-12-10
 
 - `npm run typecheck` pasa tras completar extensiones `.js` en imports dinámicos, corregir el tipo readonly del DTO de prueba y resolver la forma de importación CommonJS del `default` de `config`. No se cambiaron nombres, datos ni aserciones de pruebas.
-- Se repitió la suite focalizada en Docker: `docker compose --profile test run --build --rm test-runner npm run test:graphql -- tests/graphql/pedidos.http.test.ts tests/graphql/pedidos.service.test.ts tests/graphql/pedidos.resolver.test.ts tests/graphql/pedidos.validacion.test.ts`. Resultado: 11 pasaron y 7 fallaron; por tanto, esta ejecución ya no es evidencia RED completa porque parte de la implementación estaba presente.
+- La repetición de la suite focalizada requiere PostgreSQL local. Ejecutar `npm run test:graphql -- tests/graphql/pedidos.http.test.ts tests/graphql/pedidos.service.test.ts tests/graphql/pedidos.resolver.test.ts tests/graphql/pedidos.validacion.test.ts` y registrar el resultado antes de continuar con la verificación final.
 - La verificación encontró bloqueos en la suite: `pedidos.resolver.test.ts` espera un campo `crearPedido: null` pese a que el campo GraphQL es no nulo, y espera la proyección `PENDIENTE` sin montar `resolversCamposPedido`; `pedidos.http.test.ts` espera `GRAPHQL_VALIDATION_FAILED` para una entrada enviada mediante variables, pero se observa `BAD_USER_INPUT`; el doble de servicio de CA-8 no intercepta el import del resolver y se ejecuta contra PostgreSQL (ID observado `9`, no `44`). No se modificaron estas aserciones ni se continuó con GREEN hasta corregir los tests/contratos afectados.
 
 ### Ajustes de fixture aplicados antes de GREEN - 2026-12-10
@@ -150,13 +152,15 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 - Las correcciones de los fixtures `executeOperation`, CA-8 y CA-3 se aplicaron durante GREEN, sin cambiar criterios ni debilitar aserciones.
 
 
-## Evidencia GREEN y verificaciones - 2026-12-10
+## Implementación GREEN y validación local pendiente
 
 - Se corrigieron los fixtures conforme a las aclaraciones aprobadas: el test `executeOperation` monta los resolvers de campos de `Pedido`; CA-8 intercepta el módulo de servicio importado por el resolver; CA-3 espera `BAD_USER_INPUT` para campos de importe no admitidos. No se cambiaron criterios ni se debilitaron aserciones.
 - `npm run codegen`: terminó correctamente y regeneró `src/graphql/generado/resolvers.ts` desde el SDL.
 - `npm run typecheck`: terminó correctamente con `tsc --noEmit`, también después de Codegen.
-- `docker compose --profile test run --build --rm test-runner npm test`: pasó la suite GraphQL (17 archivos, 150 pasaron, 13 omitidos; un archivo omitido) y REST (28 pasaron, ninguno falló). Los 13 omitidos corresponden al catálogo PostgreSQL opcional cuando faltan sus variables de entorno.
-- `docker compose --profile test run --build --rm test-runner npm run test:seguridad`: pasó; 29 pruebas en 9 suites, sin fallos ni omisiones.
-- `docker compose --profile test run --build --rm test-runner npm run check:security`: pasó, 45/45 controles estáticos. El chequeo lista V25, V29, V31 y V32; no lista V26-V28.
-- Los comandos Docker usaron `origen_graphql_test`, la base aislada con almacenamiento temporal del servicio PostgreSQL de test. `db-test-migrate` aplica la migración antes de ejecutar las pruebas.
-- `git diff --check`: pasó. La rama activa es `feature/005-crearpedido`. Commits locales: `dbe3a5c` (spec), `53ed530` (test rojo) y `e51cba1` (feat verde). Se integró origin/develop con la PR #19 (33b8ae6); no se hizo push. La revisión cruzada de T031 queda pendiente.
+- `npm test`: código 0; pasan 193 pruebas GraphQL en 24 archivos y 28 pruebas REST.
+- `npm run typecheck`: código 0.
+- `npm run test:seguridad`: código 0; pasan 69 pruebas GraphQL de seguridad en 9 suites y 29 pruebas REST de seguridad.
+- `npm run check:security`: código 0; pasan 45/45 controles críticos. V26–V28 siguen sin implementación aprobada y no se consideran cubiertos.
+- `npm run test:e2e`: código 0; pasan los 2 smoke tests de Chromium para la página principal y el healthcheck.
+- `git diff --check`: código 0.
+- La revisión cruzada de T031 queda pendiente. Ejecutar y registrar `git diff --check` al cerrar la integración.

@@ -44,12 +44,27 @@ export type Mesa = {
   __typename?: 'Mesa';
   id: Scalars['ID']['output'];
   numero: Scalars['Int']['output'];
+  pedidos: Array<Pedido>;
+};
+
+
+export type MesaPedidosArgs = {
+  estado?: InputMaybe<EstadoPedido>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type Mutation = {
   __typename?: 'Mutation';
+  cambiarEstadoPedido: Pedido;
   crearPedido: Pedido;
   crearResena: Resena;
+};
+
+
+export type MutationCambiarEstadoPedidoArgs = {
+  estado: EstadoPedido;
+  id: Scalars['ID']['input'];
 };
 
 
@@ -71,6 +86,7 @@ export type NuevoPedidoInput = {
 
 export type Pedido = {
   __typename?: 'Pedido';
+  cliente?: Maybe<Scalars['String']['output']>;
   creadoEn: Scalars['String']['output'];
   estado: EstadoPedido;
   id: Scalars['ID']['output'];
@@ -94,10 +110,25 @@ export type Producto = {
 export type Query = {
   __typename?: 'Query';
   csrfToken: Scalars['String']['output'];
+  pedido?: Maybe<Pedido>;
+  pedidos: Array<Pedido>;
   producto?: Maybe<Producto>;
   productos: Array<Producto>;
   resenas: Array<Resena>;
   totalProductos: Scalars['Int']['output'];
+};
+
+
+export type QueryPedidoArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryPedidosArgs = {
+  estado?: InputMaybe<EstadoPedido>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  mesaId?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -264,14 +295,17 @@ export type ItemPedidoResolvers<ContextType = ContextoGraphQL, ParentType extend
 export type MesaResolvers<ContextType = ContextoGraphQL, ParentType extends ResolversParentTypes['Mesa'] = ResolversParentTypes['Mesa']> = {
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   numero?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  pedidos?: Resolver<Array<ResolversTypes['Pedido']>, ParentType, ContextType, RequireFields<MesaPedidosArgs, 'limit' | 'offset'>>;
 };
 
 export type MutationResolvers<ContextType = ContextoGraphQL, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
+  cambiarEstadoPedido?: Resolver<ResolversTypes['Pedido'], ParentType, ContextType, RequireFields<MutationCambiarEstadoPedidoArgs, 'estado' | 'id'>>;
   crearPedido?: Resolver<ResolversTypes['Pedido'], ParentType, ContextType, RequireFields<MutationCrearPedidoArgs, 'input'>>;
   crearResena?: Resolver<ResolversTypes['Resena'], ParentType, ContextType, RequireFields<MutationCrearResenaArgs, 'puntaje' | 'texto'>>;
 };
 
 export type PedidoResolvers<ContextType = ContextoGraphQL, ParentType extends ResolversParentTypes['Pedido'] = ResolversParentTypes['Pedido']> = {
+  cliente?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   creadoEn?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   estado?: Resolver<ResolversTypes['EstadoPedido'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -293,6 +327,8 @@ export type ProductoResolvers<ContextType = ContextoGraphQL, ParentType extends 
 
 export type QueryResolvers<ContextType = ContextoGraphQL, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
   csrfToken?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  pedido?: Resolver<Maybe<ResolversTypes['Pedido']>, ParentType, ContextType, RequireFields<QueryPedidoArgs, 'id'>>;
+  pedidos?: Resolver<Array<ResolversTypes['Pedido']>, ParentType, ContextType, RequireFields<QueryPedidosArgs, 'limit' | 'offset'>>;
   producto?: Resolver<Maybe<ResolversTypes['Producto']>, ParentType, ContextType, RequireFields<QueryProductoArgs, 'id'>>;
   productos?: Resolver<Array<ResolversTypes['Producto']>, ParentType, ContextType, Partial<QueryProductosArgs>>;
   resenas?: Resolver<Array<ResolversTypes['Resena']>, ParentType, ContextType, RequireFields<QueryResenasArgs, 'limit' | 'offset'>>;

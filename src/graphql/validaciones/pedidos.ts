@@ -1,9 +1,6 @@
 import { z } from 'zod';
 
-const idPositivo = z.union([
-  z.string().regex(/^[0-9]+$/).transform(Number),
-  z.number(),
-]).pipe(z.number().int().min(1).max(2_147_483_647));
+import { esquemaIdPedido as idPositivo } from './ids';
 
 const itemPedido = z.object({
   productoId: idPositivo,

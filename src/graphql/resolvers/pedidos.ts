@@ -1,8 +1,9 @@
-import { crear } from '../../services/pedidos.service';
-import type { PedidoConItems } from '../../tipos';
+import { crear, obtenerPorId } from '../../services/pedidos.service';
+import type { Pedido, PedidoConItems } from '../../tipos';
 import type { ContextoGraphQL } from '../contexto';
-import { validarEntrada } from '../errores';
+import { ErrorPublicoGraphQL, validarEntrada } from '../errores';
 import { EstadoPedido, type Resolvers } from '../generado/resolvers';
+import { esquemaIdPedido } from '../validaciones/ids';
 import { esquemaNuevoPedido } from '../validaciones/pedidos';
 
 const estadosPersistidos: Record<string, EstadoPedido> = {
@@ -12,6 +13,17 @@ const estadosPersistidos: Record<string, EstadoPedido> = {
   entregado: EstadoPedido.Entregado,
   cancelado: EstadoPedido.Cancelado,
 };
+
+export const resolversConsultaPedido = {
+  Query: {
+    pedido: async (_padre, args, _contexto) => {
+      const id = validarEntrada(esquemaIdPedido, args.id, 'El ID del pedido no es válido.');
+      const pedido = await obtenerPorId(id);
+      if (!pedido) throw new ErrorPublicoGraphQL('NOT_FOUND', 'El pedido no existe.');
+      return { ...pedido, items: [] };
+    },
+  },
+} satisfies Resolvers;
 
 export const resolversPedidos = {
   Mutation: {
@@ -24,6 +36,20 @@ export const resolversPedidos = {
       });
       if (!pedido) throw new Error('No se pudo recuperar el pedido recién creado.');
       return pedido;
+    },
+  },
+} satisfies Resolvers;
+
+export const resolversClientePedido = {
+  Pedido: {
+    cliente: (pedido: Pedido, _args, contexto: ContextoGraphQL) => {
+      if (!contexto.usuario) {
+        throw new ErrorPublicoGraphQL('UNAUTHENTICATED', 'Tenés que iniciar sesión para consultar el cliente del pedido.');
+      }
+      if (contexto.usuario.rol !== 'admin') {
+        throw new ErrorPublicoGraphQL('FORBIDDEN', 'No tenés permiso para consultar el cliente del pedido.');
+      }
+      return pedido.cliente;
     },
   },
 } satisfies Resolvers;

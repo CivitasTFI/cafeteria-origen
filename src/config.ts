@@ -15,7 +15,7 @@ export default {
   nodeEnv: process.env.NODE_ENV || 'development',
 
   db: {
-    host: process.env.DB_HOST || 'db',
+    host: process.env.DB_HOST || '127.0.0.1',
     port: Number(process.env.DB_PORT || 5432),
     database: process.env.DB_NAME || 'origen',
     user: dbUser,

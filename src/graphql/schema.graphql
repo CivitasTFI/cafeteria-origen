@@ -43,6 +43,7 @@ input FiltroProductos {
 extend type Query {
   productos(filtro: FiltroProductos, limit: Int, offset: Int): [Producto!]!
   producto(id: ID!): Producto
+  pedido(id: ID!): Pedido
   totalProductos(filtro: FiltroProductos): Int!
 }
 
@@ -68,6 +69,10 @@ type Pedido {
   creadoEn: String!
 }
 
+extend type Pedido {
+  cliente: String
+}
+
 input ItemPedidoInput {
   productoId: ID!
   cantidad: Int!
@@ -79,6 +84,15 @@ input NuevoPedidoInput {
   items: [ItemPedidoInput!]!
 }
 
+extend type Query {
+  pedidos(mesaId: Int, estado: EstadoPedido, limit: Int = 20, offset: Int = 0): [Pedido!]!
+}
+
+extend type Mesa {
+  pedidos(estado: EstadoPedido, limit: Int = 20, offset: Int = 0): [Pedido!]!
+}
+
 extend type Mutation {
   crearPedido(input: NuevoPedidoInput!): Pedido!
+  cambiarEstadoPedido(id: ID!, estado: EstadoPedido!): Pedido!
 }
