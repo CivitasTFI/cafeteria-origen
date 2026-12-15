@@ -8,7 +8,7 @@
 
 La spec 011 se ejecuta en **fase A** (ahora) y **fase B** (tras **007**). Fase A completa loaders, resolvers en la ruta `crearPedido` y una **medición parcial** (CA-7a) con conteo SQL. Fase B activa la operación `MedicionLecturasPedidos` sobre `Query.pedidos`, cierra **001 CA-9** y **F10**.
 
-Hoy el repo ya tiene [`src/graphql/loaders.ts`](../../src/graphql/loaders.ts), contexto por petición y resolvers parciales en [`src/graphql/resolvers/pedidos.ts`](../../src/graphql/resolvers/pedidos.ts). Falta `Pedido.items` vía `itemsPorPedidoId` cuando no hay ítems embebidos (P-13) y la suite de pruebas. No existe `Query.pedidos` ni `Query.pedido` en el SDL.
+Fase A integrada: [`loaders.ts`](../../src/graphql/loaders.ts), P-13 en [`pedidos.ts`](../../src/graphql/resolvers/pedidos.ts), tests `loaders.test.ts`, `lecturas-pedidos.resolver.test.ts` y `lecturas-pedidos.http.test.ts` (CA-1–CA-7a). Fase B: [`lecturas-listado-pedidos.ts`](../../src/graphql/lecturas-listado-pedidos.ts) usado por [007](../007-cola/spec.md) en `Query.pedidos`; medición `MedicionLecturasPedidos` en `lecturas-sin-n-mas-uno.postgres.test.ts`.
 
 ```mermaid
 sequenceDiagram
@@ -40,7 +40,7 @@ Fase B agregará `Query.pedidos` (007) al flujo: una lectura de cabeceras + tres
 | Integridad / tipado | Sin `any`; resolvers delgados | Misma regla |
 | N+1 medible | Conteo parcial en CA-7a | Conteo 1 vs 20 pedidos |
 
-**Puerta fase A**: spec/plan/tasks aprobados en PR documental; 005 integrado. **Puerta fase B**: 007 aprobada e integrada con `Query.pedidos` y permisos de listado.
+**Puerta fase A**: cerrada. **Puerta fase B**: cerrada (CA-7b–CA-9, F10, 001 CA-9); ver T120–T123 en [tasks.md](tasks.md).
 
 ## Diseño — Fase A
 

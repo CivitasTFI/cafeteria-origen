@@ -16,8 +16,8 @@ La documentación y la implementación se organizan en **dos fases contractuales
 
 | Fase | Qué incluye | Estado |
 |---|---|---|
-| **A** | Loaders, resolvers en rutas ya integradas (`crearPedido`), medición parcial, tests | Implementable con la información actual del repo |
-| **B** | Medición HTTP 1 vs 20 pedidos, operación `MedicionLecturasPedidos`, cierre F10 y 001 CA-9 | **BLOQUEADA** hasta 007 aprobada e integrada |
+| **A** | Loaders, resolvers en rutas ya integradas (`crearPedido`), medición parcial (CA-7a), tests CA-1–CA-7a | **Entregada** en rama `feature/lectura-sin-n+1` |
+| **B** | Medición HTTP 1 vs 20 pedidos, operación `MedicionLecturasPedidos`, cierre F10 y 001 CA-9 | **Entregada** en rama `feature/lectura-sin-n+1` (T120–T123) |
 
 **Dependencias fase A**
 
@@ -117,9 +117,9 @@ Sin códigos nuevos. La medición parcial no selecciona campos protegidos (`Pedi
 
 ---
 
-## Fase B — Completar cuando 007 esté listo (BLOQUEADO)
+## Fase B — Medición final (entregada)
 
-Los siguientes ítems **no** se implementan ni se exigen en verde hasta que [007](../007-cola/spec.md) esté **aprobada**, integrada en `main` y exponga `Query.pedidos` según 001.
+[007](../007-cola/spec.md) está **aprobada** e integrada (`Query.pedidos`, permisos de personal). Los ítems siguientes cierran F10 y **001 CA-9**; no forman parte de la fase A ya entregada.
 
 | ID | Criterio / entregable | Motivo del bloqueo | Responsable |
 |---|---|---|---|
@@ -128,7 +128,7 @@ Los siguientes ítems **no** se implementan ni se exigen en verde hasta que [007
 | **CA-9** | Segunda petición HTTP; loaders nuevos; datos y orden conservados | Operación nombrada sobre listado | 007 + 011 |
 | **001 CA-9** | Cierre de T020/T021 en [001 tasks](../001-contratos-comunes/tasks.md) | Depende de CA-7b–CA-9 | 011 fase B |
 | **F10** | [ENTREGABLES](../../docs/ENTREGABLES.md) — conteo SQL con 20 pedidos | CA-8 en verde | Tras fase B |
-| **Operación** | `query MedicionLecturasPedidos { pedidos { ... } }` | SDL/query inexistente hoy | 007 define contrato; 011 activa test |
+| **Operación** | `query MedicionLecturasPedidos { pedidos { ... } }` | Activa en `tests/graphql/operaciones/medicion-pedidos.graphql` | 007 + 011 |
 | **Permisos** | Sesión `BARISTA` / `MOZO` / `ADMIN` en medición | Guardias de cola en 007 / 030 | 007 |
 | **006** | Medición opcional de `pedido(id)` con cabecera sin ítems embebidos | `Query.pedido` no está en SDL | 006; 011 solo reutiliza loaders |
 

@@ -2,7 +2,7 @@
 
 **Creada**: 2026-12-11
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO
 
 **Entrada** — F6 del [Plan del TP Final](../../docs/PLAN-TP-FINAL.md#inventario-de-especificaciones), la [constitución](../../.specify/memory/constitution.md) y el contrato de [001 — Contratos comunes](../001-contratos-comunes/spec.md).
 
@@ -10,7 +10,7 @@
 
 Esta funcionalidad permite al personal autorizado consultar los pedidos pendientes y en preparación, y avanzar los pedidos por las transiciones previstas. Incluye la pantalla `barra.html` para el trabajo del barista y la acción administrativa de marcar como entregado. No cambia la creación de pedidos de 005 ni el seguimiento público por ID de 006.
 
-La funcionalidad depende de los pedidos, mesas y estados definidos en 001 y 005, y de la sesión y los roles definidos en 001 y 009. Reutiliza las firmas aprobadas de `Query.pedidos`, `Mesa.pedidos` y `Mutation.cambiarEstadoPedido`; agrega esas definiciones al SDL fuente porque todavía faltan allí, sin cambiar el contrato acordado en 001. Cualquier cambio al contrato común debe acordarse primero en 001 y revisar las specs dependientes.
+La funcionalidad depende de los pedidos, mesas y estados definidos en 001 y 005, y de la sesión y los roles definidos en 001 y 009. Reutiliza las firmas aprobadas de `Query.pedidos`, `Mesa.pedidos` y `Mutation.cambiarEstadoPedido` y las sincroniza en `src/graphql/schema.graphql` con el contrato de 001, sin alterar tipos, nulabilidad ni comportamiento común. Cualquier cambio al contrato común debe acordarse primero en 001 y revisar las specs dependientes.
 
 ## Clarifications
 
@@ -179,4 +179,4 @@ Los errores de ejecución GraphQL usan HTTP `200`. Por la nulabilidad del SDL, u
 - Se adopta el contrato común de paginación y ordenación de 001: límite por defecto 20, máximo 50, más recientes primero y desempate estable por ID.
 - La cola de barra se refresca cada 10 segundos, tal como propone el plan general. Los errores no borran ni reemplazan la última respuesta válida.
 - La cancelación sigue la regla de dominio de 001 (`PENDIENTE → CANCELADO`) y la autorización aclarada para esta funcionalidad: sólo `ADMIN`; no hay control de cancelación en la barra.
-- Las pruebas y la implementación posterior usarán sesiones y datos aislados; esta especificación no autoriza todavía cambios de código ni de tests.
+- Las pruebas y la implementación usan sesiones y datos aislados; el código y los tests quedaron integrados según [tasks.md](tasks.md) (T021–T037).
