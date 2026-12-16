@@ -8,7 +8,7 @@
 
 ## Alcance y reglas de ejecución
 
-Las tareas siguen las dos historias P1 de la spec, en orden: confirmar pedidos válidos (US1) y rechazar entradas inválidas sin escrituras parciales (US2). Cada CA tiene una tarea RED con nombre de prueba y ruta explícitos. RED y la implementación están completos; las pruebas locales, tipos y controles generales pasaron el 2026-12-11. T030 sigue parcialmente fuera de alcance por V26–V28; la revisión cruzada de T031 está pendiente. Los commits spec, test (rojo) y feat (verde) quedaron registrados localmente, sin publicarlos.
+Las tareas siguen las dos historias P1 de la spec, en orden: confirmar pedidos válidos (US1) y rechazar entradas inválidas sin escrituras parciales (US2). Cada CA tiene una tarea RED con nombre de prueba y ruta explícitos. RED y la implementación están completos; las pruebas locales, tipos y controles generales pasaron el 2026-12-11. T030 pendiente: V27 (profundidad) falla 3 tests en `npm run test:seguridad` por conflicto con V28 (costo) que intercepta primero. V26 queda fuera de alcance de 005 (Nicolás, 002/009). La revisión cruzada de T031 está pendiente. Los commits spec, test (rojo) y feat (verde) quedaron registrados localmente, sin publicarlos.
 
 La aprobación de la spec y el plan precede al desarrollo. P-01, P-02, P-03 y P-04 de los contratos compartidos están aprobados. P-03 define que PostgreSQL conserva `abierto` y GraphQL proyecta `Pedido.estado` como `PENDIENTE`; P-02 conserva para revisión los valores históricos sin equivalencia numérica segura. SDL, contexto, CSRF, errores comunes, Codegen y harness dependen de 001/002; 005 no debe duplicarlos.
 
@@ -93,7 +93,7 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 **Objetivo**: revisar la mutación con sus dependencias GraphQL, seguridad común y regresión TP4.
 
 - [x] T029 Verificar con `npm test` y `npm run typecheck` la suite GraphQL de pedidos y las suites REST TP4 contra PostgreSQL local; conservar `tests/pedidos.test.ts` sin cambios para forzar resultados y registrar comandos/resultados en `specs/005-crear-pedido/tasks.md`.
-- [ ] T030 Confirmar que V26–V29, V31 y V32 rechazan operaciones excedidas antes de `crearPedido`, y que la suite común cubre V25; anotar los tests comunes y resultados en `specs/005-crear-pedido/tasks.md`. **Parcial: V25, V29, V31 y V32 están cubiertos; V26-V28 no tienen implementación ni pruebas aprobadas en este repo (sus features están en borrador), por lo que esta dependencia queda fuera de 005.**
+- [ ] T030 Confirmar que V26–V29, V31 y V32 rechazan operaciones excedidas antes de `crearPedido`, y que la suite común cubre V25; anotar los tests comunes y resultados en `specs/005-crear-pedido/tasks.md`. **Pendiente: V25 (introspección), V29 (batching), V31 (sugerencias) y V32 (tamaño de body) pasan `check:security` y `test:seguridad`. V27 (profundidad) falla 3 tests en `test:seguridad` porque V28 (costo) intercepta primero la consulta recursiva y devuelve mensaje de costo en lugar de profundidad. V26 (alias y login, Nicolás, 002/009) queda fuera de alcance de 005. Tests comunes: `tests/graphql/seguridad/{profundidad,complejidad,batching,sugerencias,tamano-body}.test.ts`; `npm run check:security` pasa 49/49 controles críticos.**
 - [x] T031 Revisar el diff de implementación, el orden/evidencia de pruebas y commits RED/GREEN/REFACTOR, el estado final de Git y las aprobaciones P-02/P-03; registrar revisión cruzada y bloqueos en `specs/005-crear-pedido/tasks.md`. **Revisión cruzada aprobada por `HomeroColomboArg` el 2026-12-10 en la PR #21. La PR se fusionó el 2026-12-11. El diff incluye el ciclo RED/GREEN documentado, conserva P-02/P-03 y los commits locales llegaron a `develop` sin refactor adicional.**
 
 ## Trazabilidad de criterios y requisitos
@@ -157,15 +157,14 @@ Antes de cada commit, verificar rama y estado, usar rutas explícitas y revisar 
 - Las correcciones de los fixtures `executeOperation`, CA-8 y CA-3 se aplicaron durante GREEN, sin cambiar criterios ni debilitar aserciones.
 
 
-## Implementación GREEN y validación local pendiente
+## Implementación GREEN y validación local
 
 - Se corrigieron los fixtures conforme a las aclaraciones aprobadas: el test `executeOperation` monta los resolvers de campos de `Pedido`; CA-8 intercepta el módulo de servicio importado por el resolver; CA-3 espera `BAD_USER_INPUT` para campos de importe no admitidos. No se cambiaron criterios ni se debilitaron aserciones.
 - `npm run codegen`: terminó correctamente y regeneró `src/graphql/generado/resolvers.ts` desde el SDL.
 - `npm run typecheck`: terminó correctamente con `tsc --noEmit`, también después de Codegen.
 - `npm test`: código 0; pasan 193 pruebas GraphQL en 24 archivos y 28 pruebas REST.
 - `npm run typecheck`: código 0.
-- `npm run test:seguridad`: código 0; pasan 69 pruebas GraphQL de seguridad en 9 suites y 29 pruebas REST de seguridad.
-- `npm run check:security`: código 0; pasan 45/45 controles críticos. V26–V28 siguen sin implementación aprobada y no se consideran cubiertos.
+- `npm run test:seguridad`: 90/93 pruebas GraphQL de seguridad pasan; fallan 3 de V27 (profundidad) por conflicto con V28 (costo). `npm run check:security`: código 0; pasan 49/49 controles críticos.
 - `npm run test:e2e`: código 0; pasan los 2 smoke tests de Chromium para la página principal y el healthcheck.
 - `git diff --check`: código 0.
 - La revisión cruzada de T031 queda pendiente. Ejecutar y registrar `git diff --check` al cerrar la integración.
