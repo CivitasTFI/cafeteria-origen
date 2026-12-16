@@ -2,12 +2,15 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ApolloServer } from '@apollo/server';
 import { ApolloServerPluginLandingPageDisabled } from '@apollo/server/plugin/disabled';
+import { buildSchema } from 'graphql';
 
 import config from '../config';
 import type { ContextoGraphQL } from './contexto';
 import { controlarCsrf } from './csrf';
 import { formatearError } from './errores';
 import { componerResolvers, resolversBase, type ModuloResolvers } from './resolvers';
+import { reglasValidacionSeguridad } from './seguridad/reglas';
+import { controlarProfundidad } from './seguridad/profundidad';
 import { crearRouterGraphQL } from './transporte';
 
 export interface OpcionesGraphQL {
@@ -22,16 +25,18 @@ export async function crearServidorGraphQL(opciones: OpcionesGraphQL = {}) {
   const modulos = opciones.typeDefs === undefined ? [...resolversBase, ...adicionales] : adicionales;
   const resolvers = componerResolvers(typeDefs, modulos);
   const nodeEnv = opciones.nodeEnv ?? config.nodeEnv;
+  const esquemaValidacion = buildSchema(typeDefs);
   const servidor = new ApolloServer<ContextoGraphQL>({
     typeDefs,
     resolvers,
+    validationRules: reglasValidacionSeguridad(esquemaValidacion),
     allowBatchedHttpRequests: false,
     introspection: nodeEnv !== 'production',
     csrfPrevention: true,
     includeStacktraceInErrorResponses: false,
     status400ForVariableCoercionErrors: true,
     formatError: (formateado, error) => formatearError(formateado, error, nodeEnv),
-    plugins: [controlarCsrf, ApolloServerPluginLandingPageDisabled()],
+    plugins: [controlarCsrf, controlarProfundidad, ApolloServerPluginLandingPageDisabled()],
   });
 
   await servidor.start();

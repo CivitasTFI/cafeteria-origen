@@ -38,9 +38,9 @@
 
 ## Fase 4 — US3 · Rendimiento, seguridad y frontend
 
-- [ ] T020 [P] [US3] **Rojo CA-9**. En 011, probar `agrupa SQL para 1 y 20 pedidos` mediante la misma proyección HTTP con ítems, productos y mesas, con claves distintas. Registrar conteo y agrupación de lecturas reales contra PostgreSQL y comprobar datos, orden y aislamiento entre peticiones.
-- [ ] T021 [US3] **Verde CA-9**. Incorporar loaders por petición y métodos por lote. Repetir la medición y comprobar que cada relación evita un `SELECT` por elemento. Registrar el conteo observado junto al presupuesto de referencia.
-- [ ] T022 [P] [US3] **Rojo CA-10**. Vincular un test identificado V25–V32 por cada fila de la matriz del CA-10 en la spec correspondiente. Reusar los casos de CA-6, CA-14 y CA-15 para V30 y los casos HTTP de 002 para V29 y V32. Probar catálogo, panel y ambas colas de barra como controles admitidos.
+- [x] T020 [P] [US3] **Rojo CA-9**. En 011, `lecturas-sin-n-mas-uno.postgres.test.ts` — proyección `MedicionLecturasPedidos`, fixtures 1 y 20, presupuesto estricto (sin JOIN `productos` en ítems). Commit `test: registra medicion sql pedidos (rojo)`.
+- [x] T021 [US3] **Verde CA-9**. `lecturas-listado-pedidos.ts` + loader de ítems sin JOIN redundante; 4 lecturas principales por petición observadas en verde. Commit `feat: cierra lecturas sin n+1 (verde)`.
+- [ ] T022 [P] [US3] **Rojo CA-10**. Vincular un test identificado V25–V32 por cada fila de la matriz del CA-10 en la spec correspondiente. Reusar los casos de CA-6, CA-14 y CA-15 para V30 y los casos HTTP de 002 para V29 y V32. Probar catálogo, panel y ambas colas de barra como controles admitidos. Para **V28**, [028](../028-complejidad/spec.md) acredita el **presupuesto de costo** (`TOO_MANY_REQUESTS` antes de resolvers) en `tests/graphql/seguridad/complejidad.test.ts`; la paginación inválida (`BAD_USER_INPUT`, máximo 50) sigue en 003, 007 y 010.
 - [ ] T023 [US3] **Verde CA-10**. Integrar los controles de cada fila y repetir sus tests, verificando códigos, datos, ejecución y límites explícitos. Actualizar el checker en las specs de seguridad.
 - [ ] T024 [P] [US3] **Rojo CA-11**. Probar que el cliente conserva la pantalla ante errores de GraphQL con HTTP 200 y muestra el mensaje como texto.
 - [ ] T025 [US3] **Verde CA-11**. Adaptar el cliente común, el sitio público, el panel y la cola a documentos nombrados y variables.

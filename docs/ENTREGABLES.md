@@ -26,7 +26,7 @@ El bloque de Homero (F1–F3, V25, V29, V31 y V32) está aprobado, implementado 
 - [ ] **F7** · [Reseñas](../specs/008-resenas/spec.md). Crear reseñas con sesión, texto de 1–500 caracteres y puntaje de 1–5, guardando el texto original y escapándolo al mostrarlo.
 - [ ] **F8** · [Sesión y autenticación](../specs/009-sesion/spec.md). Conservar la sesión con cookie para `login`, `logout` y `yo`, con rechazo uniforme de credenciales.
 - [ ] **F9** · [Administración](../specs/010-admin/spec.md). Exigir `ADMIN` para usuarios, cambio de rol, reporte por origen y conectividad. Verificar la prohibición de cambiar el propio rol.
-- [ ] **F10** · [Lecturas sin N+1](../specs/011-sin-n-mas-uno/spec.md). Demostrar con un conteo SQL y 20 pedidos con productos y mesas que DataLoader evita una consulta por ítem.
+- [x] **F10** · [Lecturas sin N+1](../specs/011-sin-n-mas-uno/spec.md). Medición HTTP `MedicionLecturasPedidos` con PostgreSQL: 1 y 20 pedidos; 4 `SELECT` principales (`pedidos`, `pedido_items`, `productos`, `mesas`) por petición; ítems sin JOIN redundante a `productos`. Evidencia: `npm run test:graphql -- tests/graphql/lecturas-sin-n-mas-uno.postgres.test.ts` (CA-7b–CA-9).
 
 ### Seguridad
 

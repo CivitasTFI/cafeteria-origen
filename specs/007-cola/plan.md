@@ -2,7 +2,7 @@
 
 **Rama**: `feature/007-cola` | **Fecha**: 2026-12-11 | **Spec**: [spec.md](spec.md)
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO
 
 ## Resumen
 

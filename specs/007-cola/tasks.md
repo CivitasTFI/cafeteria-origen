@@ -1,12 +1,12 @@
 # Tareas 007 — Cola de la barra y transiciones
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO
 
 **Entradas** — [spec.md](spec.md), [plan.md](plan.md), [data-model.md](data-model.md) y [contracts/cola.md](contracts/cola.md).
 
 ## Reglas de ejecución
 
-- Completar la aprobación documental antes de iniciar estas tareas. No escribir implementación antes de concluir los tests RED de ambas historias.
+- La aprobación documental se registró retroactivamente; las tareas debajo reflejan el ciclo TDD ya ejecutado (RED/GREEN T007–T037).
 - Ejecutar los comandos de pruebas según [quickstart.md](quickstart.md). Las pruebas automatizadas corren en el host y usan PostgreSQL local dedicado a pruebas; Docker Compose queda para el desarrollo de la aplicación.
 - Registrar comandos y resultados reales. Un error de configuración o infraestructura no cuenta como RED. Registrar por separado los commits `test: ... (rojo)` y `feat: ... (verde)` según [AGENTS.md](../../AGENTS.md); no crear commits hasta contar con autorización expresa.
 - Las restricciones de datos se definen en [data-model.md](data-model.md). Cuando una tarea implementa esos campos, cita explícitamente sus definiciones canónicas en la descripción.

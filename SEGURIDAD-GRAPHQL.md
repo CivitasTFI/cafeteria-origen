@@ -41,12 +41,12 @@ Completar cada reflexión con observaciones reales de localhost y referencias a 
 
 [Especificación 028](specs/028-complejidad/spec.md)
 
-- **Qué es la vulnerabilidad**. Pendiente.
-- **Cómo se observó en localhost**. Pendiente.
-- **Qué riesgo representa**. Pendiente.
-- **Cómo se corrigió**. Pendiente.
-- **Qué test la verifica**. Pendiente.
-- **Qué cambiaría en un proyecto real**. Pendiente.
+- **Qué es la vulnerabilidad**. Una operación GraphQL puede pedir muchas listas paginadas al tope, alias repetidos y subárboles profundos; el servidor ejecutaría resolvers y accesos a datos proporcionales a ese trabajo aunque el cliente sea abusivo.
+- **Cómo se observó en localhost**. En RED, `028 CA-1` enviaba tres ramas `pedidos(limit: 50)` con subárbol de barra: la respuesta era `200` con datos y el spy del resolver `pedidos` se ejecutaba. Tras el GREEN, la misma petición devuelve `400` con `TOO_MANY_REQUESTS` y cero invocaciones del resolver.
+- **Qué riesgo representa**. Sin tope, un cliente puede forzar trabajo de lectura y serialización desproporcionado respecto del uso legítimo de la cafetería (cola de barra y catálogo paginado).
+- **Cómo se corrigió**. Regla de validación `crearReglaPresupuestoCosto` en `src/graphql/seguridad/costo.ts` (`COSTO_MAXIMO = 10_000`) registrada vía `reglasValidacionSeguridad` en `validationRules` de Apollo. El rechazo usa `ErrorPublicoGraphQL` y el mensaje «La operación supera el límite de costo permitido.». V027 podrá sumar profundidad en `plugins` sin tocar este arreglo.
+- **Qué test la verifica**. [complejidad.test.ts](tests/graphql/seguridad/complejidad.test.ts): CA-1 (costo excesivo antes de resolvers), CA-2 (`ColaBarra` y catálogo bajo el tope), contrato del estimador (~3 360 para `ColaBarra` @20). Regresión V25/V29/V31/V32 en `tests/graphql/seguridad/`. [Evidencia RED/GREEN](specs/028-complejidad/tasks.md#evidencia-de-ejecución).
+- **Qué cambiaría en un proyecto real**. Registrar histogramas del costo estimado en operaciones rechazadas y alertar si aparecen patrones de abuso; recalibrar `COSTO_MAXIMO` solo tras medición en producción y revisión de la spec.
 
 ## 29. Batching sin límite
 

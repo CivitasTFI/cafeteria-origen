@@ -74,13 +74,16 @@ export const resolversCamposPedido = {
       if (!loader) throw new Error('Falta el loader de mesas del contexto.');
       return loader.load(pedido.mesa_id);
     },
-    items: (pedido: Pedido | PedidoConItems, _args, contexto: ContextoGraphQL) => {
+    items: async (pedido: PedidoConItems, _args, contexto: ContextoGraphQL) => {
+      if (Array.isArray(pedido.items)) {
+        return pedido.items;
+      }
       const loader = contexto.loaders?.itemsPorPedidoId;
       if (!loader) throw new Error('Falta el loader de ítems del contexto.');
       return loader.load(pedido.id);
     },
-    total: (pedido: Pedido) => Number(pedido.total),
-    creadoEn: (pedido: Pedido) => pedido.creado_en.toISOString(),
+    total: (pedido: PedidoConItems) => Number(pedido.total),
+    creadoEn: (pedido: PedidoConItems) => pedido.creado_en.toISOString(),
   },
   ItemPedido: {
     producto: async (item, _args, contexto: ContextoGraphQL) => {
