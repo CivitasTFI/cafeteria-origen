@@ -153,3 +153,112 @@ describe.each(['development', 'production'] as const)('027 · HTTP profundidad �
     expect(mesaPedidos.mock.calls.length, 'Mesa.pedidos').toBe(0);
   });
 });
+
+test('027 CA-1 · admite profundidad 6 en el borde', async () => {
+  const ciclo = modulosCiclo();
+  const { servidor } = await crearServidorGraphQL({
+    typeDefs: typeDefsCiclo,
+    modulos: ciclo.modulos,
+  });
+  try {
+    const { body } = await servidor.executeOperation(
+      { query: consultaProfundidad6 },
+      { contextValue: contextoPrueba },
+    );
+    expect(body.kind).toBe('single');
+    if (body.kind !== 'single') return;
+    expect(body.singleResult.errors).toBeUndefined();
+    expect(body.singleResult.data?.pedidos).toBeDefined();
+    expect(ciclo.spies.pedidosRaiz.mock.calls.length, 'Query.pedidos').toBeGreaterThan(0);
+    expect(ciclo.spies.hoja.mock.calls.length, 'Pedido.hoja').toBeGreaterThan(0);
+  } finally {
+    await servidor.stop();
+  }
+});
+
+const typeDefsNegocio = `
+  enum EstadoPedido { PENDIENTE EN_PREPARACION LISTO ENTREGADO CANCELADO }
+  type Producto { id: ID!, nombre: String!, descripcion: String, tipo: String }
+  type ItemPedido { cantidad: Int!, subtotal: Int!, producto: Producto! }
+  type Mesa { id: ID!, numero: Int! }
+  type Pedido {
+    id: ID!
+    estado: EstadoPedido!
+    creadoEn: String!
+    total: Int!
+    mesa: Mesa
+    items: [ItemPedido!]!
+  }
+  type Query {
+    csrfToken: String!
+    pedidos(estado: EstadoPedido, limit: Int, offset: Int): [Pedido!]!
+    pedido(id: ID!): Pedido
+  }
+`;
+
+const consultaColaBarra = `query ColaBarra($limit: Int!, $offset: Int!) {
+  pendientes: pedidos(estado: PENDIENTE, limit: $limit, offset: $offset) {
+    id estado creadoEn mesa { numero } items { cantidad subtotal producto { id nombre } }
+  }
+}`;
+
+const consultaSeguimiento = `query Seguimiento($id: ID!) {
+  pedido(id: $id) {
+    id estado creadoEn total
+    mesa { id numero }
+    items { cantidad subtotal producto { id nombre descripcion tipo } }
+  }
+}`;
+
+const pedidoNegocio = {
+  id: '42',
+  estado: 'PENDIENTE',
+  creadoEn: '2026-01-01T00:00:00.000Z',
+  total: 500,
+  mesa: { id: '3', numero: 3 },
+  items: [{
+    cantidad: 2,
+    subtotal: 500,
+    producto: { id: '9', nombre: 'Espresso', descripcion: 'Prueba', tipo: 'EXPRESO' },
+  }],
+};
+
+const modulosNegocio = [{
+  Query: {
+    pedidos: () => [pedidoNegocio],
+    pedido: (_p: unknown, { id }: { id: string }) => (id === '42' ? pedidoNegocio : null),
+  },
+}];
+
+test('027 CA-4 · conserva ColaBarra y Seguimiento bajo el tope', async () => {
+  const { servidor } = await crearServidorGraphQL({
+    typeDefs: typeDefsNegocio,
+    modulos: modulosNegocio,
+  });
+  try {
+    const cola = await servidor.executeOperation({
+      query: consultaColaBarra,
+      variables: { limit: 20, offset: 0 },
+    }, { contextValue: contextoPrueba });
+    expect(cola.body.kind).toBe('single');
+    if (cola.body.kind !== 'single') return;
+    expect(cola.body.singleResult.errors).toBeUndefined();
+    expect(cola.body.singleResult.data?.pendientes?.[0]?.items?.[0]?.producto?.nombre).toBe('Espresso');
+
+    const seguimiento = await servidor.executeOperation({
+      query: consultaSeguimiento,
+      variables: { id: '42' },
+    }, { contextValue: contextoPrueba });
+    expect(seguimiento.body.kind).toBe('single');
+    if (seguimiento.body.kind !== 'single') return;
+    expect(seguimiento.body.singleResult.errors).toBeUndefined();
+    expect(seguimiento.body.singleResult.data?.pedido?.total).toBe(500);
+  } finally {
+    await servidor.stop();
+  }
+});
+
+test('027 CA-5 · expone PROFUNDIDAD_MAXIMA y acredita checker V27', async () => {
+  const modulo = await import('../../../src/graphql/seguridad/profundidad');
+  expect(modulo.PROFUNDIDAD_MAXIMA).toBe(6);
+});
