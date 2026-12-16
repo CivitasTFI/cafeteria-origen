@@ -1,5 +1,5 @@
 import path from 'path';
-import express from 'express';
+import express, { type Router } from 'express';
 import helmet from 'helmet';
 
 import config from './config';
@@ -14,65 +14,58 @@ import debugRoutes from './routes/debug.routes';
 import csrfRouter from './routes/csrf.routes';
 import { validarCsrf } from './middleware/csrf';
 
-const app = express();
+export function crearApp(routerGraphQL?: Router) {
+  const app = express();
 
-/**
- * FALLA — Ajustes de configuración (OWASP A05:2021)
- *
- * Faltan:
- *  - helmet (cabeceras de seguridad: CSP, X-Content-Type-Options, HSTS...)
- *  - límite de tamaño del cuerpo más estricto por ruta
- *  - rate limiting global
- *  - política de CORS restringida al propio origen
- *  - helmet CSP además sirve como capa extra frente al XSS
- */
-app.use(
-  helmet({
-    contentSecurityPolicy: {
-      directives: {
-        defaultSrc: ["'self'"],
-        scriptSrc: ["'self'"],
-        connectSrc: ["'self'"],
-        styleSrc: ["'self'", "'unsafe-inline'"],
-        imgSrc: ["'self'", 'data:'],
-        fontSrc: ["'self'"],
-        objectSrc: ["'none'"],
-        baseUri: ["'self'"],
-        formAction: ["'self'"],
-        frameAncestors: ["'self'"],
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'"],
+          connectSrc: ["'self'"],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          imgSrc: ["'self'", 'data:'],
+          fontSrc: ["'self'"],
+          objectSrc: ["'none'"],
+          baseUri: ["'self'"],
+          formAction: ["'self'"],
+          frameAncestors: ["'self'"],
+        },
       },
-    },
-    hsts: config.nodeEnv === 'production',
-  }),
-);
-app.use(express.json({ limit: '1mb' }));
-app.use(express.urlencoded({ extended: true }));
+      hsts: config.nodeEnv === 'production',
+    }),
+  );
+  if (routerGraphQL) app.use('/graphql', routerGraphQL);
+  app.use(express.json({ limit: '1mb' }));
+  app.use(express.urlencoded({ extended: true }));
 
-// Archivos subidos por el panel de administración.
-app.use('/uploads', express.static(config.uploadsDir));
+  // Archivos subidos por el panel de administración.
+  app.use('/uploads', express.static(config.uploadsDir));
 
-// Sitio web estático
-app.use(express.static(path.join(__dirname, 'public')));
+  // Sitio web estático
+  app.use(express.static(path.join(__dirname, 'public')));
 
-// CSRF protection
-app.use('/api', csrfRouter);
-app.use('/api', validarCsrf);
+  // CSRF protection
+  app.use('/api', csrfRouter);
+  app.use('/api', validarCsrf);
 
-// --- API --------------------------------------------------------------------
-app.get('/api/salud', (req, res) => {
-  res.json({ ok: true, servicio: 'cafeteria-origen', hora: new Date().toISOString() });
-});
+  app.get('/api/salud', (req, res) => {
+    res.json({ ok: true, servicio: 'cafeteria-origen', hora: new Date().toISOString() });
+  });
 
-app.use('/api/auth', authRoutes);
-app.use('/api/productos', productosRoutes);
-app.use('/api/pedidos', pedidosRoutes);
-app.use('/api/reportes', reportesRoutes);
-app.use('/api/comentarios', comentariosRoutes);
-app.use('/api/admin', adminRoutes);
-app.use('/api/_diagnostico', debugRoutes);
+  app.use('/api/auth', authRoutes);
+  app.use('/api/productos', productosRoutes);
+  app.use('/api/pedidos', pedidosRoutes);
+  app.use('/api/reportes', reportesRoutes);
+  app.use('/api/comentarios', comentariosRoutes);
+  app.use('/api/admin', adminRoutes);
+  app.use('/api/_diagnostico', debugRoutes);
 
-app.use('/api', rutaNoEncontrada);
+  app.use('/api', rutaNoEncontrada);
+  app.use(manejadorErrores);
 
-app.use(manejadorErrores);
+  return app;
+}
 
-export default app;
+export default crearApp();

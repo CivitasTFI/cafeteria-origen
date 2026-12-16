@@ -1,4 +1,4 @@
-import { Pool, type QueryResult, type QueryResultRow } from 'pg';
+import { Pool, type PoolClient, type QueryResult, type QueryResultRow } from 'pg';
 import config from './config';
 
 export const pool = new Pool({
@@ -22,10 +22,29 @@ pool.on('error', (err) => {
  *
  * El tipo `T` describe la forma de cada fila: `db.query<Producto>(...)`.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function query<T extends QueryResultRow = any>(
+export async function query<T extends QueryResultRow = Record<string, unknown>>(
   text: string,
   params: unknown[] = []
 ): Promise<QueryResult<T>> {
   return pool.query<T>(text, params);
+}
+
+export async function enTransaccion<T>(operar: (cliente: PoolClient) => Promise<T>): Promise<T> {
+  const cliente = await pool.connect();
+  let descartarConexion = false;
+  try {
+    await cliente.query('BEGIN');
+    const resultado = await operar(cliente);
+    await cliente.query('COMMIT');
+    return resultado;
+  } catch (error) {
+    try {
+      await cliente.query('ROLLBACK');
+    } catch {
+      descartarConexion = true;
+    }
+    throw error;
+  } finally {
+    cliente.release(descartarConexion);
+  }
 }

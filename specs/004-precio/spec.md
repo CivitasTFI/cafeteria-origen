@@ -1,6 +1,6 @@
 # Especificación 004 — Precio de dominio
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADA — IMPLEMENTADA — INTEGRADA EN `develop`. [Aprobación en PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13) · [Implementación en PR #17](https://github.com/CivitasTFI/cafeteria-origen/pull/17).
 
 **Referencia** — F3 y CA-2 de [001](../001-contratos-comunes/spec.md). [Consigna](../../TP_final_GraphQL.pdf)
 

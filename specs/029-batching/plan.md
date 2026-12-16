@@ -1,6 +1,6 @@
 # Plan 029 — Rechazo de batching HTTP
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADA — IMPLEMENTADA — INTEGRADA EN `develop`. [Aprobación en PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13) · [Implementación en PR #17](https://github.com/CivitasTFI/cafeteria-origen/pull/17).
 
 **Entradas** — [Spec 029](spec.md) · [Plan 002](../002-endpoint/plan.md)
 

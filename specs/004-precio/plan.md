@@ -1,6 +1,6 @@
 # Plan 004 — Precio de dominio
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADA — IMPLEMENTADA — INTEGRADA EN `develop`. [Aprobación en PR #13](https://github.com/CivitasTFI/cafeteria-origen/pull/13) · [Implementación en PR #17](https://github.com/CivitasTFI/cafeteria-origen/pull/17).
 
 **Entrada** — [Spec 004](spec.md) · [Plan 001](../001-contratos-comunes/plan.md)
 

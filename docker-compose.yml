@@ -40,6 +40,21 @@ services:
       timeout: 5s
       retries: 10
 
+  db-migrate:
+    image: postgres:16-alpine
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: "${POSTGRES_PASSWORD:?Configurar POSTGRES_PASSWORD en .env}"
+    volumes:
+      - ./docker/migrations/005-mesas.sql:/migration.sql:ro
+    networks:
+      - red_origen
+    entrypoint: ["psql"]
+    command: ["-X", "-w", "-h", "db", "-U", "postgres", "-d", "origen", "-v", "ON_ERROR_STOP=1", "-f", "/migration.sql"]
+
   app:
     build:
       context: .
@@ -49,6 +64,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
     environment:
       NODE_ENV: development
       PORT: 3000

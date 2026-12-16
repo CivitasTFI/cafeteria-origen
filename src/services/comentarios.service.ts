@@ -9,7 +9,7 @@ export interface NuevoComentario {
 }
 
 const MAX_AUTOR = 40;
-const MAX_TEXTO = 280;
+const MAX_TEXTO = 500;
 
 function esTextoValido(valor: unknown, maximo: number): valor is string {
   return typeof valor === 'string' &&
@@ -26,12 +26,26 @@ export async function listar(): Promise<Comentario[]> {
   return rows;
 }
 
+/** Lista comentarios paginados: más recientes primero, desempate por id descendente. */
+export async function listarPaginado(limit: number, offset: number): Promise<Comentario[]> {
+  const { rows } = await db.query<Comentario>(
+    `SELECT * FROM comentarios
+     ORDER BY creado_en DESC, id DESC
+     LIMIT $1 OFFSET $2`,
+    [limit, offset],
+  );
+  return rows;
+}
+
 /** Crea un comentario. */
 export async function crear({ autor, texto, calificacion }: NuevoComentario): Promise<Comentario> {
-  if (!esTextoValido(autor, MAX_AUTOR)) {
+  const autorNormalizado = typeof autor === 'string' ? autor.trim() : autor;
+  const textoNormalizado = typeof texto === 'string' ? texto.trim() : texto;
+
+  if (!esTextoValido(autorNormalizado, MAX_AUTOR)) {
     throw Object.assign(new Error('Autor de reseña inválido.'), { status: 400 });
   }
-  if (!esTextoValido(texto, MAX_TEXTO)) {
+  if (!esTextoValido(textoNormalizado, MAX_TEXTO)) {
     throw Object.assign(new Error('Texto de reseña inválido.'), { status: 400 });
   }
   if (typeof calificacion !== 'number' || !Number.isInteger(calificacion) || calificacion < 1 || calificacion > 5) {
@@ -42,7 +56,7 @@ export async function crear({ autor, texto, calificacion }: NuevoComentario): Pr
     `INSERT INTO comentarios (autor, texto, calificacion)
      VALUES ($1, $2, $3)
      RETURNING *`,
-    [autor, texto, calificacion]
+    [autorNormalizado, textoNormalizado, calificacion]
   );
   return rows[0];
 }

@@ -2,11 +2,11 @@
 
 **Branch**: `docs/planificacion-tp-final` | **Date**: 2026-12-01 | **Spec**: [spec.md](spec.md)
 
-**Estado**: Propuesta de diseño. La aprobación del equipo habilita las specs de implementación.
+**Estado**: Aprobado por el equipo.
 
 ## Resumen
 
-Acordar la interfaz compartida para que infraestructura, catálogo, pedidos, identidad y frontend se desarrollen de forma modular con los mismos tipos. El [plan general](../../docs/PLAN-TP-FINAL.md) asigna responsables propuestos y las specs de funcionalidad incorporarán la implementación.
+La interfaz compartida permite desarrollar infraestructura, catálogo, pedidos, identidad y frontend con los mismos tipos. La implementación y las verificaciones se registran en las specs de funcionalidad. [Plan general](../../docs/PLAN-TP-FINAL.md) · [Seguimiento de 001](tasks.md)
 
 ## Contexto técnico
 
@@ -17,7 +17,7 @@ Acordar la interfaz compartida para que infraestructura, catálogo, pedidos, ide
 | Almacenamiento | PostgreSQL con el rol restringido que ya usa la app. Mesas, migración de estados y permisos de la tabla se resuelven en la spec 005. |
 | Pruebas | Vitest, `executeOperation`, Supertest y Playwright. Propuesta de PostgreSQL local dedicado con el driver existente para probar sin Docker. Los resolvers pueden usar dependencias controladas. Integración HTTP y E2E tienen bases y fixtures separadas. |
 | Rendimiento | Medir SQL real con 1 y 20 pedidos. Una lectura de pedidos y tres lotes para ítems, productos y mesas es una referencia de diseño. El CA-9 comprueba la carga por lotes con la implementación medida en 011. |
-| Alcance | Consigna completa y paridad aprobada de las pantallas TP4. La rama actual contiene el trabajo documental de la primera PR. |
+| Alcance | Consigna completa y paridad aprobada de las pantallas TP4. |
 
 ## Constitution Check
 
@@ -37,7 +37,7 @@ Acordar la interfaz compartida para que infraestructura, catálogo, pedidos, ide
 specs/001-contratos-comunes/
 ├── spec.md    Contratos, SDL, criterios y propuestas
 ├── plan.md    Diseño, decisiones y validación
-└── tasks.md   Trabajo futuro asociado a los criterios
+└── tasks.md   Tareas y evidencia por criterio
 ```
 
 La revisión inicial, el modelo de datos y el recorrido de validación se documentan en estas tres piezas para mantener un único contrato transversal.
@@ -90,4 +90,4 @@ La revisión inicial, el modelo de datos y el recorrido de validación se docume
 
 ## Complejidad y decisiones abiertas
 
-Usar un SDL, un cliente común y los servicios existentes. Los adaptadores de persistencia cubren pruebas, filtros y lecturas de relaciones. Revisar los contratos compartidos en la primera PR según [P-01 a P-08](spec.md#decisiones-pendientes). Cada responsable detalla la implementación de su spec y registra las mediciones y casos de datos que requieran ajustes.
+Usar un SDL, un cliente común y los servicios existentes. Los adaptadores de persistencia cubren pruebas, filtros y lecturas de relaciones. Aplicar los contratos aprobados [P-01 a P-08](spec.md#decisiones-aprobadas). Cada responsable detalla la implementación de su spec y registra las mediciones y casos de datos que requieran ajustes.
