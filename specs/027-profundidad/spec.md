@@ -1,6 +1,6 @@
 # Especificación 027 — Consultas profundas
 
-**Estado** — APROBADO
+**Estado** — APROBADO — IMPLEMENTADA (rama `feature/profundidad`)
 
 **Referencia** — V27. [Contrato común 001](../001-contratos-comunes/spec.md#seguridad-y-datos-de-prueba) · [002](../002-endpoint/spec.md) · [Inventario del TP Final](../../docs/PLAN-TP-FINAL.md#inventario-de-especificaciones)
 

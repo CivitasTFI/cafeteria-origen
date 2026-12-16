@@ -1,6 +1,6 @@
 # Plan 027 — Consultas profundas
 
-**Estado** — APROBADO
+**Estado** — APROBADO — IMPLEMENTADA (rama `feature/profundidad`; plugin `controlarProfundidad` en lugar de `validationRules` por contrato HTTP 200 + `TOO_MANY_REQUESTS`)
 
 **Entradas** — [Spec 027](spec.md) · [Plan 002](../002-endpoint/plan.md) · [Plan general](../../docs/PLAN-TP-FINAL.md)
 
