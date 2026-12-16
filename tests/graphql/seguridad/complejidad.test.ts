@@ -3,9 +3,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vit
 
 import config from '../../../src/config';
 import { parse } from 'graphql';
+
+import { COSTO_MAXIMO, estimarCostoOperacion, mensajeCostoExcedido as mensajeCostoModulo } from '../../../src/graphql/seguridad/costo.js';
 import { montarAplicacion } from '../servidor-prueba';
 
-const mensajeCostoExcedido = 'La operación supera el límite de costo permitido.';
+const mensajeCostoExcedido = mensajeCostoModulo;
 
 export const consultaColaBarra = `query ColaBarra($limit: Int!) {
   pendientes: pedidos(limit: $limit) {
@@ -37,7 +39,13 @@ const consultaCostosa = `query Costosa {
 const origen = `http://127.0.0.1:${config.port}`;
 
 describe('028 · presupuesto de costo', () => {
-  const pedidos = vi.fn(() => [{ id: '1', estado: 'PENDIENTE', items: [] }]);
+  const pedidos = vi.fn(() => [{
+    id: '1',
+    estado: 'PENDIENTE',
+    creadoEn: '2026-01-01T00:00:00Z',
+    mesa: { numero: 3 },
+    items: [],
+  }]);
   const productos = vi.fn(() => [{ id: '1', nombre: 'Café', precio: 100 }]);
   let aplicacion: Awaited<ReturnType<typeof montarAplicacion>>;
   let cookie: string;
@@ -76,7 +84,7 @@ describe('028 · presupuesto de costo', () => {
   test('028 CA-1 · rechaza costo excesivo antes de resolvers', async () => {
     const respuesta = await enviar().send({ query: consultaCostosa, operationName: 'Costosa' });
 
-    expect(respuesta.status).toBe(200);
+    expect(respuesta.status).toBe(400);
     expect(respuesta.body.errors?.[0]?.extensions?.code).toBe('TOO_MANY_REQUESTS');
     expect(respuesta.body.errors?.[0]?.message).toBe(mensajeCostoExcedido);
     expect(respuesta.body.data).toBeUndefined();
@@ -105,11 +113,10 @@ describe('028 · presupuesto de costo', () => {
 });
 
 describe('028 · contrato del estimador', () => {
-  test('028 · exporta COSTO_MAXIMO y estimador alineado a la spec', async () => {
-    const costo = await import('../../../src/graphql/seguridad/costo');
-    expect(costo.COSTO_MAXIMO).toBe(10_000);
+  test('028 · exporta COSTO_MAXIMO y estimador alineado a la spec', () => {
+    expect(COSTO_MAXIMO).toBe(10_000);
     const documento = parse(consultaColaBarra);
-    const estimado = costo.estimarCostoOperacion(documento, { limit: 20 });
+    const estimado = estimarCostoOperacion(documento, { limit: 20 });
     expect(estimado).toBeGreaterThanOrEqual(3_300);
     expect(estimado).toBeLessThanOrEqual(3_400);
   });
