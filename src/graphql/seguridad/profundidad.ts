@@ -8,7 +8,7 @@ import {
 
 import { ErrorPublicoGraphQL } from '../errores';
 
-const PROFUNDIDAD_MAXIMA_INTERNA = 6;
+export const PROFUNDIDAD_MAXIMA = 6;
 
 export const mensajeProfundidadExcedida = 'La operación supera la profundidad permitida.';
 
@@ -83,7 +83,7 @@ export function profundidadMaximaDocumento(documento: DocumentNode): number {
 }
 
 function topeProfundidad(): number {
-  return PROFUNDIDAD_MAXIMA_INTERNA;
+  return PROFUNDIDAD_MAXIMA;
 }
 
 export const controlarProfundidad: ApolloServerPlugin = {
