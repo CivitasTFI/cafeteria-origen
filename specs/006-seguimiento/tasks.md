@@ -101,6 +101,7 @@ El trabajo sigue RED → GREEN → REFACTOR opcional: escribir y ejecutar las pr
 
 - [X] T028 Ejecutar `npm test` desde el host contra PostgreSQL local para unitarios, resolvers, integración HTTP y regresión REST TP4 con datos aislados; registrar resultado, conservando `tests/pedidos.test.ts` sin cambios para forzar compatibilidad.
 - [X] T029 Verificar la operación de seguimiento con la política compartida de producción en `tests/graphql/seguimiento.http.test.ts`: introspección (V25), exceso de alias (V26), profundidad (V27), costo (V28), arreglo de operaciones (V29), sugerencias (V31) y body superior a 100 KiB (V32) deben rechazarse en la capa y con el resultado definidos por 001/002; verificar que los rechazos previos a resolver no acceden al servicio.
+  - **V27 (027)**: La profundidad máxima se acredita en [`tests/graphql/seguridad/profundidad.test.ts`](../../tests/graphql/seguridad/profundidad.test.ts) (spec [027-profundidad](../027-profundidad/spec.md)); no duplicar el control en el módulo de seguimiento.
 - [X] T030 Ejecutar `npm run check:security` desde el host y `npm run test:seguridad` contra PostgreSQL local, registrar resultados y revisar `tests/seguridad.test.ts` para confirmar que la cobertura TP4 no se haya debilitado.
 
 ## Dependencias y orden de ejecución
