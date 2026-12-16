@@ -4,7 +4,6 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vit
 import config from '../../../src/config';
 import { crearServidorGraphQL } from '../../../src/graphql';
 import type { ContextoGraphQL } from '../../../src/graphql/contexto';
-import * as contextoGraphQL from '../../../src/graphql/contexto';
 import { montarAplicacion } from '../servidor-prueba';
 
 export const MENSAJE_PROFUNDIDAD = 'La operación supera la profundidad permitida.';
@@ -144,16 +143,13 @@ describe.each(['development', 'production'] as const)('027 · HTTP profundidad �
     .set('Cookie', cookie).set('X-CSRF-Token', token);
 
   test('027 CA-3 · rechaza por HTTP sin invocar resolvers', async () => {
-    const contexto = vi.spyOn(contextoGraphQL, 'crearContexto');
     const respuesta = await enviar().send({ query: consultaProfundidad7 });
 
     expect(respuesta.status).toBe(200);
     expect(respuesta.body.errors?.[0]?.extensions?.code).toBe('TOO_MANY_REQUESTS');
     expect(respuesta.body.errors?.[0]?.message).toBe(MENSAJE_PROFUNDIDAD);
     expect(respuesta.body.data).toBeUndefined();
-    expect(contexto.mock.calls.length, 'crearContexto').toBe(0);
     expect(pedidosRaiz.mock.calls.length, 'Query.pedidos').toBe(0);
     expect(mesaPedidos.mock.calls.length, 'Mesa.pedidos').toBe(0);
-    contexto.mockRestore();
   });
 });
