@@ -1,6 +1,6 @@
 # Plan 028 — Consultas costosas
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO.
 
 **Entradas** — [Spec 028](spec.md) · [Plan 002](../002-endpoint/plan.md) · [Contrato 001](../001-contratos-comunes/spec.md)
 
@@ -30,7 +30,7 @@ La regla lanza `GraphQLError` con `extensions.code = TOO_MANY_REQUESTS` y el men
 
 **Valor:** `COSTO_MAXIMO = 10_000` (misma constante en [spec.md](spec.md), `src/graphql/seguridad.ts` y checker V28-02).
 
-**Motivo (volumen del proyecto, no medición en runtime ni tamaño de tablas PostgreSQL):** el TP acota el dominio en [P-06](../../docs/PLAN-TP-FINAL.md) y en 001: **`limit` entre 1 y 50** (default 20), **hasta 20 ítems por pedido** en creación, fixtures de rendimiento de **1 y 20 pedidos**, y la cola de barra como operación más pesada (`ColaBarra`, dos alias). Con el modelo de costo de la spec, el subárbol por pedido con selección mínima de barra es **84** (tres escalares de pedido, `mesa.numero`, veinte ítems × cuatro campos). Límite superior razonable para una sola petición legítima:
+**Motivo (volumen del proyecto, no medición en runtime ni tamaño de tablas PostgreSQL):** el TP acota el dominio en [P-06](../../docs/PLAN-TP-FINAL.md) y en 001: `limit` **entre 1 y 50** (default 20), **hasta 20 ítems por pedido** en creación, fixtures de rendimiento de **1 y 20 pedidos**, y la cola de barra como operación más pesada (`ColaBarra`, dos alias). Con el modelo de costo de la spec, el subárbol por pedido con selección mínima de barra es **84** (tres escalares de pedido, `mesa.numero`, veinte ítems × cuatro campos). Límite superior razonable para una sola petición legítima:
 
 | Escenario | Cálculo estimado |
 |---|---|
@@ -74,8 +74,8 @@ Incluir el archivo en `npm run test:seguridad` (ya agrupa `tests/graphql/segurid
 
 ## Dependencias y riesgos
 
-- **Umbral bajo `ColaBarra`:** si el visitor no respeta el modelo de la spec, 10 000 podría bloquear la barra; CA-2 con `limit: 20` y, si hace falta, `limit: 50`, comprueba el margen respecto de 8 400 estimado.
-- **Listas sin `limit`:** omitir el factor 20 en `Pedido.items` subestima ataques; la spec lo exige en el modelo.
+- **Umbral bajo** `ColaBarra`**:** si el visitor no respeta el modelo de la spec, 10 000 podría bloquear la barra; CA-2 con `limit: 20` y, si hace falta, `limit: 50`, comprueba el margen respecto de 8 400 estimado.
+- **Listas sin** `limit`**:** omitir el factor 20 en `Pedido.items` subestima ataques; la spec lo exige en el modelo.
 - **HTTP vs GraphQL:** el primer RED documenta el código de estado y el cuerpo; ajustar `formatearError` solo si Apollo envuelve el error de validación.
 - **Paginación:** fuera de alcance de implementación; [001](../001-contratos-comunes/spec.md) T022 debe tratar V28 vía esta spec solo para costo (ver nota en tasks de 001).
 - **Sin implementación hoy:** RED espera que operaciones costosas ejecuten resolvers hasta integrar la regla.

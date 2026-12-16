@@ -1,6 +1,6 @@
 # Tareas 027 — Consultas profundas
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO.
 
 **Entradas** — [Spec 027](spec.md) · [Plan 027](plan.md)
 
@@ -28,7 +28,7 @@ Identificadores `TNNN`, escenario US vinculado y nombre de prueba `027 CA-N · �
   - `027 CA-3 · rechaza por HTTP sin invocar Apollo` (perfiles `development` y `production`, patrón [batching.test.ts](../../tests/graphql/seguridad/batching.test.ts)).
   - **No** incluir CA-1, CA-4 ni CA-5 en este commit. Ejecutar y registrar fallo esperado (sin `validationRules`, profundidad 7 no devuelve `TOO_MANY_REQUESTS` y/o hay invocaciones > 0).
 
-- [ ] **T003** [US1] **GREEN CA-2, CA-3.** Commit `feat: profundidad (verde)`. Implementar [`src/graphql/seguridad/profundidad.ts`](../../src/graphql/seguridad/profundidad.ts) y registrar `validationRules` en [`src/graphql/index.ts`](../../src/graphql/index.ts). Repetir únicamente los tests de T002. Alcance parcial: la regla debe rechazar profundidad 7; **no** es obligatorio aún exportar `PROFUNDIDAD_MAXIMA` ni entradas `V27-*` en el checker.
+- [ ] **T003** [US1] **GREEN CA-2, CA-3.** Commit `feat: profundidad (verde)`. Implementar [`src/graphql/seguridad/profundidad.ts`](../../src/graphql/seguridad/profundidad.ts) y registrar `validationRules` en [`src/graphql/index.ts`](../../src/graphql/index.ts). Repetir únicamente los tests de T002. Alcance parcial: la regla debe rechazar profundidad 7; **no** es obligatorio aún exportar `PROFUNDIDAD_MAXIMA` ni entradas `V27-`* en el checker.
 
 - [ ] **T004** [US1] [US2] [US3] **RED CA-1, CA-4, CA-5.** Commit `test: profundidad (rojo)`. Extender `profundidad.test.ts` con:
   - `027 CA-1 · admite profundidad 6 en el borde`.

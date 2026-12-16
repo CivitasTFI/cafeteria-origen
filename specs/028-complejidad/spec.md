@@ -1,6 +1,6 @@
 # Especificación 028 — Consultas costosas
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO.
 
 **Referencia** — V28. [Contrato común 001](../001-contratos-comunes/spec.md#seguridad-y-datos-de-prueba) · [Transporte 002](../002-endpoint/spec.md) · [Plan general P-06](../../docs/PLAN-TP-FINAL.md#decisiones-para-el-equipo)
 

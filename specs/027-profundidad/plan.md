@@ -1,6 +1,6 @@
 # Plan 027 — Consultas profundas
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO
 
 **Entradas** — [Spec 027](spec.md) · [Plan 002](../002-endpoint/plan.md) · [Plan general](../../docs/PLAN-TP-FINAL.md)
 

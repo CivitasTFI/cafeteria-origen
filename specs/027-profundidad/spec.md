@@ -1,6 +1,6 @@
 # Especificación 027 — Consultas profundas
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO
 
 **Referencia** — V27. [Contrato común 001](../001-contratos-comunes/spec.md#seguridad-y-datos-de-prueba) · [002](../002-endpoint/spec.md) · [Inventario del TP Final](../../docs/PLAN-TP-FINAL.md#inventario-de-especificaciones)
 
@@ -50,7 +50,7 @@ Depende de [001](../001-contratos-comunes/spec.md) (P-06, CA-10, tabla V27 y `TO
 
 - Registrar una `ValidationRule` en `crearServidorGraphQL` de [`src/graphql/index.ts`](../../src/graphql/index.ts).
 - Implementar la regla en [`src/graphql/seguridad/profundidad.ts`](../../src/graphql/seguridad/profundidad.ts) con `crearReglaProfundidad` y constante `PROFUNDIDAD_MAXIMA`.
-- El vector principal de abuso es el ciclo **`Mesa.pedidos` ↔ `Pedido.mesa`**; las pruebas deben incluir una cadena cíclica en esquema mínimo de test.
+- El vector principal de abuso es el ciclo `Mesa.pedidos` **↔** `Pedido.mesa`; las pruebas deben incluir una cadena cíclica en esquema mínimo de test.
 - Orden futuro en `validationRules`: profundidad (027) antes que alias (026) y costo (028), sin mezclar lógicas en un solo archivo.
 
 ## Casos límite

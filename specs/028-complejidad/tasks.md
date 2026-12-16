@@ -1,6 +1,6 @@
 # Tareas 028 — Consultas costosas
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO.
 
 **Entradas** — [Spec 028](spec.md) · [Plan 028](plan.md)
 
