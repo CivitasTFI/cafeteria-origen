@@ -49,6 +49,9 @@ export function formatearError(
   }
 
   const codigo = formateado.extensions?.code;
+  if (!path && codigo === 'TOO_MANY_REQUESTS' && typeof formateado.message === 'string') {
+    return { message: formateado.message, locations, extensions: { code: 'TOO_MANY_REQUESTS' } };
+  }
   if (!path && typeof codigo === 'string' && codigosProtocolo.has(codigo)) {
     const mensaje = nodeEnv === 'production' ? mensajesProtocoloProduccion.get(codigo) : undefined;
     if (mensaje !== undefined) return { message: mensaje, extensions: { code: codigo } };
