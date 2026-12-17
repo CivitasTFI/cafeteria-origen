@@ -1,8 +1,6 @@
 import type { GraphQLSchema } from 'graphql';
 
-import { crearReglaPresupuestoCosto } from './costo';
-
-/** V027 podrá registrar `controlarProfundidad` en `plugins` de Apollo sin modificar estas reglas. */
-export function reglasValidacionSeguridad(schema: GraphQLSchema) {
-  return [crearReglaPresupuestoCosto(schema)];
+/** Hueco para reglas futuras (p. ej. alias V26). V027 y V028 en `controlarPresupuestosOperacion`. */
+export function reglasValidacionSeguridad(_schema: GraphQLSchema) {
+  return [];
 }

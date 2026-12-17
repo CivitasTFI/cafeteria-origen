@@ -219,16 +219,20 @@ export function estimarCostoOperacion(
   return costoDocumento(esquema, documento, variables);
 }
 
+export function costoDocumentoSinVariables(schema: GraphQLSchema, documento: DocumentNode): number {
+  const operaciones = documento.definitions.filter(
+    (definicion): definicion is OperationDefinitionNode => definicion.kind === Kind.OPERATION_DEFINITION,
+  );
+  const valores = operaciones.map(() => Object.create(null) as Record<string, unknown>);
+  return costoDocumento(schema, documento, valores);
+}
+
 export function crearReglaPresupuestoCosto(schema: GraphQLSchema): ValidationRule {
   return function reglaPresupuestoCosto(context: ValidationContext) {
     return {
       Document: {
         leave(documento) {
-          const operaciones = documento.definitions.filter(
-            (definicion): definicion is OperationDefinitionNode => definicion.kind === Kind.OPERATION_DEFINITION,
-          );
-          const valores = operaciones.map(() => Object.create(null) as Record<string, unknown>);
-          const costo = costoDocumento(schema, documento, valores);
+          const costo = costoDocumentoSinVariables(schema, documento);
           if (costo > COSTO_MAXIMO) {
             context.reportError(new ErrorPublicoGraphQL('TOO_MANY_REQUESTS', mensajeCostoExcedido));
           }
