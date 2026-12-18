@@ -10,7 +10,7 @@ import { controlarCsrf } from './csrf';
 import { formatearError } from './errores';
 import { componerResolvers, resolversBase, type ModuloResolvers } from './resolvers';
 import { reglasValidacionSeguridad } from './seguridad/reglas';
-import { controlarProfundidad } from './seguridad/profundidad';
+import { crearControlarPresupuestosOperacion } from './seguridad/presupuestos';
 import { crearRouterGraphQL } from './transporte';
 
 export interface OpcionesGraphQL {
@@ -36,7 +36,11 @@ export async function crearServidorGraphQL(opciones: OpcionesGraphQL = {}) {
     includeStacktraceInErrorResponses: false,
     status400ForVariableCoercionErrors: true,
     formatError: (formateado, error) => formatearError(formateado, error, nodeEnv),
-    plugins: [controlarCsrf, controlarProfundidad, ApolloServerPluginLandingPageDisabled()],
+    plugins: [
+      controlarCsrf,
+      crearControlarPresupuestosOperacion(esquemaValidacion),
+      ApolloServerPluginLandingPageDisabled(),
+    ],
   });
 
   await servidor.start();

@@ -610,11 +610,13 @@ const CONTROLES: Control[] = [
   {
     id: 'V28-01',
     categoria: 'GraphQL',
-    titulo: 'Apollo aplica el presupuesto de costo en validación',
-    detalle: 'Registrar validationRules con reglasValidacionSeguridad o crearReglaPresupuestoCosto.',
+    titulo: 'Apollo aplica el presupuesto de costo antes de ejecutar resolvers',
+    detalle:
+      'Registrar controlarPresupuestosOperacion (profundidad y costo en serie) o validationRules con crearReglaPresupuestoCosto.',
     tipo: 'presente',
     archivos: ['src/graphql/index.ts'],
-    patron: /\bvalidationRules\s*:\s*reglasValidacionSeguridad\s*\(/,
+    patron:
+      /\bplugins\s*:\s*\[[^\]]*\bcrearControlarPresupuestosOperacion\s*\(|\bplugins\s*:\s*\[[^\]]*\bcontrolarPresupuestoCosto\b|\bvalidationRules\s*:\s*reglasValidacionSeguridad\s*\([^)]*\)[\s\S]*\bcrearReglaPresupuestoCosto\s*\(/,
     critico: true,
   },
   {
@@ -651,10 +653,12 @@ const CONTROLES: Control[] = [
     id: 'V27-01',
     categoria: 'GraphQL',
     titulo: 'Apollo aplica el tope de profundidad antes de ejecutar resolvers',
-    detalle: 'Registrar el plugin controlarProfundidad al crear Apollo Server.',
+    detalle:
+      'Registrar controlarPresupuestosOperacion o el plugin controlarProfundidad al crear Apollo Server.',
     tipo: 'presente',
     archivos: ['src/graphql/index.ts'],
-    patron: /\bplugins\s*:\s*\[[^\]]*\bcontrolarProfundidad\b/,
+    patron:
+      /\bplugins\s*:\s*\[[^\]]*\bcrearControlarPresupuestosOperacion\s*\(|\bplugins\s*:\s*\[[^\]]*\bcontrolarProfundidad\b/,
     critico: true,
   },
   {

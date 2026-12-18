@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vit
 import config from '../../../src/config';
 import { crearServidorGraphQL } from '../../../src/graphql';
 import type { ContextoGraphQL } from '../../../src/graphql/contexto';
+import { PROFUNDIDAD_MAXIMA } from '../../../src/graphql/seguridad/profundidad.js';
 import { montarAplicacion } from '../servidor-prueba';
 
 export const MENSAJE_PROFUNDIDAD = 'La operación supera la profundidad permitida.';
@@ -243,7 +244,10 @@ test('027 CA-4 · conserva ColaBarra y Seguimiento bajo el tope', async () => {
     expect(cola.body.kind).toBe('single');
     if (cola.body.kind !== 'single') return;
     expect(cola.body.singleResult.errors).toBeUndefined();
-    expect(cola.body.singleResult.data?.pendientes?.[0]?.items?.[0]?.producto?.nombre).toBe('Espresso');
+    const colaData = cola.body.singleResult.data as {
+      pendientes?: Array<{ items?: Array<{ producto?: { nombre?: string } }> }>;
+    } | null | undefined;
+    expect(colaData?.pendientes?.[0]?.items?.[0]?.producto?.nombre).toBe('Espresso');
 
     const seguimiento = await servidor.executeOperation({
       query: consultaSeguimiento,
@@ -252,13 +256,13 @@ test('027 CA-4 · conserva ColaBarra y Seguimiento bajo el tope', async () => {
     expect(seguimiento.body.kind).toBe('single');
     if (seguimiento.body.kind !== 'single') return;
     expect(seguimiento.body.singleResult.errors).toBeUndefined();
-    expect(seguimiento.body.singleResult.data?.pedido?.total).toBe(500);
+    const seguimientoData = seguimiento.body.singleResult.data as { pedido?: { total?: number } } | null | undefined;
+    expect(seguimientoData?.pedido?.total).toBe(500);
   } finally {
     await servidor.stop();
   }
 });
 
-test('027 CA-5 · expone PROFUNDIDAD_MAXIMA y acredita checker V27', async () => {
-  const modulo = await import('../../../src/graphql/seguridad/profundidad');
-  expect(modulo.PROFUNDIDAD_MAXIMA).toBe(6);
+test('027 CA-5 · expone PROFUNDIDAD_MAXIMA y acredita checker V27', () => {
+  expect(PROFUNDIDAD_MAXIMA).toBe(6);
 });

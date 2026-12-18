@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import type { Pool, PoolClient } from 'pg';
 import request from 'supertest';
@@ -17,7 +16,7 @@ const puerto = Number(process.env.DB_PORT ?? 5432);
 const credencialPlaceholder = /reemplazar-por/i;
 
 const operacionMedicion = readFileSync(
-  join(fileURLToPath(new URL('.', import.meta.url)), 'operaciones', 'medicion-pedidos.graphql'),
+  join(process.cwd(), 'tests/graphql/operaciones/medicion-pedidos.graphql'),
   'utf8',
 );
 
