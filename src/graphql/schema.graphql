@@ -6,12 +6,24 @@ type Resena {
   creadaEn: String!
 }
 
+enum Rol { ADMIN BARISTA MOZO CLIENTE }
+
+type Usuario {
+  id: ID!
+  usuario: String!
+  nombre: String
+  rol: Rol!
+}
+
 type Query {
   csrfToken: String!
+  yo: Usuario
   resenas(limit: Int = 20, offset: Int = 0): [Resena!]!
 }
 
 type Mutation {
+  login(usuario: String!, contrasena: String!): Usuario!
+  logout: Boolean!
   crearResena(texto: String!, puntaje: Int!): Resena!
 }
 

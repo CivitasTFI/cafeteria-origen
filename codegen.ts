@@ -14,6 +14,7 @@ const config: CodegenConfig = {
           Mesa: '../../tipos#MesaPersistida',
           Pedido: '../../tipos#PedidoConItems',
           Producto: '../../tipos#ProductoConPrecio',
+          Usuario: '../../tipos#UsuarioSesion',
         },
       },
       hooks: {

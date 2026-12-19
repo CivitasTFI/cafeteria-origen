@@ -1,6 +1,8 @@
 import type { ApolloServer } from '@apollo/server';
 import { expressMiddleware } from '@apollo/server/express4';
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
+import { rateLimit } from 'express-rate-limit';
+import { getOperationAST, Kind, parse, type DocumentNode, type OperationDefinitionNode, type SelectionSetNode } from 'graphql';
 
 import { errorOrigenCruzado } from '../middleware/csrf';
 import { crearContexto, type ContextoGraphQL } from './contexto';
@@ -33,13 +35,83 @@ const validarOrigen: RequestHandler = (req, res, next) => {
   next();
 };
 
-const rechazarBatching: RequestHandler = (req, res, next) => {
-  if (Array.isArray(req.body)) {
-    responderErrorGraphQL(res, 400, 'BAD_USER_INPUT', 'Enviá una sola operación GraphQL por petición');
-    return;
+function camposRaizOperacionLogin(cuerpo: unknown): { cantidad: number; cantidadLogin: number } | null {
+  if (!cuerpo || typeof cuerpo !== 'object' || !('query' in cuerpo) || typeof cuerpo.query !== 'string') return null;
+
+  let documento: DocumentNode;
+  try {
+    documento = parse(cuerpo.query);
+  } catch {
+    return null;
   }
-  next();
-};
+
+  const nombreOperacion = 'operationName' in cuerpo && typeof cuerpo.operationName === 'string'
+    ? cuerpo.operationName
+    : undefined;
+  const operacion = getOperationAST(documento, nombreOperacion);
+  if (!operacion || operacion.operation !== 'mutation') return null;
+
+  const fragmentos = new Map<string, SelectionSetNode>();
+  for (const definicion of documento.definitions) {
+    if (definicion.kind === Kind.FRAGMENT_DEFINITION) {
+      fragmentos.set(definicion.name.value, definicion.selectionSet);
+    }
+  }
+
+  const pendientes: SelectionSetNode[] = [operacion.selectionSet];
+  const fragmentosVisitados = new Set<string>();
+  let cantidad = 0;
+  let cantidadLogin = 0;
+  for (const seleccionSet of pendientes) {
+    for (const seleccion of seleccionSet.selections) {
+      if (seleccion.kind === Kind.FIELD) {
+        cantidad += 1;
+        if (seleccion.name.value === 'login') cantidadLogin += 1;
+      } else if (seleccion.kind === Kind.INLINE_FRAGMENT) {
+        pendientes.push(seleccion.selectionSet);
+      } else if (!fragmentosVisitados.has(seleccion.name.value)) {
+        fragmentosVisitados.add(seleccion.name.value);
+        const fragmento = fragmentos.get(seleccion.name.value);
+        if (fragmento) pendientes.push(fragmento);
+      }
+    }
+  }
+
+  return { cantidad, cantidadLogin };
+}
+
+function crearRechazoBatchingYControlLogin(): RequestHandler {
+  const limitarIntentos = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 9,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: (_req, res) => responderErrorGraphQL(
+      res,
+      429,
+      'TOO_MANY_REQUESTS',
+      'Demasiados intentos de inicio de sesión. Intentá nuevamente más tarde.',
+    ),
+  });
+
+  return (req, res, next) => {
+    if (Array.isArray(req.body)) {
+      responderErrorGraphQL(res, 400, 'BAD_USER_INPUT', 'Enviá una sola operación GraphQL por petición');
+      return;
+    }
+
+    const campos = camposRaizOperacionLogin(req.body);
+    if (!campos || campos.cantidadLogin === 0) {
+      next();
+      return;
+    }
+    if (campos.cantidadLogin !== 1 || campos.cantidad !== 1) {
+      responderErrorGraphQL(res, 403, 'FORBIDDEN', 'La operación login debe ejecutarse sin otros campos raíz.');
+      return;
+    }
+    limitarIntentos(req, res, next);
+  };
+}
 
 const manejarErrorHttp: ErrorRequestHandler = (error: unknown, _req, res, next) => {
   if (res.headersSent) {
@@ -71,6 +143,7 @@ const manejarErrorHttp: ErrorRequestHandler = (error: unknown, _req, res, next) 
 
 export function crearRouterGraphQL(servidor: ApolloServer<ContextoGraphQL>) {
   const router = express.Router();
+  const rechazarBatching = crearRechazoBatchingYControlLogin();
   // El parser de GraphQL precede a los de REST.
   const parsearJson = express.json({ limit: 100 * 1024 });
   router.all(

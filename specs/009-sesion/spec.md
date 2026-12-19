@@ -1,6 +1,6 @@
 # Especificación 009 — Sesión y autenticación
 
-**Estado** — BORRADOR — PENDIENTE DE REVISIÓN Y APROBACIÓN.
+**Estado** — APROBADA EN PR DOCUMENTAL; IMPLEMENTACIÓN EN CURSO.
 
 **Referencia** — F8 en el [Inventario del TP Final](../../docs/PLAN-TP-FINAL.md#inventario-de-especificaciones).
 

@@ -2,6 +2,7 @@ import type { ApolloServerOptionsWithTypeDefs } from '@apollo/server';
 import { buildSchema, isObjectType } from 'graphql';
 
 import type { ContextoGraphQL } from '../contexto';
+import { resolversAuth } from './auth';
 import { resolversCatalogo } from './catalogo';
 import { resolversCola } from './cola';
 import { resolversCsrf } from './csrf';
@@ -13,6 +14,7 @@ type ResolversApollo = NonNullable<ApolloServerOptionsWithTypeDefs<ContextoGraph
 export type ModuloResolvers = Exclude<ResolversApollo, readonly unknown[]>;
 
 export const resolversBase: readonly ModuloResolvers[] = [
+  resolversAuth,
   resolversCatalogo,
   resolversConsultaPedido,
   resolversPedidos,

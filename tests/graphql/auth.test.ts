@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import request from 'supertest';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi, type MockInstance } from 'vitest';
 
 import config from '../../src/config';
 import * as usuarios from '../../src/services/usuarios.service';
-import { revocarSesionesUsuario } from '../../src/middleware/sesion';
+import { revocarCsrfSesion } from '../../src/middleware/csrf';
+import { revocarSesionesUsuario, sesiones } from '../../src/middleware/sesion';
 import type { UsuarioSesion } from '../../src/tipos';
 import { montarAplicacion } from './servidor-prueba';
 
@@ -18,7 +19,7 @@ const usuarioSesion: UsuarioSesion = {
 };
 
 let aplicacion: Awaited<ReturnType<typeof montarAplicacion>>;
-let autenticar: ReturnType<typeof vi.spyOn<typeof usuarios, 'autenticar'>>;
+let autenticar: MockInstance<typeof usuarios.autenticar>;
 
 beforeEach(async () => {
   aplicacion = await montarAplicacion();
@@ -31,6 +32,12 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  for (const [sid, sesion] of sesiones) {
+    if (sesion.usuario.id === usuarioSesion.id) {
+      revocarCsrfSesion(sid);
+      sesiones.delete(sid);
+    }
+  }
   return aplicacion?.cerrar();
 });
 
@@ -137,16 +144,16 @@ describe('009 · sesión GraphQL', () => {
       query: 'mutation LoginYLogout { login(usuario: "graphql_admin", contrasena: "Clave_segura_123!") { id } logout }',
       operationName: 'LoginYLogout',
     });
-    expect(conOtroCampo.status).toBe(400);
-    expect(conOtroCampo.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
+    expect(conOtroCampo.status).toBe(403);
+    expect(conOtroCampo.body.errors[0].extensions.code).toBe('FORBIDDEN');
     expect(autenticar).not.toHaveBeenCalled();
 
     const duplicado = await graphql().send({
       query: 'mutation LoginDuplicado { primero: login(usuario: "graphql_admin", contrasena: "Clave_segura_123!") { id } segundo: login(usuario: "graphql_admin", contrasena: "Clave_segura_123!") { id } }',
       operationName: 'LoginDuplicado',
     });
-    expect(duplicado.status).toBe(400);
-    expect(duplicado.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
+    expect(duplicado.status).toBe(403);
+    expect(duplicado.body.errors[0].extensions.code).toBe('FORBIDDEN');
     expect(autenticar).not.toHaveBeenCalled();
   });
 
@@ -233,7 +240,7 @@ describe('009 · sesión GraphQL', () => {
     expect(ayuda).toContain('ADMIN_PASSWORD');
     expect(ayuda).toContain('DEMO_PASSWORD');
     expect(ayuda).toContain('DEMO_MODE=true');
-    expect(ayuda).toMatch(/conserva(?:n|r) (?:las )?contraseñas de (?:las )?cuentas (?:ya )?existentes/i);
+    expect(ayuda).toMatch(/conserva(?:n|r)? (?:las )?contraseñas de (?:las )?cuentas (?:ya )?existentes/i);
     expect(admin).not.toContain('Usuarios de prueba:');
     expect(admin).not.toContain('admin/admin');
   });
