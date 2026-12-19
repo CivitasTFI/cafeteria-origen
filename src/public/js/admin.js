@@ -8,6 +8,52 @@
   var usuario = null;
   var productosCache = {};
   var csrfToken = null;
+  var csrfTokenGraphQL = null;
+
+  var OPERACION_LOGIN = {
+    operationName: 'IniciarSesionPanel',
+    query: 'mutation IniciarSesionPanel($usuario: String!, $contrasena: String!) { login(usuario: $usuario, contrasena: $contrasena) { id usuario nombre rol } }',
+  };
+  var OPERACION_YO = {
+    operationName: 'IdentidadPanel',
+    query: 'query IdentidadPanel { yo { id usuario nombre rol } }',
+  };
+  var OPERACION_TOKEN_CSRF = {
+    operationName: 'TokenCsrfPanel',
+    query: 'query TokenCsrfPanel { csrfToken }',
+  };
+  var OPERACION_LOGOUT = {
+    operationName: 'CerrarSesionPanel',
+    query: 'mutation CerrarSesionPanel { logout }',
+  };
+
+  function consultarGraphQL(operacion, variables, opciones) {
+    return window.GraphQLClient.consultar(operacion, variables || {}, opciones).then(function (resp) {
+      var errores = resp.body && Array.isArray(resp.body.errors) ? resp.body.errors : [];
+      if (!resp.ok || errores.length) {
+        var error = errores[0];
+        return {
+          ok: false,
+          status: resp.status,
+          code: error && error.extensions ? error.extensions.code : null,
+          data: { error: error && error.message ? error.message : 'No se pudo completar la operación.' },
+        };
+      }
+      return { ok: true, status: resp.status, data: resp.body.data || {} };
+    }, function () {
+      return { ok: false, status: 0, data: { error: 'No se pudo conectar con el servidor.' } };
+    });
+  }
+
+  function usuarioDesdeGraphQL(identidad) {
+    if (!identidad) return null;
+    return {
+      id: identidad.id,
+      username: identidad.usuario,
+      nombre: identidad.nombre || identidad.usuario,
+      rol: String(identidad.rol || '').toLowerCase(),
+    };
+  }
 
   function obtenerCsrf(contexto) {
     if (csrfToken) return Promise.resolve({ ok: true, data: { token: csrfToken } });
@@ -75,7 +121,26 @@
   }
 
   function consultarSesion() {
-    return api('/auth/yo', { cache: 'no-store' });
+    return consultarGraphQL(OPERACION_YO, {}, { cache: 'no-store' }).then(function (resp) {
+      if (!resp.ok) return resp;
+      if (!resp.data.yo) {
+        return { ok: false, status: 401, data: { error: 'Necesitás iniciar sesión.' } };
+      }
+      resp.data.usuario = usuarioDesdeGraphQL(resp.data.yo);
+      return resp;
+    });
+  }
+
+  function obtenerCsrfGraphQL(contexto) {
+    if (csrfTokenGraphQL) return Promise.resolve({ ok: true, data: { token: csrfTokenGraphQL } });
+    return consultarGraphQL(OPERACION_TOKEN_CSRF, {}, { cache: 'no-store' }).then(function (resp) {
+      if (!resp.ok || usuario !== contexto) return resp;
+      if (typeof resp.data.csrfToken !== 'string' || !resp.data.csrfToken) {
+        return { ok: false, status: resp.status, data: { error: 'No se pudo obtener el token de seguridad.' } };
+      }
+      csrfTokenGraphQL = resp.data.csrfToken;
+      return { ok: true, status: resp.status, data: { token: csrfTokenGraphQL } };
+    });
   }
 
   function conSesion(peticion, recibir) {
@@ -132,23 +197,20 @@
 
     var caja = $('#login-feedback');
     var campoPassword = $('#login-password');
-    var credenciales = { username: $('#login-usuario').value, password: campoPassword.value };
+    var credenciales = { usuario: $('#login-usuario').value, contrasena: campoPassword.value };
     campoPassword.value = '';
     caja.className = 'form-feedback';
     caja.textContent = '';
     boton.disabled = true;
 
-    api('/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(credenciales),
-    }).then(function (resp) {
+    consultarGraphQL(OPERACION_LOGIN, credenciales).then(function (resp) {
       if (!resp.ok) {
         feedback(caja, 'No pudimos iniciar sesión: ' + (resp.data.error || 'error desconocido'), false);
         return;
       }
       csrfToken = null;
-      usuario = resp.data.usuario;
+      csrfTokenGraphQL = null;
+      usuario = usuarioDesdeGraphQL(resp.data.login);
       mostrarPanel();
     }).finally(function () {
       boton.disabled = false;
@@ -168,8 +230,13 @@
       aviso.hidden = false;
     }
 
-    escribirPanel('POST', '/auth/logout', {}, function (resp) {
+    obtenerCsrfGraphQL(contexto).then(function (tokenResp) {
+      if (!tokenResp.ok || usuario !== contexto) return tokenResp;
+      return consultarGraphQL(OPERACION_LOGOUT, {}, { csrfToken: tokenResp.data.token });
+    }).then(function (resp) {
       if (resp.ok) {
+        csrfTokenGraphQL = null;
+        csrfToken = null;
         volverAlLogin('Sesión cerrada.', true);
         return;
       }
@@ -186,6 +253,7 @@
   function volverAlLogin(mensaje, ok) {
     usuario = null;
     csrfToken = null;
+    csrfTokenGraphQL = null;
     productosCache = {};
     $('#vista-panel').hidden = true;
     $('#admin-user').replaceChildren();

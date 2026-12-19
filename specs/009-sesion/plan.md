@@ -1,6 +1,6 @@
 # Plan 009 — Sesión y autenticación
 
-**Estado** — BORRADOR — PENDIENTE DE REVISIÓN Y APROBACIÓN.
+**Estado** — APROBADO EN PR DOCUMENTAL; GREEN PENDIENTE.
 
 **Entrada** — [spec.md](spec.md).
 
@@ -42,12 +42,13 @@ Los nombres finales de archivos y firmas de los servicios se ajustarán a la est
 ## Archivos previstos
 
 - `src/graphql/schema.graphql` — operaciones de identidad si aún no están integradas.
-- `src/graphql/resolvers/` — resolvers de consulta y mutaciones, según la organización real del módulo.
-- `src/graphql/contexto.ts` o el archivo de contexto vigente — exponer sesión/usuario y capacidades HTTP necesarias sin duplicar el contexto de 002.
+- `src/graphql/resolvers/auth.ts` — resolvers de `login`, `yo`, `logout` y la proyección pública de `Usuario`.
+- `src/graphql/contexto.ts` — reutilizar el usuario de sesión y los métodos HTTP ya disponibles, sin duplicar el contexto de 002.
+- `src/graphql/transporte.ts` — limitar intentos de login y rechazar operaciones raíz compuestas antes de Apollo, manteniendo el rechazo de batching.
 - `src/services/usuarios.service.ts` y `src/middleware/sesion.ts` — reutilización o ajustes puntuales, conservando compatibilidad REST durante la migración.
-- `tests/graphql/` — pruebas unitarias de resolvers y pruebas HTTP de autenticación.
-- `src/graphql/generated/` — salida generada por Codegen, sólo después de actualizar el SDL.
-- `src/public/admin.html` / cliente del panel y `README.md` — tarea de ayuda de acceso que ya figura en `tasks.md`; definir su alcance y CA durante la revisión.
+- `tests/graphql/auth.test.ts` — pruebas HTTP de autenticación, CSRF, revocación y presupuesto.
+- `src/graphql/generado/resolvers.ts` y `codegen.ts` — mapeo generado para el tipo `Usuario`.
+- `src/public/admin.html`, `src/public/js/admin.js`, `src/public/js/graphql.js` y `README.md` — acceso GraphQL del panel y ayuda de contraseñas.
 
 ## Estrategia de pruebas por CA
 
@@ -58,7 +59,7 @@ Los nombres finales de archivos y firmas de los servicios se ajustarán a la est
 | CA-3 | Entradas inválidas se rechazan antes del servicio; no se refleja información sensible. |
 | CA-4 | Origen inválido se rechaza antes del resolver y no genera cookie de autenticación. |
 | CA-5 | Operación con login más campos raíz/alias fuera del contrato se rechaza antes de autenticación; coordinar con 026 y 029. |
-| CA-6 | Prueba del límite con reloj/contador controlado y verificador de credenciales; integrar el presupuesto definido por 026. |
+| CA-6 | Prueba focal de nueve intentos admitidos y rechazo del siguiente; el umbral se hereda provisionalmente de REST y requiere ratificación en 026. |
 | CA-7 | Cookie válida carga identidad actual desde el contexto. |
 | CA-8 | Sin cookie, cookie inválida, expirada y revocada: `yo` devuelve `null`. |
 | CA-9 | Cambio de rol, baja o revocación no deja permisos obsoletos; los escenarios de estado de cuenta requieren contrato aprobado. |
@@ -78,9 +79,9 @@ Las pruebas HTTP usan datos de test aislados y verifican cookies/cabeceras reale
 
 ## Dependencias, riesgos y decisiones pendientes
 
-- Resolver antes de implementar el SDL común, el middleware de contexto y la integración del token CSRF en 002.
-- Coordinar nombres de campos y el presupuesto real de intentos con 026 para no duplicar o contar dos veces una operación.
+- 001 continúa en borrador; ratificar sus firmas de identidad y el mapeo de usuario antes de cerrar GREEN.
+- 026 continúa en borrador; ratificar el presupuesto heredado de nueve intentos por 15 minutos, el conteo de éxitos y el tratamiento de aliases para no duplicar ni contar dos veces una operación.
 - Acordar en la PR de la spec qué significa cuenta vigente/deshabilitada y cómo se actualiza el rol de una sesión existente.
 - El frontend actual usa REST; la migración de login del panel requiere coordinarse con el cliente de red GraphQL común y debe preservar el uso temporal del endpoint REST mientras corresponda.
 - La duración observada en código es de ocho horas; el equipo debe ratificar si se conserva como política de la sesión GraphQL y comprobar consistencia con la política aprobada del TP4.
-- Las carpetas y archivos GraphQL descritos como previstos deben confirmarse contra el estado de integración al comenzar la implementación.
+- El SDL y Codegen ya se actualizaron; el GREEN permanece pendiente de `npm test`, `npm run typecheck` y la aprobación de las dependencias documentales abiertas.

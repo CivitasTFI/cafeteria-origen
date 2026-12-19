@@ -14,6 +14,7 @@
     return fetch(GRAPHQL_URL, {
       method: 'POST',
       credentials: 'same-origin',
+      cache: opciones && opciones.cache,
       headers: cabeceras,
       body: JSON.stringify({ query: operacion.query, operationName: operacion.operationName, variables: variables }),
     }).then(function (res) {

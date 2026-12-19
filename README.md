@@ -140,7 +140,7 @@ npm run test:graphql -- tests/graphql/catalogo.test.ts tests/graphql/catalogo-po
 
 ## 2. Usuarios de práctica
 
-En una instalación normal se crea únicamente `admin` con `ADMIN_PASSWORD`. Para activar la demo local, configurá `DEMO_MODE=true` y completá `DEMO_PASSWORD` con otra clave privada que respete los mismos límites. La demo agrega `valentina` como administradora con `ADMIN_PASSWORD` y los perfiles `barista`, `mozo` y `cliente` con `DEMO_PASSWORD`. Desactivar el modo demo evita nuevos usuarios de demo y conserva las cuentas que ya existen en el volumen.
+En una instalación normal se crea únicamente `admin` con `ADMIN_PASSWORD`. Para activar la demo local, configurá `DEMO_MODE=true` y completá `DEMO_PASSWORD` con otra clave privada que respete los mismos límites. La demo agrega `valentina` como administradora con `ADMIN_PASSWORD` y los perfiles `barista`, `mozo` y `cliente` con `DEMO_PASSWORD`. Estas variables se usan al crear cada cuenta: cambiar sus valores conserva las contraseñas de las cuentas ya existentes. Desactivar el modo demo evita crear nuevos usuarios de demo.
 
 Las contraseñas se guardan como hashes bcrypt. Mantené `.env` fuera de Git.
 
