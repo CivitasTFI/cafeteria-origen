@@ -16,11 +16,14 @@ const estadosPersistidos: Record<string, EstadoPedido> = {
 
 export const resolversConsultaPedido = {
   Query: {
-    pedido: async (_padre, args, _contexto) => {
+    pedido: async (_padre, args, contexto) => {
       const id = validarEntrada(esquemaIdPedido, args.id, 'El ID del pedido no es válido.');
       const pedido = await obtenerPorId(id);
       if (!pedido) throw new ErrorPublicoGraphQL('NOT_FOUND', 'El pedido no existe.');
-      return { ...pedido, items: [] };
+      const loader = contexto.loaders?.itemsPorPedidoId;
+      if (!loader) throw new Error('Falta el loader de ítems del contexto.');
+      const items = await loader.load(pedido.id);
+      return { ...pedido, items };
     },
   },
 } satisfies Resolvers;

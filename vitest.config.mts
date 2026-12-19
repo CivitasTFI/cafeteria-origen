@@ -1,6 +1,9 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  resolve: {
+    dedupe: ['graphql'],
+  },
   test: {
     include: ['tests/graphql/**/*.test.ts'],
     fsModuleCache: false,
