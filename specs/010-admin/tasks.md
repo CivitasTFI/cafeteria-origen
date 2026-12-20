@@ -1,23 +1,203 @@
 # Tareas 010 — Administración
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — BORRADOR; ejecución bloqueada hasta la aprobación de `spec.md` y `plan.md` por otro integrante del equipo.
 
 **Entradas** — [spec.md](spec.md) y [plan.md](plan.md).
 
-## Formato y alcance
+**Dependencias** — 001 Contratos comunes, 002 Endpoint, 005 Crear pedido, 006 Seguimiento, 007 Cola, 009 Sesión, 026 Alias y login y 028 Complejidad. Se reutilizan sus contratos, autenticación, CSRF, permisos, errores, paginación y controles transversales.
 
-Al desglosar el plan, usar identificadores `TNNN`, indicar el escenario y vincular cada tarea de prueba con su CA. Registrar los resultados del ciclo según [AGENTS.md](../../AGENTS.md).
+**Regla TDD** — Cada ciclo sigue RED → GREEN → REFACTOR (si corresponde). En RED se escriben y ejecutan primero los tests y se registra el fallo esperado junto con el commit de tests. En GREEN se implementa el comportamiento y se ejecutan los mismos tests y verificaciones requeridas antes del commit de implementación. No se marca una tarea como completada ni se registra evidencia hasta haber realizado realmente la acción. Las tareas de este documento son un plan; no afirman que se hayan escrito o ejecutado tests.
 
-## Preparación y base compartida
+**Convención** — `[P]` indica que la tarea puede realizarse en paralelo porque trabaja en archivos distintos y no depende de una tarea incompleta. `[USN]` identifica la historia de usuario. Cada tarea de prueba nombra los CA que cubre y la ruta exacta del archivo.
 
-Pendiente de identificar las tareas pequeñas y sus dependencias después de revisar la spec y el plan.
+## Fase 1 — Preparación y gates
 
-## Ciclo TDD por escenario
+- [ ] T001 Confirmar la aprobación de `specs/010-admin/spec.md` y `specs/010-admin/plan.md` por otro integrante; no iniciar los ciclos RED/GREEN mientras sigan en borrador.
+- [ ] T002 Revisar en `specs/001-contratos-comunes/spec.md` las firmas SDL, matriz de roles, errores, paginación, CSRF, reportes y subida de imágenes que 010 reutiliza; registrar cualquier discrepancia antes de implementar.
+- [ ] T003 Verificar que las bases `origen_test` y `origen_e2e_test` están aisladas y que los scripts existentes de pruebas no apuntan a desarrollo/producción; documentar el entorno sin ejecutar cambios de aplicación.
+- [ ] T004 Confirmar que `.specify/extensions.yml` no registra hooks adicionales para esta feature; no hay hooks previos ni posteriores configurados en el checkout usado para generar estas tareas.
 
-- **RED**. Pendiente de indicar el test, su CA y el fallo esperado.
-- **GREEN**. Pendiente de indicar el cambio y la comprobación del mismo test.
-- **REFACTOR**. Pendiente de identificar mejoras justificadas y sus pruebas, si corresponde.
+## Fase 2 — US1: Gestionar usuarios y roles (P1)
 
-## Dependencias y verificación final
+**Objetivo** — Listar usuarios de forma paginada y permitir que un ADMIN cambie el rol de otra cuenta, revocando sus sesiones y tokens CSRF. El actor no puede cambiar su propio rol y los demás roles no pueden consultar ni modificar usuarios.
 
-Pendiente de ordenar tareas, identificar trabajo en paralelo y definir las pruebas y evidencias de cierre.
+**Prueba independiente** — Con sesión ADMIN, listar usuarios y cambiar el rol de una cuenta distinta; verificar persistencia, revocación de sesiones/CSRF y nuevo login. Repetir como anónimo y con CLIENTE, BARISTA y MOZO, y comprobar auto-cambio, ausencia de consultas/escrituras protegidas y errores públicos.
+
+### RED — Tests de US1
+
+- [ ] T005 [P] [US1] Escribir el test unitario nombrado `usuarios: listado paginado, orden estable y nombre visible por defecto` para CA-1 en `tests/graphql/admin.validacion.test.ts`; cubrir límites comunes de `limit`/`offset` y normalización de presentación `usuario`.
+- [ ] T006 [P] [US1] Escribir los tests de resolver `CA-1: ADMIN lista usuarios` y `CA-4: anónimo y roles no ADMIN no listan usuarios ni invocan el servicio` mediante `server.executeOperation` en `tests/graphql/admin.resolver.test.ts`.
+- [ ] T007 [P] [US1] Escribir los tests de resolver `CA-2: cambio de rol permitido persiste identidad` y `CA-3: auto-cambio devuelve FORBIDDEN sin invocar el servicio` en `tests/graphql/admin.resolver.test.ts`.
+- [ ] T008 [US1] Escribir las pruebas HTTP Supertest `CA-1: listado paginado`, `CA-2: cambio de rol y revocación de sesiones/CSRF`, `CA-3: auto-cambio rechazado` y `CA-4: UNAUTHENTICATED/FORBIDDEN sin acceso a datos` en `tests/graphql/admin.http.test.ts`. Incluir dos sesiones simultáneas de la cuenta afectada y comprobar que debe autenticarse de nuevo.
+- [ ] T009 [US1] Migrar a `tests/graphql/admin.http.test.ts` las pruebas TP4 de administración de `tests/seguridad.test.ts` que cubren rol insuficiente, auto-asignación de rol y exposición de usuarios; nombrar los casos migrados y conservar en `tests/seguridad.test.ts` los controles transversales que siguen siendo REST/de aplicación.
+- [ ] T010 [US1] Ejecutar los tests RED T005–T009 con la suite focal correspondiente; registrar comando, fallos causados por el comportamiento ausente y commit RED. No eliminar ni debilitar los tests TP4 existentes antes de que sus reemplazos estén presentes.
+
+### GREEN — Implementación de US1
+
+- [ ] T011 [US1] Incorporar al SDL existente de `src/graphql/schema.graphql` la firma aprobada `Query.usuarios(limit, offset)` y los campos públicos de `Usuario` definidos en 001; regenerar `src/graphql/generado/resolvers.ts` mediante `npm run codegen`.
+- [ ] T012 [US1] Extender `src/services/usuarios.service.ts` con listado paginado, orden estable y proyección pública explícita; no seleccionar ni devolver hashes, contraseñas, SID o tokens CSRF.
+- [ ] T013 [US1] Implementar en `src/services/usuarios.service.ts` el cambio exclusivo de rol de otra cuenta; validar rol enum, detectar usuario inexistente y reutilizar serialización y revocación de sesiones/CSRF sólo cuando el rol cambie efectivamente.
+- [ ] T014 [US1] Implementar `Query.usuarios` y `Mutation.cambiarRol` en `src/graphql/resolvers/admin.ts`; exigir ADMIN antes de invocar servicios, rechazar auto-cambio con `FORBIDDEN` y traducir usuario inexistente a `NOT_FOUND`.
+- [ ] T015 [US1] Registrar `resolversAdmin` una sola vez en `src/graphql/resolvers/index.ts`, preservando la detección de campos raíz duplicados o sin resolver.
+- [ ] T016 [US1] Migrar la sección de usuarios del panel en `src/public/js/admin.js` a `UsuariosAdmin` y `CambiarRolAdmin`; mostrar identidad/rol, mensajes en castellano y conservar listado/selección ante errores.
+- [ ] T017 [US1] Ejecutar los mismos tests T005–T009 y las verificaciones focales de tipos/GraphQL; registrar resultados y commit GREEN sólo cuando pasen.
+
+### REFACTOR — US1 (si aplica)
+
+- [ ] T018 [US1] Si los tests evidencian duplicación o acoplamiento evitable, refactorizar únicamente el módulo de usuarios/resolver (`src/services/usuarios.service.ts`, `src/graphql/resolvers/admin.ts` o `src/graphql/resolvers/index.ts`); repetir T005–T009 y registrar un commit REFACTOR separado. Si no se justifica, documentar que no aplica.
+
+## Fase 3 — US2: Consultar resumen y reportes (P1)
+
+**Objetivo** — Mostrar indicadores y reportes por origen/producto con filtros temporales semiabiertos, precios históricos, exclusión de cancelados en métricas de venta, paginación y autorización ADMIN también en el campo anidado.
+
+**Prueba independiente** — Preparar pedidos de varios orígenes y fechas, con precios históricos y un pedido cancelado; comprobar resumen, grupos y detalles paginados, extremos `[desde, hasta)`, «Sin origen», conjunto sin ventas, validaciones y rechazo de todos los roles no ADMIN.
+
+### RED — Tests de US2
+
+- [ ] T019 [P] [US2] Escribir tests Zod nombrados `CA-7: fechas ISO 8601 con zona horaria y extremos opcionales` y `CA-8: origen, fecha y paginación inválidos` en `tests/graphql/admin.validacion.test.ts`.
+- [ ] T020 [P] [US2] Escribir tests de resolver `CA-5: resumen con cancelados y conjunto vacío`, `CA-6: reporte y detalle con mismo rango/precio histórico/Sin origen` y `CA-9: autorización en raíces y ReporteOrigen.productos` mediante `server.executeOperation` en `tests/graphql/admin.resolver.test.ts`.
+- [ ] T021 [US2] Escribir pruebas HTTP Supertest nombradas `CA-5: indicadores y tratamiento de CANCELADO`, `CA-6: agrupación y detalle paginado`, `CA-7: intervalo semiabierto y salida UTC`, `CA-8: BAD_USER_INPUT conserva filtros` y `CA-9: UNAUTHENTICATED/FORBIDDEN en Query y campo anidado` en `tests/graphql/admin.http.test.ts`.
+- [ ] T022 [P] [US2] Escribir `CA-6: detalle de varios orígenes se resuelve por lote sin N+1 y sin compartir caché entre peticiones` en `tests/graphql/admin.sin-n-mas-uno.postgres.test.ts`, usando el patrón de `tests/helpers/conteo-sql.ts` y PostgreSQL real.
+- [ ] T023 [US2] Migrar a `tests/graphql/admin.http.test.ts` los tests funcionales de reportes REST de `tests/reportes.test.ts`, incluyendo filtros y la regresión TP4 de inyección SQL; nombrar los casos migrados y comprobar que las entradas hostiles no amplían resultados ni consultan tablas ajenas.
+- [ ] T024 [US2] Migrar a `tests/graphql/admin.http.test.ts` los tests TP4 de `tests/seguridad.test.ts` relativos a inyección SQL de reportes y autorización de reportes; conservar en el archivo REST sólo controles transversales no sustituidos.
+- [ ] T025 [US2] Ejecutar los tests RED T019–T024 contra las bases de prueba; registrar comandos, fallos esperados y commit RED. No ejecutar la implementación ni retirar las rutas REST todavía.
+
+### GREEN — Implementación de US2
+
+- [ ] T026 [US2] Incorporar al SDL de `src/graphql/schema.graphql` las firmas aprobadas `Query.resumenAdmin`, `Query.reportePorOrigen` y `ReporteOrigen.productos`, junto con los tipos de reporte de 001; regenerar `src/graphql/generado/resolvers.ts` con Codegen.
+- [ ] T027 [US2] Completar `src/services/reportes.service.ts` para resumen y reportes: excluir `CANCELADO` de facturación/unidades/mas vendido/ticket promedio, incluirlo en `pedidosRegistrados`, devolver valores de conjunto vacío y usar `pedido_items.precio_unitario` histórico.
+- [ ] T028 [US2] Implementar filtros y agrupaciones de `src/services/reportes.service.ts` con SQL parametrizado, fechas `[desde, hasta)`, normalización UTC y grupo «Sin origen» para pastelería sin variedad cuando se consultan todos los orígenes.
+- [ ] T029 [US2] Implementar en `src/graphql/validaciones/admin.ts` los esquemas Zod estrictos para fechas, origen y paginación; devolver `BAD_USER_INPUT` sin resultados parciales.
+- [ ] T030 [US2] Agregar `productosPorOrigen` por petición a `src/graphql/loaders.ts`, con claves que incluyan origen, fechas, limit y offset, y consulta SQL agrupada por lote; ajustar `src/graphql/contexto.ts` sólo si los tipos del loader lo requieren.
+- [ ] T031 [US2] Implementar `Query.resumenAdmin`, `Query.reportePorOrigen` y `ReporteOrigen.productos` en `src/graphql/resolvers/admin.ts`; exigir ADMIN en las tres entradas sensibles antes de consultar servicios/loaders.
+- [ ] T032 [US2] Migrar resumen, filtros, grupos y detalle del panel en `src/public/js/admin.js` a `ResumenAdmin` y `ReportePorOrigenAdmin`; mantener los filtros al recibir errores y distinguir vacío legítimo de error.
+- [ ] T033 [US2] Retirar el router REST de reportes en `src/app.ts` y `src/routes/reportes.routes.ts` cuando el panel GraphQL esté integrado; retirar `tests/reportes.test.ts` de la ejecución REST en `package.json` sólo después de migrar toda su cobertura a `tests/graphql/admin.http.test.ts`.
+- [ ] T034 [US2] Ejecutar los mismos tests T019–T024, la medición PostgreSQL T022 y las verificaciones focales; registrar resultados y commit GREEN sólo cuando todas las pruebas aplicables pasen.
+
+### REFACTOR — US2 (si aplica)
+
+- [ ] T035 [US2] Si la medición SQL o los tests muestran complejidad innecesaria, refactorizar el loader/servicio (`src/graphql/loaders.ts` y `src/services/reportes.service.ts`) sin cambiar resultados ni consultas por lote; repetir T019–T024 y registrar commit REFACTOR. Si no se justifica, documentar que no aplica.
+
+## Fase 4 — US3: Comprobar conectividad (P1)
+
+**Objetivo** — Probar únicamente `127.0.0.1` y `::1`, sin shell, con argumentos separados y timeout; distinguir ausencia válida de respuesta de errores de ejecución.
+
+**Prueba independiente** — Como ADMIN, probar ambos destinos permitidos con proceso simulado que responde/no responde; comprobar destino inválido, timeout, error inesperado y que anónimos/otros roles no inician procesos.
+
+### RED — Tests de US3
+
+- [ ] T036 [P] [US3] Escribir tests unitarios nombrados `CA-10: host permitido que responde devuelve true`, `CA-10: host permitido sin respuesta devuelve false`, `CA-11: host inválido se rechaza antes de ejecutar`, `CA-10: timeout produce error interno` y `CA-10: fallo inesperado no se convierte en false` en `tests/graphql/admin.service.test.ts`.
+- [ ] T037 [P] [US3] Escribir los tests de validación `CA-11: sólo admite 127.0.0.1 y ::1` y `CA-11: rechaza valores mal formados` en `tests/graphql/admin.validacion.test.ts`.
+- [ ] T038 [US3] Escribir tests `CA-10: ADMIN ejecuta prueba permitida`, `CA-11: destino inválido no ejecuta servicio` y `CA-12: anónimo/rol no ADMIN no inicia proceso` mediante `server.executeOperation` en `tests/graphql/admin.resolver.test.ts`.
+- [ ] T039 [US3] Escribir pruebas HTTP Supertest `CA-10: respuesta booleana y CSRF/origen válidos`, `CA-11: BAD_USER_INPUT sin ejecutar proceso` y `CA-12: UNAUTHENTICATED/FORBIDDEN sin ejecución` en `tests/graphql/admin.http.test.ts`.
+- [ ] T040 [US3] Migrar a `tests/graphql/admin.http.test.ts` el test TP4 de inyección de comandos del endpoint de ping que hoy está en `tests/seguridad.test.ts`; verificar que entradas como argumentos adicionales, separadores y hosts externos no llegan al proceso.
+- [ ] T041 [US3] Ejecutar los tests RED T036–T040; registrar fallos esperados y commit RED. Mantener el endpoint REST existente hasta que la operación GraphQL y su panel estén integrados.
+
+### GREEN — Implementación de US3
+
+- [ ] T042 [US3] Implementar los esquemas de host en `src/graphql/validaciones/admin.ts`, con lista exacta `127.0.0.1` y `::1` y error `BAD_USER_INPUT` para cualquier otro valor.
+- [ ] T043 [US3] Crear `src/services/admin.service.ts` para ejecutar ping con `spawn`, argumentos separados, `shell:false`, timeout de 5 segundos y salida acotada; interpretar código 0 como `true`, ausencia válida de respuesta como `false` y timeout/fallo inesperado como `INTERNAL_SERVER_ERROR`.
+- [ ] T044 [US3] Implementar `Mutation.probarConexion` en `src/graphql/resolvers/admin.ts`; exigir ADMIN antes de ejecutar el servicio y no exponer comando, salida ni detalles del proceso.
+- [ ] T045 [US3] Incorporar `Mutation.probarConexion(host)` al SDL de `src/graphql/schema.graphql` y regenerar `src/graphql/generado/resolvers.ts` con Codegen.
+- [ ] T046 [US3] Migrar la comprobación del panel en `src/public/js/admin.js` a `ProbarConexionAdmin` y ajustar `src/public/admin.html` para mostrar «Comprobando conectividad...», «Conectividad disponible» o «Sin conectividad»; mostrar errores como errores, nunca como `false`.
+- [ ] T047 [US3] Retirar el handler REST de ping de `src/routes/admin.routes.ts` y desmontar la ruta sustituida en `src/app.ts`; conservar exclusivamente `POST /api/admin/imagenes` en `src/routes/admin.routes.ts`.
+- [ ] T048 [US3] Actualizar `scripts/check-security.ts` para inspeccionar la autorización del resolver `src/graphql/resolvers/admin.ts` y la ejecución restringida de `src/services/admin.service.ts`, sin debilitar reglas estáticas ni quitar la comprobación de subida REST.
+- [ ] T049 [US3] Ejecutar los mismos tests T036–T040 y `npm run check:security`; registrar resultados y commit GREEN sólo cuando pasen.
+
+### REFACTOR — US3 (si aplica)
+
+- [ ] T050 [US3] Si la abstracción del proceso o su manejo de errores lo justifica, refactorizar `src/services/admin.service.ts` conservando lista blanca, timeout y semántica booleana; repetir T036–T040 y registrar commit REFACTOR. Si no se justifica, documentar que no aplica.
+
+## Fase 5 — US4: Conservar las funciones administrativas integradas (P1)
+
+**Objetivo** — Mantener productos y pedidos del panel sobre los contratos GraphQL de 001, con CSRF/origen, manejo uniforme de errores, contenido remoto seguro y estados de carga/vacío/error sin resultados obsoletos.
+
+**Prueba independiente** — Como ADMIN, consultar/crear/actualizar/dar de baja productos, consultar pedidos y completar transiciones permitidas; comprobar CSRF, errores GraphQL con HTTP 200, preservación de formularios/filtros, XSS y estados de pantalla. Confirmar que sitio y barra no cambian.
+
+### RED — Tests de US4
+
+- [ ] T051 [P] [US4] Escribir tests HTTP `CA-13: operaciones de productos conservan permisos, validaciones, cálculos y baja lógica con pedidos históricos` y `CA-14: pedidos recientes y transición ADMIN a ENTREGADO` en `tests/graphql/admin.http.test.ts`, reutilizando fixtures/contratos de 001.
+- [ ] T052 [P] [US4] Escribir tests HTTP `CA-15: mutación sin CSRF vigente se rechaza`, `CA-15: origen inválido se rechaza` y `CA-15: no hay escritura tras FORBIDDEN` en `tests/graphql/admin.http.test.ts`.
+- [ ] T053 [P] [US4] Escribir el test E2E `CA-16: interpreta errors.extensions.code con HTTP 200, diferencia error de red/HTTP/GraphQL y conserva filtros/formularios ante error` en `tests/e2e/admin.spec.ts`, verificando el comportamiento observable del cliente sin agregar dependencias de testing frontend.
+- [ ] T054 [P] [US4] Escribir tests de seguridad GraphQL `CA-15: CSRF/origen en mutaciones administrativas`, `CA-16: error interno enmascarado` y autorización de operaciones/campos administrativos en los archivos existentes `tests/graphql/csrf.test.ts`, `tests/graphql/errores.test.ts` y `tests/graphql/seguridad/perfil-efectivo.test.ts` (o el archivo V30 existente que corresponda), sin duplicar los controles transversales ya cubiertos.
+- [ ] T055 [US4] Migrar el test TP4 de XSS del panel desde `tests/seguridad.test.ts` a un caso observable del panel en `tests/e2e/admin.spec.ts`; comprobar que nombre de usuario, producto, origen y mensajes remotos se renderizan como texto y no ejecutan HTML/script.
+- [ ] T056 [US4] Ampliar la regresión V25–V32 para las operaciones administrativas y el campo `ReporteOrigen.productos` en los tests existentes `tests/graphql/seguridad/introspeccion.test.ts`, `tests/graphql/seguridad/complejidad.test.ts`, `tests/graphql/seguridad/profundidad.test.ts`, `tests/graphql/seguridad/batching.test.ts`, `tests/graphql/seguridad/sugerencias.test.ts` y `tests/graphql/seguridad/tamano-body.test.ts`; no duplicar controles ya cubiertos por 002/026–032 ni excluir archivos.
+- [ ] T057 [P] [US4] Preparar en `tests/e2e/constantes.ts` fixtures deterministas de ADMIN, usuarios de los cuatro roles, productos/orígenes y pedidos históricos (incluido CANCELADO) para los escenarios E2E de CA-13, CA-14 y CA-17; usar credenciales ficticias.
+- [ ] T058 [US4] Escribir los recorridos Playwright nombrados `CA-13: CRUD administrativo de productos y baja lógica`, `CA-14: pedidos recientes y transición a ENTREGADO`, `CA-15: CSRF/origen impide mutaciones`, `CA-16: mensajes seguros y estado de formulario conservado` y `CA-17: carga, vacío, error y descarte de respuestas obsoletas` en `tests/e2e/admin.spec.ts`.
+- [ ] T059 [US4] Extender el reset/seed exclusivo de E2E en `tests/e2e/servidor.ts` y sus operaciones auxiliares en `tests/e2e/schema.graphql` para usuarios, roles, pedidos, productos y reportes; asegurar que sólo opera sobre `origen_e2e_test`.
+- [ ] T060 [US4] Ejecutar los tests RED T051–T059 y la regresión de seguridad V25–V32; registrar comandos, fallos esperados y commit RED. No retirar los tests TP4 originales hasta que las migraciones correspondientes estén verificadas.
+
+### GREEN — Implementación de US4
+
+- [ ] T061 [US4] Completar en `src/graphql/schema.graphql` únicamente las firmas y campos de productos/pedidos ya aprobados en 001 que falten para la paridad del panel; regenerar `src/graphql/generado/resolvers.ts` con Codegen y no redefinir permisos/transiciones.
+- [ ] T062 [US4] Completar la integración de resolvers de productos/pedidos en `src/graphql/resolvers/index.ts` y `src/graphql/resolvers/admin.ts` sólo donde corresponda al contrato 001; reutilizar servicios existentes y preservar la resolución de productos en pedidos históricos.
+- [ ] T063 [US4] Actualizar `src/public/js/graphql.js` para devolver al consumidor código/mensaje GraphQL y distinguir error GraphQL, HTTP y red; no redirigir ni modificar estado de pantalla desde el transporte común.
+- [ ] T064 [US4] Migrar en `src/public/js/admin.js` las consultas/mutaciones de productos y pedidos a `ProductosAdmin`, `TotalProductosAdmin`, `ProductoAdmin`, `CrearProductoAdmin`, `ActualizarProductoAdmin`, `DarDeBajaProductoAdmin`, `PedidosAdmin` y `CambiarEstadoPedidoAdmin`; incluir CSRF vigente en mutaciones.
+- [ ] T065 [US4] Ajustar `src/public/admin.html` y `src/public/js/admin.js` para estados diferenciados de carga, vacío y error; conservar filtros, paginación, selección y formularios no confirmados; descartar respuestas tardías de una sesión anterior y no mostrar datos obsoletos como actuales.
+- [ ] T066 [US4] Mantener el renderizado remoto con `textContent`/`createElement` en `src/public/js/admin.js`; no interpolar datos remotos mediante `innerHTML`.
+- [ ] T067 [US4] Retirar de `src/routes/admin.routes.ts` los handlers REST de usuarios/roles, cambio de contraseña ajena/personal sustituido y operaciones administrativas reemplazadas; conservar sólo `POST /api/admin/imagenes`. Desmontar rutas sustituidas en `src/app.ts` y no alterar `src/public/js/barra.js`, `src/public/barra.html` ni el flujo de `sitio`.
+- [ ] T068 [US4] Actualizar `package.json` para que `test:rest` deje de ejecutar `tests/reportes.test.ts` sólo después de migrar su cobertura; asegurar que las pruebas GraphQL/seguridad migradas se ejecuten desde `test:graphql` y `test:seguridad`, sin reducir el alcance de esas suites.
+- [ ] T069 [US4] Completar el flujo de reset/seed en `tests/e2e/servidor.ts`, `tests/e2e/schema.graphql` y `tests/e2e/constantes.ts`; no registrar mutaciones auxiliares E2E en `src/graphql/schema.graphql` ni en producción.
+- [ ] T070 [US4] Ejecutar los mismos tests T051–T059, `npm run test:seguridad`, `npm run check:security` y `npm run test:e2e`; registrar resultados y commit GREEN sólo cuando pasen.
+
+### REFACTOR — US4 (si aplica)
+
+- [ ] T071 [US4] Si se detecta duplicación real en el cliente común o en los estados de pantalla, refactorizar `src/public/js/graphql.js` y/o `src/public/js/admin.js` sin cambiar contratos ni comportamiento; repetir T051–T059 y las regresiones de seguridad, y registrar commit REFACTOR. Si no se justifica, documentar que no aplica.
+
+## Fase 6 — Integración y cierre transversal
+
+- [ ] T072 [P] Revisar que `src/graphql/schema.graphql` coincide con las firmas aprobadas de 001 y que `src/graphql/generado/resolvers.ts` fue producido por Codegen, sin ediciones manuales.
+- [ ] T073 Verificar que `src/routes/admin.routes.ts` conserva únicamente `POST /api/admin/imagenes`, que `src/app.ts` no monta reportes REST retirados y que el healthcheck permanece disponible.
+- [ ] T074 Ejecutar `npm run codegen` cuando haya cambios SDL, `npm run typecheck` y `npm test`; registrar versiones/entorno y resultados reales, sin sustituir suites completas por subconjuntos.
+- [ ] T075 Ejecutar `npm run test:seguridad` y `npm run check:security`; comprobar que la migración de TP4 conserva cobertura de auto-cambio, roles insuficientes, SQL injection, command injection, XSS, CSRF y controles transversales.
+- [ ] T076 Ejecutar `npm run test:e2e` con `origen_e2e_test` preparado; confirmar que reset/seed no puede operar sobre desarrollo o producción.
+- [ ] T077 Revisar la matriz de cobertura CA-1–CA-17 de este documento, registrar por cada CA el test RED, el mismo test GREEN, su resultado y los commits separados; no marcar criterios sin evidencia.
+- [ ] T078 Revisar `src/public/admin.html`, `src/public/js/admin.js`, `src/public/js/graphql.js`, `src/public/barra.html` y `src/public/js/barra.js` para confirmar que sólo el panel admin cambia, que la barra no recibe operaciones nuevas y que sitio conserva el flujo de 001/009.
+- [ ] T079 Preparar evidencia final de la feature y PR para revisión cruzada: CA cubiertos, pruebas TP4 migradas, controles V25–V32, conteo SQL, E2E, comandos/resultados y secuencia de commits RED/GREEN/REFACTOR.
+
+## Matriz de trazabilidad CA → tareas de prueba
+
+| Criterio | Tareas RED con test nombrado y ruta |
+|---|---|
+| CA-1 | T005 `usuarios: listado paginado, orden estable y nombre visible por defecto` — `tests/graphql/admin.validacion.test.ts`; T006 `CA-1: ADMIN lista usuarios` — `tests/graphql/admin.resolver.test.ts`; T008 `CA-1: listado paginado` — `tests/graphql/admin.http.test.ts`. |
+| CA-2 | T007 `CA-2: cambio de rol permitido persiste identidad` — `tests/graphql/admin.resolver.test.ts`; T008 `CA-2: cambio de rol y revocación de sesiones/CSRF` — `tests/graphql/admin.http.test.ts`. |
+| CA-3 | T007 `CA-3: auto-cambio devuelve FORBIDDEN sin invocar el servicio` — `tests/graphql/admin.resolver.test.ts`; T008 `CA-3: auto-cambio rechazado` — `tests/graphql/admin.http.test.ts`; migración TP4 T009 — `tests/graphql/admin.http.test.ts`. |
+| CA-4 | T006 `CA-4: anónimo y roles no ADMIN no listan usuarios ni invocan el servicio` — `tests/graphql/admin.resolver.test.ts`; T008 `CA-4: UNAUTHENTICATED/FORBIDDEN sin acceso a datos` — `tests/graphql/admin.http.test.ts`; migración TP4 T009. |
+| CA-5 | T020 `CA-5: resumen con cancelados y conjunto vacío` — `tests/graphql/admin.resolver.test.ts`; T021 `CA-5: indicadores y tratamiento de CANCELADO` — `tests/graphql/admin.http.test.ts`. |
+| CA-6 | T020 `CA-6: reporte y detalle con mismo rango/precio histórico/Sin origen` — `tests/graphql/admin.resolver.test.ts`; T021 `CA-6: agrupación y detalle paginado` — `tests/graphql/admin.http.test.ts`; T022 `CA-6: detalle de varios orígenes se resuelve por lote sin N+1` — `tests/graphql/admin.sin-n-mas-uno.postgres.test.ts`; migración funcional TP4 T023. |
+| CA-7 | T019 `CA-7: fechas ISO 8601 con zona horaria y extremos opcionales` — `tests/graphql/admin.validacion.test.ts`; T021 `CA-7: intervalo semiabierto y salida UTC` — `tests/graphql/admin.http.test.ts`. |
+| CA-8 | T019 `CA-8: origen, fecha y paginación inválidos` — `tests/graphql/admin.validacion.test.ts`; T021 `CA-8: BAD_USER_INPUT conserva filtros` — `tests/graphql/admin.http.test.ts`. |
+| CA-9 | T020 `CA-9: autorización en raíces y ReporteOrigen.productos` — `tests/graphql/admin.resolver.test.ts`; T021 `CA-9: UNAUTHENTICATED/FORBIDDEN en Query y campo anidado` — `tests/graphql/admin.http.test.ts`; regresión V30 T056 — `tests/graphql/seguridad/perfil-efectivo.test.ts` (y el archivo V30 existente aplicable). |
+| CA-10 | T036 `CA-10: host permitido que responde/sin respuesta, timeout y fallo inesperado` — `tests/graphql/admin.service.test.ts`; T038 `CA-10: ADMIN ejecuta prueba permitida` — `tests/graphql/admin.resolver.test.ts`; T039 `CA-10: respuesta booleana y CSRF/origen válidos` — `tests/graphql/admin.http.test.ts`. |
+| CA-11 | T036 `CA-11: host inválido se rechaza antes de ejecutar` — `tests/graphql/admin.service.test.ts`; T037 `CA-11: sólo admite 127.0.0.1 y ::1 / rechaza valores mal formados` — `tests/graphql/admin.validacion.test.ts`; T039 `CA-11: BAD_USER_INPUT sin ejecutar proceso` — `tests/graphql/admin.http.test.ts`; migración command injection T040. |
+| CA-12 | T038 `CA-12: anónimo/rol no ADMIN no inicia proceso` — `tests/graphql/admin.resolver.test.ts`; T039 `CA-12: UNAUTHENTICATED/FORBIDDEN sin ejecución` — `tests/graphql/admin.http.test.ts`. |
+| CA-13 | T051 `CA-13: operaciones de productos conservan permisos, validaciones, cálculos y baja lógica con pedidos históricos` — `tests/graphql/admin.http.test.ts`; T058 `CA-13: CRUD administrativo de productos y baja lógica` — `tests/e2e/admin.spec.ts`. |
+| CA-14 | T051 `CA-14: pedidos recientes y transición ADMIN a ENTREGADO` — `tests/graphql/admin.http.test.ts`; T058 `CA-14: pedidos recientes y transición a ENTREGADO` — `tests/e2e/admin.spec.ts`. |
+| CA-15 | T052 `CA-15: mutación sin CSRF/origen válido y ausencia de escritura` — `tests/graphql/admin.http.test.ts`; T054 `CA-15: CSRF/origen en mutaciones administrativas` — `tests/graphql/csrf.test.ts`; T058 `CA-15: CSRF/origen impide mutaciones` — `tests/e2e/admin.spec.ts`. |
+| CA-16 | T053 `CA-16: interpreta errors.extensions.code, diferencia transporte y conserva estado` — `tests/e2e/admin.spec.ts`; T054 `CA-16: error interno enmascarado` — `tests/graphql/errores.test.ts`; T058 `CA-16: mensajes seguros y estado de formulario conservado` — `tests/e2e/admin.spec.ts`. |
+| CA-17 | T058 `CA-17: carga, vacío, error y descarte de respuestas obsoletas` — `tests/e2e/admin.spec.ts`; cobertura complementaria de datos/roles en T006, T020 y T054. |
+
+## Dependencias y orden de ejecución
+
+- **Gate previo**: T001 y T002 deben completarse antes de cualquier RED/GREEN; la aprobación humana es obligatoria según la constitución.
+- **US1, US2 y US3**: dependen de los contratos aprobados y del contexto/sesión de 009. Pueden avanzar en paralelo una vez que sus pruebas y cambios no compitan por el SDL/resolvers comunes; la integración final de `schema.graphql`, `resolvers/index.ts` y `admin.js` debe coordinarse para evitar conflictos.
+- **US4**: reutiliza productos/pedidos de 001 y la base de operaciones de US1–US3; su migración del panel debe integrarse con el transporte común `graphql.js`.
+- **Dentro de cada historia**: RED de cada CA antes de GREEN; servicios/validaciones/loaders antes de conectar resolvers y panel; ejecutar el mismo conjunto de tests después de implementar; REFACTOR sólo si está justificado y con regresión completa.
+- **Migraciones TP4**: mantener los tests de origen hasta que el reemplazo GraphQL/E2E pase; luego retirar sólo los casos específicos migrados y conservar controles transversales.
+- **Cierre**: T072–T079 dependen de las cuatro historias y sus GREEN. `npm run test:seguridad`, `npm run check:security`, `npm test`, `npm run typecheck` y `npm run test:e2e` son verificaciones de integración; no sustituyen los ciclos focales por CA.
+
+## Oportunidades de paralelismo
+
+- Dentro de US1, T005, T006 y T007 pueden escribirse en paralelo al trabajar en archivos distintos; T008/T009 requieren coordinar el mismo archivo `admin.http.test.ts` y no deben editarlo simultáneamente.
+- Dentro de US2, T019, T020 y T022 pueden prepararse en paralelo; T021/T023/T024 comparten `admin.http.test.ts` y deben integrarse en una sola rama de edición.
+- Dentro de US3, T036 y T037 pueden escribirse en paralelo; T038/T039/T040 se coordinan por sus archivos compartidos.
+- Dentro de US4, T051–T057 pueden distribuirse por archivos independientes; T058/T059 comparten el ámbito E2E y requieren coordinación entre spec, servidor, schema y fixtures.
+- Las historias US1, US2 y US3 pueden desarrollarse en ramas paralelas después del gate y del acuerdo sobre los cambios compartidos del SDL. US4 puede avanzar en tests de regresión en paralelo, pero su integración final depende del transporte y panel comunes.
+
+## Estrategia de entrega
+
+1. **MVP administrativo**: completar US1 (usuarios/roles) con su RED/GREEN y autorización/revocación verificadas.
+2. **Segundo incremento**: completar US2 (resumen/reportes) con pruebas PostgreSQL del loader y filtros históricos.
+3. **Tercer incremento**: completar US3 (conectividad restringida) con proceso simulado, autorización y checker estático.
+4. **Paridad y cierre**: completar US4, migrar pruebas TP4, extender V25–V32, retirar REST duplicado y validar E2E.
+5. No considerar entregada la feature hasta que todos los CA-1–CA-17 tengan test identificado, RED y GREEN registrados, y las verificaciones transversales aplicables tengan evidencia real.
