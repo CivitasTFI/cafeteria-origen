@@ -158,6 +158,8 @@
 
 **Última actualización** — 2026-12-20. Se agregaron tests/fixtures E2E y se corrigió el valor `producto_id` del seed E2E para pasar el ID numérico; no se editó `src/` ni `public/`.
 
+- **Decisión CA-6/CA-8**: se conserva el contrato compartido de 001 (`BAD_USER_INPUT` para origen inválido) y se alinea el caso migrado de inyección SQL para verificar rechazo antes de consultar. `[]` queda reservado para origen admitido sin ventas; el contrato de la feature compañera no cambia.
+
 - T001 y T002 completados según aprobación comunicada por el responsable y revisión de 001. T003 comprobado por nombres de base y guard de servidor; `origen_e2e_test` existe pero está sin esquema. T004 se eliminó: las instrucciones locales de Spec Kit dicen omitir hooks si `extensions.yml` no existe y ninguna tarea depende de ese archivo.
 - Tests escritos para T005–T009, T019–T024, T036–T040 y T051–T059. Las migraciones TP4 originales se conservaron. T051 requiere completar el fixture de pedido histórico; T054 no duplicó controles de perfil efectivo, porque la matriz de roles está cubierta por tests de resolver/HTTP.
 - `npm test` completo (ejecución elevada con PostgreSQL local): `Test Files 5 failed | 38 passed (43)`; `Tests 51 failed | 278 passed`. Los 51 fallos son las aserciones RED de módulos/operaciones administrativas ausentes (validaciones, servicio, resolvers y SDL); las suites existentes pasaron. La prueba T022 accedió a PostgreSQL y falló en HTTP 400 porque `reportePorOrigen` aún no está en el SDL.
