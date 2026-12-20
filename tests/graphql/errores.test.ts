@@ -112,3 +112,21 @@ test('002 CA-7 · conserva HTTP 400 en errores de coerción previos a ejecutar',
     await aplicacion.cerrar();
   }
 });
+
+test('CA-16: error interno administrativo enmascarado sin SQL, rutas ni trazas', async () => {
+  const detalle = 'SELECT password FROM usuarios en C:/srv/origen/admin.service.ts';
+  const aplicacion = await montarAplicacion({
+    typeDefs: 'type Query { csrfToken: String!, resumenAdmin: String } type Mutation { login: Boolean }',
+    modulos: [{ Query: { resumenAdmin: () => { throw new Error(detalle); } }, Mutation: { login: () => true } }],
+  });
+  try {
+    const respuesta = await request(aplicacion.http).post('/graphql').send({ query: 'query ResumenAdmin { resumenAdmin }', operationName: 'ResumenAdmin' });
+    expect(respuesta.status).toBe(200);
+    expect(respuesta.body.errors).toMatchObject([{ message: 'Error interno.', extensions: { code: 'INTERNAL_SERVER_ERROR' } }]);
+    expect(respuesta.text).not.toContain('SELECT password');
+    expect(respuesta.text).not.toContain('C:/srv/origen');
+    expect(respuesta.text).not.toContain('stack');
+  } finally {
+    await aplicacion.cerrar();
+  }
+});

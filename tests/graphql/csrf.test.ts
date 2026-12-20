@@ -14,11 +14,12 @@ const cookie = `sid=${sid}`;
 const origen = `http://127.0.0.1:${config.port}`;
 const guardar = vi.fn(() => true);
 const login = vi.fn(() => true);
+const cambiarRolAdmin = vi.fn(() => true);
 const identidad: ResolverFn<string | null, unknown, ContextoGraphQL, Record<string, never>> =
   (_padre, _args, { usuario }) => usuario?.username ?? null;
 const sdl = `
   type Query { csrfToken: String!, identidad: String }
-  type Mutation { login: Boolean!, guardar: Boolean! }
+  type Mutation { login: Boolean!, guardar: Boolean!, cambiarRol(usuarioId: ID!, rol: String!): Boolean! }
 `;
 
 let aplicacion: Awaited<ReturnType<typeof montarAplicacion>>;
@@ -31,13 +32,14 @@ beforeAll(async () => {
   });
   aplicacion = await montarAplicacion({
     typeDefs: sdl,
-    modulos: [{ Query: { identidad }, Mutation: { login, guardar } }],
+    modulos: [{ Query: { identidad }, Mutation: { login, guardar, cambiarRol: cambiarRolAdmin } }],
   });
 });
 
 beforeEach(() => {
   guardar.mockClear();
   login.mockClear();
+  cambiarRolAdmin.mockClear();
 });
 
 afterAll(async () => {
@@ -127,6 +129,20 @@ test('002 CA-4 · permite el login aislado de la operación seleccionada', async
   expect(respuesta.body).toEqual({ data: { ingreso: true } });
   expect(login).toHaveBeenCalledTimes(1);
   expect(guardar).not.toHaveBeenCalled();
+});
+
+test('CA-15: CSRF/origen en mutaciones administrativas', async () => {
+  const query = 'mutation CambiarRolAdmin { cambiarRol(usuarioId: "7", rol: "BARISTA") }';
+  const sinToken = await request(aplicacion.http).post('/graphql').set('Origin', origen).set('Cookie', cookie).send({ query, operationName: 'CambiarRolAdmin' });
+  expect(sinToken.status).toBe(403);
+  expect(sinToken.body.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
+  expect(cambiarRolAdmin).not.toHaveBeenCalled();
+
+  const origenInvalido = await request(aplicacion.http).post('/graphql').set('Origin', 'https://atacante.invalid')
+    .set('Cookie', cookie).set('X-CSRF-Token', await tokenDeSesion()).send({ query, operationName: 'CambiarRolAdmin' });
+  expect(origenInvalido.status).toBe(403);
+  expect(origenInvalido.body.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
+  expect(cambiarRolAdmin).not.toHaveBeenCalled();
 });
 
 test.each([{}, { 'X-CSRF-Token': 'token-inválido' }])(

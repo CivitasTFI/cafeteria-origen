@@ -21,9 +21,9 @@ const esquema = {
       csrfToken: String!
       etiqueta(texto: String! = "Origen", tueste: Tueste, filtro: FiltroEtiqueta): String
     }
-    type Mutation { guardar: Boolean! }
+    type Mutation { guardar: Boolean!, cambiarRol(usuarioId: ID!, rol: String!): Boolean! }
   `,
-  modulos: [{ Query: { etiqueta }, Mutation: { guardar } }],
+  modulos: [{ Query: { etiqueta }, Mutation: { guardar, cambiarRol: guardar } }],
 };
 const consultaConErrata = `query Leer {
   etiqueta
@@ -82,6 +82,15 @@ describe('031 · transporte de producción', () => {
   });
 
   const enviar = () => request(aplicacion.http).post('/graphql');
+
+  test('CA-15: oculta sugerencias para una operación administrativa mal escrita en producción', async () => {
+    const respuesta = await enviar().send({ query: 'mutation CambiarRolAdmin { cambiarRo(usuarioId: "7", rol: "BARISTA") }', operationName: 'CambiarRolAdmin' });
+    expect(respuesta.status).toBe(400);
+    expect(respuesta.body.errors?.[0]?.extensions?.code).toBe('GRAPHQL_VALIDATION_FAILED');
+    expect(respuesta.body.errors?.[0]?.message).toBe(mensajeOperacion);
+    expect(respuesta.text).not.toContain('cambiarRol');
+    expect(guardar).not.toHaveBeenCalled();
+  });
 
   test.each([
     { caso: 'argumento inexistente', query: 'query Leer { etiqueta(textoo: "Café") }' },

@@ -27,13 +27,21 @@ const typeDefsCosto = `
     csrfToken: String!
     pedidos(limit: Int = 20): [Pedido!]!
     productos(limit: Int, offset: Int): [Producto!]!
+    reportePorOrigen(limit: Int, offset: Int): [ReporteOrigen!]!
   }
+  type ReporteOrigen { origen: String!, productos(limit: Int, offset: Int): [VentaProductoOrigen!]! }
+  type VentaProductoOrigen { nombre: String!, unidades: Int!, facturado: Int! }
 `;
 
 const consultaCostosa = `query Costosa {
   a1: pedidos(limit: 50) { id items { cantidad subtotal producto { id nombre } } }
   a2: pedidos(limit: 50) { id items { cantidad subtotal producto { id nombre } } }
   a3: pedidos(limit: 50) { id items { cantidad subtotal producto { id nombre } } }
+}`;
+const consultaReporteCostosa = `query ReportePorOrigenCostoso {
+  a1: reportePorOrigen(limit: 50) { origen productos(limit: 50) { nombre unidades facturado } }
+  a2: reportePorOrigen(limit: 50) { origen productos(limit: 50) { nombre unidades facturado } }
+  a3: reportePorOrigen(limit: 50) { origen productos(limit: 50) { nombre unidades facturado } }
 }`;
 
 const origen = `http://127.0.0.1:${config.port}`;
@@ -47,6 +55,7 @@ describe('028 · presupuesto de costo', () => {
     items: [],
   }]);
   const productos = vi.fn(() => [{ id: '1', nombre: 'Café', precio: 100 }]);
+  const reportePorOrigen = vi.fn(() => []);
   let aplicacion: Awaited<ReturnType<typeof montarAplicacion>>;
   let cookie: string;
   let token: string;
@@ -55,7 +64,7 @@ describe('028 · presupuesto de costo', () => {
     aplicacion = await montarAplicacion({
       typeDefs: typeDefsCosto,
       modulos: [{
-        Query: { pedidos, productos },
+        Query: { pedidos, productos, reportePorOrigen },
       }],
     });
     const respuesta = await request(aplicacion.http).get('/api/csrf-token').expect(200);
@@ -71,6 +80,7 @@ describe('028 · presupuesto de costo', () => {
   beforeEach(() => {
     pedidos.mockClear();
     productos.mockClear();
+    reportePorOrigen.mockClear();
   });
 
   afterAll(async () => {
@@ -89,6 +99,13 @@ describe('028 · presupuesto de costo', () => {
     expect(respuesta.body.errors?.[0]?.message).toBe(mensajeCostoExcedido);
     expect(respuesta.body.data).toBeUndefined();
     expect(pedidos.mock.calls.length, 'ejecuciones de pedidos').toBe(0);
+  });
+
+  test('CA-9: complejidad de reportePorOrigen.productos se limita antes de resolver', async () => {
+    const respuesta = await enviar().send({ query: consultaReporteCostosa, operationName: 'ReportePorOrigenCostoso' });
+    expect(respuesta.status).toBe(400);
+    expect(respuesta.body.errors?.[0]?.extensions?.code).toBe('TOO_MANY_REQUESTS');
+    expect(reportePorOrigen).not.toHaveBeenCalled();
   });
 
   test('028 CA-2 · admite ColaBarra y catálogo bajo el tope', async () => {

@@ -177,6 +177,29 @@ test('027 CA-1 · admite profundidad 6 en el borde', async () => {
   }
 });
 
+test('CA-9: ReporteOrigen.productos conserva la profundidad válida para el panel', async () => {
+  const detalle = vi.fn(() => [{ nombre: 'Café' }]);
+  const aplicacion = await montarAplicacion({
+    typeDefs: `
+      type Query { csrfToken: String!, reportePorOrigen: [ReporteOrigen!]! }
+      type ReporteOrigen { origen: String!, productos(limit: Int, offset: Int): [VentaProductoOrigen!]! }
+      type VentaProductoOrigen { nombre: String! }
+    `,
+    modulos: [{ Query: { reportePorOrigen: () => [{ origen: 'Colombia' }] }, ReporteOrigen: { productos: detalle } }],
+  });
+  try {
+    const respuesta = await request(aplicacion.http).post('/graphql').send({
+      query: 'query ReporteAdmin { reportePorOrigen { origen productos(limit: 20, offset: 0) { nombre } } }',
+      operationName: 'ReporteAdmin',
+    });
+    expect(respuesta.status).toBe(200);
+    expect(respuesta.body).toEqual({ data: { reportePorOrigen: [{ origen: 'Colombia', productos: [{ nombre: 'Café' }] }] } });
+    expect(detalle).toHaveBeenCalledOnce();
+  } finally {
+    await aplicacion.cerrar();
+  }
+});
+
 const typeDefsNegocio = `
   enum EstadoPedido { PENDIENTE EN_PREPARACION LISTO ENTREGADO CANCELADO }
   type Producto { id: ID!, nombre: String!, descripcion: String, tipo: String }

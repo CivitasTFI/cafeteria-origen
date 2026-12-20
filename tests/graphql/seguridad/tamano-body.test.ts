@@ -19,6 +19,7 @@ const operacion = {
   variables: { texto: 'café' },
 };
 const guardar = vi.fn((_padre: unknown, { texto }: { texto: string }) => texto);
+const cambiarRol = vi.fn(() => true);
 const sid = randomUUID();
 const cookie = `sid=${sid}`;
 
@@ -53,8 +54,8 @@ beforeAll(async () => {
   };
 
   aplicacion = await montarAplicacion({
-    typeDefs: 'type Query { csrfToken: String! } type Mutation { guardar(texto: String!): String! }',
-    modulos: [{ Mutation: { guardar } }],
+    typeDefs: 'type Query { csrfToken: String! } type Mutation { guardar(texto: String!): String!, cambiarRol(usuarioId: ID!, rol: String!): Boolean! }',
+    modulos: [{ Mutation: { guardar, cambiarRol } }],
   });
   const respuesta = await request(aplicacion.http).get('/api/csrf-token').set('Cookie', cookie).expect(200);
   const recibido: unknown = respuesta.body.token;
@@ -64,6 +65,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   guardar.mockClear();
+  cambiarRol.mockClear();
 });
 
 afterEach(() => {
@@ -126,6 +128,19 @@ test.each([
 
   esperarRechazo(respuesta, estado, mensaje);
   expect(contar()).toEqual({ apollo: 0, contexto: 0, resolver: 0 });
+});
+
+test('CA-15: límite del cuerpo rechaza una mutación administrativa grande antes de ejecutar', async () => {
+  const contar = contarInvocaciones();
+  const adminGrande = {
+    query: 'mutation CambiarRolAdmin($rol: String!) { cambiarRol(usuarioId: "7", rol: $rol) }',
+    operationName: 'CambiarRolAdmin',
+    variables: { rol: `${'x'.repeat(79_999)}é` },
+  };
+  const respuesta = await post('/graphql').send(cuerpoDeTamano(limiteGraphQL + 1, adminGrande));
+  esperarRechazo(respuesta, 413, mensajeTamano);
+  expect(contar()).toEqual({ apollo: 0, contexto: 0, resolver: 0 });
+  expect(cambiarRol).not.toHaveBeenCalled();
 });
 
 test('032 CA-2 · detecta el exceso al leer un cuerpo sin Content-Length', async () => {

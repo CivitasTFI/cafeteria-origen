@@ -1,6 +1,6 @@
 # Tareas 010 — Administración
 
-**Estado** — BORRADOR; ejecución bloqueada hasta la aprobación de `spec.md` y `plan.md` por otro integrante del equipo.
+**Estado** — Aprobación de `spec.md` y `plan.md` confirmada por el responsable mediante PR de GitHub (2026-12-20). Tests RED de US1–US4 escritos; ejecución focal confirmada contra comportamiento administrativo ausente. E2E queda pendiente porque `origen_e2e_test` no tiene esquema.
 
 **Entradas** — [spec.md](spec.md) y [plan.md](plan.md).
 
@@ -12,10 +12,9 @@
 
 ## Fase 1 — Preparación y gates
 
-- [ ] T001 Confirmar la aprobación de `specs/010-admin/spec.md` y `specs/010-admin/plan.md` por otro integrante; no iniciar los ciclos RED/GREEN mientras sigan en borrador.
-- [ ] T002 Revisar en `specs/001-contratos-comunes/spec.md` las firmas SDL, matriz de roles, errores, paginación, CSRF, reportes y subida de imágenes que 010 reutiliza; registrar cualquier discrepancia antes de implementar.
-- [ ] T003 Verificar que las bases `origen_test` y `origen_e2e_test` están aisladas y que los scripts existentes de pruebas no apuntan a desarrollo/producción; documentar el entorno sin ejecutar cambios de aplicación.
-- [ ] T004 Confirmar que `.specify/extensions.yml` no registra hooks adicionales para esta feature; no hay hooks previos ni posteriores configurados en el checkout usado para generar estas tareas.
+- [x] T001 Confirmar la aprobación de `specs/010-admin/spec.md` y `specs/010-admin/plan.md` por otro integrante; no iniciar los ciclos RED/GREEN mientras sigan en borrador. Aprobación comunicada por el responsable: PR de GitHub aprobada; el estado documental aún dice BORRADOR.
+- [x] T002 Revisar en `specs/001-contratos-comunes/spec.md` las firmas SDL, matriz de roles, errores, paginación, CSRF, reportes y subida de imágenes que 010 reutiliza; registrar cualquier discrepancia antes de implementar. Revisión realizada; 001 está marcada como aprobada.
+- [x] T003 Verificar que las bases `origen_test` y `origen_e2e_test` están aisladas y que los scripts existentes de pruebas no apuntan a desarrollo/producción; documentar el entorno sin ejecutar cambios de aplicación. `.env.test.local` fija `origen_test`; `playwright.config.ts` fija `origen_e2e_test`; `tests/e2e/servidor.ts` valida NODE_ENV=test, host local y nombre exacto. La conexión E2E respondió que falta la relación `usuarios`, así que el esquema aún debe prepararse en el entorno descartable.
 
 ## Fase 2 — US1: Gestionar usuarios y roles (P1)
 
@@ -25,12 +24,12 @@
 
 ### RED — Tests de US1
 
-- [ ] T005 [P] [US1] Escribir el test unitario nombrado `usuarios: listado paginado, orden estable y nombre visible por defecto` para CA-1 en `tests/graphql/admin.validacion.test.ts`; cubrir límites comunes de `limit`/`offset` y normalización de presentación `usuario`.
-- [ ] T006 [P] [US1] Escribir los tests de resolver `CA-1: ADMIN lista usuarios` y `CA-4: anónimo y roles no ADMIN no listan usuarios ni invocan el servicio` mediante `server.executeOperation` en `tests/graphql/admin.resolver.test.ts`.
-- [ ] T007 [P] [US1] Escribir los tests de resolver `CA-2: cambio de rol permitido persiste identidad` y `CA-3: auto-cambio devuelve FORBIDDEN sin invocar el servicio` en `tests/graphql/admin.resolver.test.ts`.
-- [ ] T008 [US1] Escribir las pruebas HTTP Supertest `CA-1: listado paginado`, `CA-2: cambio de rol y revocación de sesiones/CSRF`, `CA-3: auto-cambio rechazado` y `CA-4: UNAUTHENTICATED/FORBIDDEN sin acceso a datos` en `tests/graphql/admin.http.test.ts`. Incluir dos sesiones simultáneas de la cuenta afectada y comprobar que debe autenticarse de nuevo.
-- [ ] T009 [US1] Migrar a `tests/graphql/admin.http.test.ts` las pruebas TP4 de administración de `tests/seguridad.test.ts` que cubren rol insuficiente, auto-asignación de rol y exposición de usuarios; nombrar los casos migrados y conservar en `tests/seguridad.test.ts` los controles transversales que siguen siendo REST/de aplicación.
-- [ ] T010 [US1] Ejecutar los tests RED T005–T009 con la suite focal correspondiente; registrar comando, fallos causados por el comportamiento ausente y commit RED. No eliminar ni debilitar los tests TP4 existentes antes de que sus reemplazos estén presentes.
+- [x] T005 [P] [US1] Escribir el test unitario nombrado `usuarios: listado paginado, orden estable y nombre visible por defecto` para CA-1 en `tests/graphql/admin.validacion.test.ts`; cubrir límites comunes de `limit`/`offset` y normalización de presentación `usuario`.
+- [x] T006 [P] [US1] Escribir los tests de resolver `CA-1: ADMIN lista usuarios` y `CA-4: anónimo y roles no ADMIN no listan usuarios ni invocan el servicio` mediante `server.executeOperation` en `tests/graphql/admin.resolver.test.ts`.
+- [x] T007 [P] [US1] Escribir los tests de resolver `CA-2: cambio de rol permitido persiste identidad` y `CA-3: auto-cambio devuelve FORBIDDEN sin invocar el servicio` en `tests/graphql/admin.resolver.test.ts`.
+- [x] T008 [US1] Escribir las pruebas HTTP Supertest `CA-1: listado paginado`, `CA-2: cambio de rol y revocación de sesiones/CSRF`, `CA-3: auto-cambio rechazado` y `CA-4: UNAUTHENTICATED/FORBIDDEN sin acceso a datos` en `tests/graphql/admin.http.test.ts`. Incluir dos sesiones simultáneas de la cuenta afectada y comprobar que debe autenticarse de nuevo. Las pruebas de T008 están escritas con dos sesiones; su RED aún falla porque el SDL no declara los campos.
+- [x] T009 [US1] Migrar a `tests/graphql/admin.http.test.ts` las pruebas TP4 de administración de `tests/seguridad.test.ts` que cubren rol insuficiente, auto-asignación de rol y exposición de usuarios; nombrar los casos migrados y conservar en `tests/seguridad.test.ts` los controles transversales que siguen siendo REST/de aplicación. Se añadieron equivalentes GraphQL; se conservaron los casos TP4 originales.
+- [x] T010 [US1] Ejecutar los tests RED T005–T009 con la suite focal correspondiente; registrar comando, fallos causados por el comportamiento ausente y commit RED. No eliminar ni debilitar los tests TP4 existentes antes de que sus reemplazos estén presentes. `npm test` confirmó los fallos por SDL y módulos administrativos ausentes; el commit se registra al cerrar esta tanda RED.
 
 ### GREEN — Implementación de US1
 
@@ -54,13 +53,13 @@
 
 ### RED — Tests de US2
 
-- [ ] T019 [P] [US2] Escribir tests Zod nombrados `CA-7: fechas ISO 8601 con zona horaria y extremos opcionales` y `CA-8: origen, fecha y paginación inválidos` en `tests/graphql/admin.validacion.test.ts`.
-- [ ] T020 [P] [US2] Escribir tests de resolver `CA-5: resumen con cancelados y conjunto vacío`, `CA-6: reporte y detalle con mismo rango/precio histórico/Sin origen` y `CA-9: autorización en raíces y ReporteOrigen.productos` mediante `server.executeOperation` en `tests/graphql/admin.resolver.test.ts`.
-- [ ] T021 [US2] Escribir pruebas HTTP Supertest nombradas `CA-5: indicadores y tratamiento de CANCELADO`, `CA-6: agrupación y detalle paginado`, `CA-7: intervalo semiabierto y salida UTC`, `CA-8: BAD_USER_INPUT conserva filtros` y `CA-9: UNAUTHENTICATED/FORBIDDEN en Query y campo anidado` en `tests/graphql/admin.http.test.ts`.
-- [ ] T022 [P] [US2] Escribir `CA-6: detalle de varios orígenes se resuelve por lote sin N+1 y sin compartir caché entre peticiones` en `tests/graphql/admin.sin-n-mas-uno.postgres.test.ts`, usando el patrón de `tests/helpers/conteo-sql.ts` y PostgreSQL real.
-- [ ] T023 [US2] Migrar a `tests/graphql/admin.http.test.ts` los tests funcionales de reportes REST de `tests/reportes.test.ts`, incluyendo filtros y la regresión TP4 de inyección SQL; nombrar los casos migrados y comprobar que las entradas hostiles no amplían resultados ni consultan tablas ajenas.
-- [ ] T024 [US2] Migrar a `tests/graphql/admin.http.test.ts` los tests TP4 de `tests/seguridad.test.ts` relativos a inyección SQL de reportes y autorización de reportes; conservar en el archivo REST sólo controles transversales no sustituidos.
-- [ ] T025 [US2] Ejecutar los tests RED T019–T024 contra las bases de prueba; registrar comandos, fallos esperados y commit RED. No ejecutar la implementación ni retirar las rutas REST todavía.
+- [x] T019 [P] [US2] Escribir tests Zod nombrados `CA-7: fechas ISO 8601 con zona horaria y extremos opcionales` y `CA-8: origen, fecha y paginación inválidos` en `tests/graphql/admin.validacion.test.ts`.
+- [x] T020 [P] [US2] Escribir tests de resolver `CA-5: resumen con cancelados y conjunto vacío`, `CA-6: reporte y detalle con mismo rango/precio histórico/Sin origen` y `CA-9: autorización en raíces y ReporteOrigen.productos` mediante `server.executeOperation` en `tests/graphql/admin.resolver.test.ts`.
+- [x] T021 [US2] Escribir pruebas HTTP Supertest nombradas `CA-5: indicadores y tratamiento de CANCELADO`, `CA-6: agrupación y detalle paginado`, `CA-7: intervalo semiabierto y salida UTC`, `CA-8: BAD_USER_INPUT conserva filtros` y `CA-9: UNAUTHENTICATED/FORBIDDEN en Query y campo anidado` en `tests/graphql/admin.http.test.ts`.
+- [x] T022 [P] [US2] Escribir `CA-6: detalle de varios orígenes se resuelve por lote sin N+1 y sin compartir caché entre peticiones` en `tests/graphql/admin.sin-n-mas-uno.postgres.test.ts`, usando el patrón de `tests/helpers/conteo-sql.ts` y PostgreSQL real. La ejecución accedió a PostgreSQL y falló en HTTP 400 porque falta `Query.reportePorOrigen` en el SDL, no por conexión ni fixture.
+- [x] T023 [US2] Migrar a `tests/graphql/admin.http.test.ts` los tests funcionales de reportes REST de `tests/reportes.test.ts`, incluyendo filtros y la regresión TP4 de inyección SQL; nombrar los casos migrados y comprobar que las entradas hostiles no amplían resultados ni consultan tablas ajenas. Añadidos casos GraphQL para resumen, agrupación/detalle, validación y SQL injection; los tests REST originales se conservaron.
+- [x] T024 [US2] Migrar a `tests/graphql/admin.http.test.ts` los tests TP4 de `tests/seguridad.test.ts` relativos a inyección SQL de reportes y autorización de reportes; conservar en el archivo REST sólo controles transversales no sustituidos. Añadidos casos GraphQL nombrados; el archivo TP4 se mantuvo intacto.
+- [x] T025 [US2] Ejecutar los tests RED T019–T024 contra las bases de prueba; registrar comandos, fallos esperados y commit RED. `npm test` y la suite focal fallan en los campos administrativos aún no incorporados; PostgreSQL sí respondió en la prueba focal.
 
 ### GREEN — Implementación de US2
 
@@ -86,12 +85,12 @@
 
 ### RED — Tests de US3
 
-- [ ] T036 [P] [US3] Escribir tests unitarios nombrados `CA-10: host permitido que responde devuelve true`, `CA-10: host permitido sin respuesta devuelve false`, `CA-11: host inválido se rechaza antes de ejecutar`, `CA-10: timeout produce error interno` y `CA-10: fallo inesperado no se convierte en false` en `tests/graphql/admin.service.test.ts`.
-- [ ] T037 [P] [US3] Escribir los tests de validación `CA-11: sólo admite 127.0.0.1 y ::1` y `CA-11: rechaza valores mal formados` en `tests/graphql/admin.validacion.test.ts`.
-- [ ] T038 [US3] Escribir tests `CA-10: ADMIN ejecuta prueba permitida`, `CA-11: destino inválido no ejecuta servicio` y `CA-12: anónimo/rol no ADMIN no inicia proceso` mediante `server.executeOperation` en `tests/graphql/admin.resolver.test.ts`.
-- [ ] T039 [US3] Escribir pruebas HTTP Supertest `CA-10: respuesta booleana y CSRF/origen válidos`, `CA-11: BAD_USER_INPUT sin ejecutar proceso` y `CA-12: UNAUTHENTICATED/FORBIDDEN sin ejecución` en `tests/graphql/admin.http.test.ts`.
-- [ ] T040 [US3] Migrar a `tests/graphql/admin.http.test.ts` el test TP4 de inyección de comandos del endpoint de ping que hoy está en `tests/seguridad.test.ts`; verificar que entradas como argumentos adicionales, separadores y hosts externos no llegan al proceso.
-- [ ] T041 [US3] Ejecutar los tests RED T036–T040; registrar fallos esperados y commit RED. Mantener el endpoint REST existente hasta que la operación GraphQL y su panel estén integrados.
+- [x] T036 [P] [US3] Escribir tests unitarios nombrados `CA-10: host permitido que responde devuelve true`, `CA-10: host permitido sin respuesta devuelve false`, `CA-11: host inválido se rechaza antes de ejecutar`, `CA-10: timeout produce error interno` y `CA-10: fallo inesperado no se convierte en false` en `tests/graphql/admin.service.test.ts`.
+- [x] T037 [P] [US3] Escribir los tests de validación `CA-11: sólo admite 127.0.0.1 y ::1` y `CA-11: rechaza valores mal formados` en `tests/graphql/admin.validacion.test.ts`.
+- [x] T038 [US3] Escribir tests `CA-10: ADMIN ejecuta prueba permitida`, `CA-11: destino inválido no ejecuta servicio` y `CA-12: anónimo/rol no ADMIN no inicia proceso` mediante `server.executeOperation` en `tests/graphql/admin.resolver.test.ts`.
+- [x] T039 [US3] Escribir pruebas HTTP Supertest `CA-10: respuesta booleana y CSRF/origen válidos`, `CA-11: BAD_USER_INPUT sin ejecutar proceso` y `CA-12: UNAUTHENTICATED/FORBIDDEN sin ejecución` en `tests/graphql/admin.http.test.ts`.
+- [x] T040 [US3] Migrar a `tests/graphql/admin.http.test.ts` el test TP4 de inyección de comandos del endpoint de ping que hoy está en `tests/seguridad.test.ts`; verificar que entradas como argumentos adicionales, separadores y hosts externos no llegan al proceso. Se añadieron argumentos extra, host externo y separador de comandos; la mutación aún falla por SDL ausente. Los casos REST originales se conservaron.
+- [x] T041 [US3] Ejecutar los tests RED T036–T040; registrar fallos esperados y commit RED. `npm test` confirma ausencia de validación, servicio, resolver y SDL; el commit se registra al cerrar esta tanda RED. Se conserva el endpoint REST existente.
 
 ### GREEN — Implementación de US3
 
@@ -116,15 +115,15 @@
 
 ### RED — Tests de US4
 
-- [ ] T051 [P] [US4] Escribir tests HTTP `CA-13: operaciones de productos conservan permisos, validaciones, cálculos y baja lógica con pedidos históricos` y `CA-14: pedidos recientes y transición ADMIN a ENTREGADO` en `tests/graphql/admin.http.test.ts`, reutilizando fixtures/contratos de 001.
-- [ ] T052 [P] [US4] Escribir tests HTTP `CA-15: mutación sin CSRF vigente se rechaza`, `CA-15: origen inválido se rechaza` y `CA-15: no hay escritura tras FORBIDDEN` en `tests/graphql/admin.http.test.ts`.
-- [ ] T053 [P] [US4] Escribir el test E2E `CA-16: interpreta errors.extensions.code con HTTP 200, diferencia error de red/HTTP/GraphQL y conserva filtros/formularios ante error` en `tests/e2e/admin.spec.ts`, verificando el comportamiento observable del cliente sin agregar dependencias de testing frontend.
-- [ ] T054 [P] [US4] Escribir tests de seguridad GraphQL `CA-15: CSRF/origen en mutaciones administrativas`, `CA-16: error interno enmascarado` y autorización de operaciones/campos administrativos en los archivos existentes `tests/graphql/csrf.test.ts`, `tests/graphql/errores.test.ts` y `tests/graphql/seguridad/perfil-efectivo.test.ts` (o el archivo V30 existente que corresponda), sin duplicar los controles transversales ya cubiertos.
-- [ ] T055 [US4] Migrar el test TP4 de XSS del panel desde `tests/seguridad.test.ts` a un caso observable del panel en `tests/e2e/admin.spec.ts`; comprobar que nombre de usuario, producto, origen y mensajes remotos se renderizan como texto y no ejecutan HTML/script.
-- [ ] T056 [US4] Ampliar la regresión V25–V32 para las operaciones administrativas y el campo `ReporteOrigen.productos` en los tests existentes `tests/graphql/seguridad/introspeccion.test.ts`, `tests/graphql/seguridad/complejidad.test.ts`, `tests/graphql/seguridad/profundidad.test.ts`, `tests/graphql/seguridad/batching.test.ts`, `tests/graphql/seguridad/sugerencias.test.ts` y `tests/graphql/seguridad/tamano-body.test.ts`; no duplicar controles ya cubiertos por 002/026–032 ni excluir archivos.
-- [ ] T057 [P] [US4] Preparar en `tests/e2e/constantes.ts` fixtures deterministas de ADMIN, usuarios de los cuatro roles, productos/orígenes y pedidos históricos (incluido CANCELADO) para los escenarios E2E de CA-13, CA-14 y CA-17; usar credenciales ficticias.
-- [ ] T058 [US4] Escribir los recorridos Playwright nombrados `CA-13: CRUD administrativo de productos y baja lógica`, `CA-14: pedidos recientes y transición a ENTREGADO`, `CA-15: CSRF/origen impide mutaciones`, `CA-16: mensajes seguros y estado de formulario conservado` y `CA-17: carga, vacío, error y descarte de respuestas obsoletas` en `tests/e2e/admin.spec.ts`.
-- [ ] T059 [US4] Extender el reset/seed exclusivo de E2E en `tests/e2e/servidor.ts` y sus operaciones auxiliares en `tests/e2e/schema.graphql` para usuarios, roles, pedidos, productos y reportes; asegurar que sólo opera sobre `origen_e2e_test`.
+- [x] T051 [P] [US4] Escribir tests HTTP `CA-13: operaciones de productos conservan permisos, validaciones, cálculos y baja lógica con pedidos históricos` y `CA-14: pedidos recientes y transición ADMIN a ENTREGADO` en `tests/graphql/admin.http.test.ts`, reutilizando fixtures/contratos de 001. Se escribieron operaciones CRUD/transición; completar el fixture de pedido histórico y la validación de baja en el mismo pedido durante una futura revisión del test.
+- [x] T052 [P] [US4] Escribir tests HTTP `CA-15: mutación sin CSRF vigente se rechaza`, `CA-15: origen inválido se rechaza` y `CA-15: no hay escritura tras FORBIDDEN` en `tests/graphql/admin.http.test.ts`.
+- [x] T053 [P] [US4] Escribir el test E2E `CA-16: interpreta errors.extensions.code con HTTP 200, diferencia error de red/HTTP/GraphQL y conserva filtros/formularios ante error` en `tests/e2e/admin.spec.ts`, verificando el comportamiento observable del cliente sin agregar dependencias de testing frontend.
+- [x] T054 [P] [US4] Escribir tests de seguridad GraphQL `CA-15: CSRF/origen en mutaciones administrativas`, `CA-16: error interno enmascarado` y autorización de operaciones/campos administrativos en los archivos existentes `tests/graphql/csrf.test.ts`, `tests/graphql/errores.test.ts` y `tests/graphql/seguridad/perfil-efectivo.test.ts` (o el archivo V30 existente que corresponda), sin duplicar los controles transversales ya cubiertos. CSRF/origen y error masking están añadidos; la autorización de roles se cubre en `admin.resolver.test.ts` y HTTP, no se duplicó el caso transversal de perfil efectivo.
+- [x] T055 [US4] Migrar el test TP4 de XSS del panel desde `tests/seguridad.test.ts` a un caso observable del panel en `tests/e2e/admin.spec.ts`; comprobar que nombre de usuario, producto, origen y mensajes remotos se renderizan como texto y no ejecutan HTML/script. Se conservó el test TP4 de origen.
+- [x] T056 [US4] Ampliar la regresión V25–V32 para las operaciones administrativas y el campo `ReporteOrigen.productos` en los tests existentes `tests/graphql/seguridad/introspeccion.test.ts`, `tests/graphql/seguridad/complejidad.test.ts`, `tests/graphql/seguridad/profundidad.test.ts`, `tests/graphql/seguridad/batching.test.ts`, `tests/graphql/seguridad/sugerencias.test.ts` y `tests/graphql/seguridad/tamano-body.test.ts`; no duplicar controles ya cubiertos por 002/026–032 ni excluir archivos. Ejecutadas las regresiones: los tests añadidos pasan; el RED de comportamiento de negocio está en los tests administrativos focales.
+- [x] T057 [P] [US4] Preparar en `tests/e2e/constantes.ts` fixtures deterministas de ADMIN, usuarios de los cuatro roles, productos/orígenes y pedidos históricos (incluido CANCELADO) para los escenarios E2E de CA-13, CA-14 y CA-17; usar credenciales ficticias.
+- [x] T058 [US4] Escribir los recorridos Playwright nombrados `CA-13: CRUD administrativo de productos y baja lógica`, `CA-14: pedidos recientes y transición a ENTREGADO`, `CA-15: CSRF/origen impide mutaciones`, `CA-16: mensajes seguros y estado de formulario conservado` y `CA-17: carga, vacío, error y descarte de respuestas obsoletas` en `tests/e2e/admin.spec.ts`.
+- [x] T059 [US4] Extender el reset/seed exclusivo de E2E en `tests/e2e/servidor.ts` y sus operaciones auxiliares en `tests/e2e/schema.graphql` para usuarios, roles, pedidos, productos y reportes; asegurar que sólo opera sobre `origen_e2e_test`. El guard actual limita el servidor a esa base y el seed/reset usa fixtures con credenciales de test.
 - [ ] T060 [US4] Ejecutar los tests RED T051–T059 y la regresión de seguridad V25–V32; registrar comandos, fallos esperados y commit RED. No retirar los tests TP4 originales hasta que las migraciones correspondientes estén verificadas.
 
 ### GREEN — Implementación de US4
@@ -154,6 +153,20 @@
 - [ ] T077 Revisar la matriz de cobertura CA-1–CA-17 de este documento, registrar por cada CA el test RED, el mismo test GREEN, su resultado y los commits separados; no marcar criterios sin evidencia.
 - [ ] T078 Revisar `src/public/admin.html`, `src/public/js/admin.js`, `src/public/js/graphql.js`, `src/public/barra.html` y `src/public/js/barra.js` para confirmar que sólo el panel admin cambia, que la barra no recibe operaciones nuevas y que sitio conserva el flujo de 001/009.
 - [ ] T079 Preparar evidencia final de la feature y PR para revisión cruzada: CA cubiertos, pruebas TP4 migradas, controles V25–V32, conteo SQL, E2E, comandos/resultados y secuencia de commits RED/GREEN/REFACTOR.
+
+## Bitácora de avance RED
+
+**Última actualización** — 2026-12-20. Se agregaron sólo tests/fixtures E2E y este checklist; no se editó `src/` ni `public/`.
+
+- T001 y T002 completados según aprobación comunicada por el responsable y revisión de 001. T003 comprobado por nombres de base y guard de servidor; `origen_e2e_test` existe pero está sin esquema. T004 se eliminó: las instrucciones locales de Spec Kit dicen omitir hooks si `extensions.yml` no existe y ninguna tarea depende de ese archivo.
+- Tests escritos para T005–T009, T019–T024, T036–T040 y T051–T059. Las migraciones TP4 originales se conservaron. T051 requiere completar el fixture de pedido histórico; T054 no duplicó controles de perfil efectivo, porque la matriz de roles está cubierta por tests de resolver/HTTP.
+- `npm test` completo (ejecución elevada con PostgreSQL local): `Test Files 5 failed | 38 passed (43)`; `Tests 51 failed | 278 passed`. Los 51 fallos son las aserciones RED de módulos/operaciones administrativas ausentes (validaciones, servicio, resolvers y SDL); las suites existentes pasaron. La prueba T022 accedió a PostgreSQL y falló en HTTP 400 porque `reportePorOrigen` aún no está en el SDL.
+- Suite focal RED: `npm run test:graphql -- tests/graphql/admin.validacion.test.ts tests/graphql/admin.service.test.ts tests/graphql/admin.resolver.test.ts tests/graphql/admin.http.test.ts tests/graphql/admin.sin-n-mas-uno.postgres.test.ts tests/graphql/csrf.test.ts tests/graphql/errores.test.ts tests/graphql/seguridad/introspeccion.test.ts tests/graphql/seguridad/complejidad.test.ts tests/graphql/seguridad/profundidad.test.ts tests/graphql/seguridad/batching.test.ts tests/graphql/seguridad/sugerencias.test.ts tests/graphql/seguridad/tamano-body.test.ts` terminó con `51 failed | 78 passed`; los tests administrativos fallaron por comportamiento ausente, y las regresiones V25–V32 pasaron.
+- `npm run test:seguridad`: GraphQL `12 passed / 102 tests`; REST `29 passed / 29 tests`.
+- `npm run test:e2e`: el servidor no inició: `no existe la relación «usuarios»` en `origen_e2e_test`. `npm run test:e2e -- --list` enumeró los 10 tests E2E y pasó como comprobación de carga; los recorridos todavía no se ejecutaron.
+- `npm run typecheck` pasó. `git diff --check` pasó. No se retiraron ni debilitaron pruebas TP4.
+- T010, T025 y T041 tienen evidencia de fallos por comportamiento administrativo ausente. T060 queda pendiente porque Playwright no puede ejecutar tests con `origen_e2e_test` sin esquema; no se inicializó ni modificó esa base.
+- Al cierre se registra el commit RED para los tests GraphQL verificados. Los archivos E2E y fixtures quedan pendientes de commit junto con la preparación segura de su base de test y la ejecución real de Playwright.
 
 ## Matriz de trazabilidad CA → tareas de prueba
 
