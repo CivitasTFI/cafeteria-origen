@@ -1,6 +1,6 @@
 # Tareas 010 — Administración
 
-**Estado** — Aprobación de `spec.md` y `plan.md` confirmada por el responsable mediante PR de GitHub (2026-12-20). US1 está implementada en GREEN y sus tests focales pasan. US2–US4 siguen pendientes. La evidencia reciente de RED global se conserva en la bitácora; `test:rest` no pudo conectar a PostgreSQL local durante esta ejecución.
+**Estado** — Aprobación de `spec.md` y `plan.md` confirmada por el responsable mediante PR de GitHub (2026-12-20). US1 y US2 están implementadas en GREEN; sus tests focales pasan. US3–US4 siguen pendientes. La suite REST completa no se ejecutó como gate de US2; la prueba PostgreSQL de batching sí pasó con la base de prueba local.
 
 **Entradas** — [spec.md](spec.md) y [plan.md](plan.md).
 
@@ -63,19 +63,19 @@
 
 ### GREEN — Implementación de US2
 
-- [ ] T026 [US2] Incorporar al SDL de `src/graphql/schema.graphql` las firmas aprobadas `Query.resumenAdmin`, `Query.reportePorOrigen` y `ReporteOrigen.productos`, junto con los tipos de reporte de 001; regenerar `src/graphql/generado/resolvers.ts` con Codegen.
-- [ ] T027 [US2] Completar `src/services/reportes.service.ts` para resumen y reportes: excluir `CANCELADO` de facturación/unidades/mas vendido/ticket promedio, incluirlo en `pedidosRegistrados`, devolver valores de conjunto vacío y usar `pedido_items.precio_unitario` histórico.
-- [ ] T028 [US2] Implementar filtros y agrupaciones de `src/services/reportes.service.ts` con SQL parametrizado, fechas `[desde, hasta)`, normalización UTC y grupo «Sin origen» para pastelería sin variedad cuando se consultan todos los orígenes.
-- [ ] T029 [US2] Implementar en `src/graphql/validaciones/admin.ts` los esquemas Zod estrictos para fechas, origen y paginación; devolver `BAD_USER_INPUT` sin resultados parciales.
-- [ ] T030 [US2] Agregar `productosPorOrigen` por petición a `src/graphql/loaders.ts`, con claves que incluyan origen, fechas, limit y offset, y consulta SQL agrupada por lote; ajustar `src/graphql/contexto.ts` sólo si los tipos del loader lo requieren.
-- [ ] T031 [US2] Implementar `Query.resumenAdmin`, `Query.reportePorOrigen` y `ReporteOrigen.productos` en `src/graphql/resolvers/admin.ts`; exigir ADMIN en las tres entradas sensibles antes de consultar servicios/loaders.
-- [ ] T032 [US2] Migrar resumen, filtros, grupos y detalle del panel en `src/public/js/admin.js` a `ResumenAdmin` y `ReportePorOrigenAdmin`; mantener los filtros al recibir errores y distinguir vacío legítimo de error.
-- [ ] T033 [US2] Retirar el router REST de reportes en `src/app.ts` y `src/routes/reportes.routes.ts` cuando el panel GraphQL esté integrado; retirar `tests/reportes.test.ts` de la ejecución REST en `package.json` sólo después de migrar toda su cobertura a `tests/graphql/admin.http.test.ts`.
-- [ ] T034 [US2] Ejecutar los mismos tests T019–T024, la medición PostgreSQL T022 y las verificaciones focales; registrar resultados y commit GREEN sólo cuando todas las pruebas aplicables pasen.
+- [x] T026 [US2] Incorporar al SDL de `src/graphql/schema.graphql` las firmas aprobadas `Query.resumenAdmin`, `Query.reportePorOrigen` y `ReporteOrigen.productos`, junto con los tipos de reporte de 001; regenerar `src/graphql/generado/resolvers.ts` con Codegen. `npm run codegen` pasó.
+- [x] T027 [US2] Completar `src/services/reportes.service.ts` para resumen y reportes: excluir `CANCELADO` de facturación/unidades/mas vendido/ticket promedio, incluirlo en `pedidosRegistrados`, devolver valores de conjunto vacío y usar `pedido_items.precio_unitario` histórico.
+- [x] T028 [US2] Implementar filtros y agrupaciones de `src/services/reportes.service.ts` con SQL parametrizado, fechas `[desde, hasta)`, normalización UTC y grupo «Sin origen» para pastelería sin variedad cuando se consultan todos los orígenes.
+- [x] T029 [US2] Implementar en `src/graphql/validaciones/admin.ts` los esquemas Zod estrictos para fechas, origen y paginación; devolver `BAD_USER_INPUT` sin resultados parciales.
+- [x] T030 [US2] Agregar `productosPorOrigen` por petición a `src/graphql/loaders.ts`, con claves que incluyan origen, fechas, limit y offset, y consulta SQL agrupada por lote; ajustar `src/graphql/contexto.ts` sólo si los tipos del loader lo requieren. La consulta por lote usa `UNNEST` y paginación por `ROW_NUMBER`.
+- [x] T031 [US2] Implementar `Query.resumenAdmin`, `Query.reportePorOrigen` y `ReporteOrigen.productos` en `src/graphql/resolvers/admin.ts`; exigir ADMIN en las tres entradas sensibles antes de consultar servicios/loaders.
+- [x] T032 [US2] Migrar resumen, filtros, grupos y detalle del panel en `src/public/js/admin.js` a `ResumenAdmin` y `ReportePorOrigenAdmin`; mantener los filtros al recibir errores y distinguir vacío legítimo de error.
+- [x] T033 [US2] Retirar el router REST de reportes en `src/app.ts` y `src/routes/reportes.routes.ts` cuando el panel GraphQL esté integrado; retirar `tests/reportes.test.ts` de la ejecución REST en `package.json` sólo después de migrar toda su cobertura a `tests/graphql/admin.http.test.ts`. Los casos funcionales y la regresión de inyección SQL se migraron a HTTP GraphQL; el archivo TP4 queda intacto fuera de `test:rest`.
+- [x] T034 [US2] Ejecutar los mismos tests T019–T024, la medición PostgreSQL T022 y las verificaciones focales; registrar resultados y commit GREEN sólo cuando todas las pruebas aplicables pasen. `npm run test:graphql -- tests/graphql/admin.validacion.test.ts tests/graphql/admin.resolver.test.ts tests/graphql/admin.http.test.ts -t "^(usuarios: listado paginado|CA-[1-9]:|TP4 migrado CA-[3469]:)"` pasó (24 passed, 23 skipped); T022 pasó (1 passed) contra PostgreSQL; `npm run typecheck`, `npm run check:security` (49/49) y `node --check src/public/js/admin.js` pasaron.
 
 ### REFACTOR — US2 (si aplica)
 
-- [ ] T035 [US2] Si la medición SQL o los tests muestran complejidad innecesaria, refactorizar el loader/servicio (`src/graphql/loaders.ts` y `src/services/reportes.service.ts`) sin cambiar resultados ni consultas por lote; repetir T019–T024 y registrar commit REFACTOR. Si no se justifica, documentar que no aplica.
+- [x] T035 [US2] Si la medición SQL o los tests muestran complejidad innecesaria, refactorizar el loader/servicio (`src/graphql/loaders.ts` y `src/services/reportes.service.ts`) sin cambiar resultados ni consultas por lote; repetir T019–T024 y registrar commit REFACTOR. La medición PostgreSQL confirma batching sin N+1 y las pruebas/checks no evidencian complejidad innecesaria; no se justifica refactor ni commit separado.
 
 ## Fase 4 — US3: Comprobar conectividad (P1)
 

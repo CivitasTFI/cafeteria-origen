@@ -2,6 +2,7 @@ import DataLoader from 'dataloader';
 
 import { calcularPrecio } from '../catalogo';
 import * as db from '../db';
+import { obtenerProductosPorOrigen, type ClaveProductosReporteOrigen, type ProductoReporteOrigen } from '../services/reportes.service';
 import type { MesaPersistida, Pedido, PedidoItem, Producto, ProductoConPrecio } from '../tipos';
 
 export interface LoadersGraphQL {
@@ -9,6 +10,7 @@ export interface LoadersGraphQL {
   mesaPorNumero: DataLoader<number, MesaPersistida | null>;
   itemsPorPedidoId: DataLoader<number, PedidoItem[]>;
   pedidosPorMesa: DataLoader<ClavePedidosMesa, Pedido[]>;
+  productosPorOrigen?: DataLoader<ClaveProductosReporteOrigen, ProductoReporteOrigen[], string>;
 }
 
 export interface ClavePedidosMesa {
@@ -20,6 +22,10 @@ export interface ClavePedidosMesa {
 
 function clavePedidosMesa(clave: ClavePedidosMesa): string {
   return `${clave.mesaId ?? 'null'}|${clave.estado ?? 'null'}|${clave.limit}|${clave.offset}`;
+}
+
+function claveProductosReporteOrigen(clave: ClaveProductosReporteOrigen): string {
+  return JSON.stringify([clave.desde, clave.hasta, clave.origen, clave.limit, clave.offset]);
 }
 
 export function crearLoaders(): LoadersGraphQL {
@@ -80,6 +86,10 @@ export function crearLoaders(): LoadersGraphQL {
         return clavesUnicas.map(k => resultadosPorClave.get(clavePedidosMesa(k)) ?? []);
       },
       { cacheKeyFn: clavePedidosMesa as unknown as (clave: ClavePedidosMesa) => ClavePedidosMesa },
+    ),
+    productosPorOrigen: new DataLoader<ClaveProductosReporteOrigen, ProductoReporteOrigen[], string>(
+      claves => obtenerProductosPorOrigen(claves),
+      { cacheKeyFn: claveProductosReporteOrigen },
     ),
   };
 }

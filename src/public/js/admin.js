@@ -34,6 +34,14 @@
     operationName: 'CambiarRolAdmin',
     query: 'mutation CambiarRolAdmin($usuarioId: ID!, $rol: Rol!) { cambiarRol(usuarioId: $usuarioId, rol: $rol) { id usuario nombre rol } }',
   };
+  var OPERACION_RESUMEN_ADMIN = {
+    operationName: 'ResumenAdmin',
+    query: 'query ResumenAdmin { resumenAdmin { facturado pedidosRegistrados ticketPromedio unidadesPorTipo { tipo unidades } masVendido { nombre unidades } } }',
+  };
+  var OPERACION_REPORTE_ORIGEN_ADMIN = {
+    operationName: 'ReportePorOrigenAdmin',
+    query: 'query ReportePorOrigenAdmin($desde: String, $hasta: String, $origen: String, $limit: Int, $offset: Int) { reportePorOrigen(desde: $desde, hasta: $hasta, origen: $origen, limit: $limit, offset: $offset) { origen unidades facturado productos(limit: $limit, offset: $offset) { nombre unidades facturado } } }',
+  };
 
   function consultarGraphQL(operacion, variables, opciones) {
     return window.GraphQLClient.consultar(operacion, variables || {}, opciones).then(function (resp) {
@@ -297,7 +305,6 @@
     cargarResumen();
     cargarPedidos();
     cargarProductos();
-    cargarReportes();
     cargarUsuarios();
   }
 
@@ -316,28 +323,40 @@
   }
 
   function cargarResumen() {
-    leerPanel('/reportes/facturacion', function (f) {
-      leerPanel('/reportes/mas-vendido', function (m) {
-        leerPanel('/reportes/cantidad-vendida', function (c) {
-          var mas = m.data.producto;
-          var kpis = [
-            { label: 'Facturación total', value: money(f.data.facturado) },
-            { label: 'Pedidos registrados', value: f.data.pedidos },
-            {
-              label: 'Producto más vendido',
-              value: mas ? mas.nombre : '—',
-            },
-            {
-              label: 'Unidades por tipo',
-              value: Object.keys(c.data.cantidadVendida || {})
-                .map(function (k) { return k + ': ' + c.data.cantidadVendida[k]; })
-                .join(' · ') || '—',
-            },
-          ];
+    var resumenFeedback = $('#resumen-feedback');
+    var reportesFeedback = $('#reportes-kpis-feedback');
+    feedback(resumenFeedback, 'Cargando resumen…', true);
+    feedback(reportesFeedback, 'Cargando indicadores…', true);
+    conSesion(function () {
+      return consultarGraphQL(OPERACION_RESUMEN_ADMIN, {}, { cache: 'no-store' });
+    }, function (respuesta) {
+      if (!respuesta.ok) {
+        var mensaje = 'No se pudo cargar el resumen: ' + (respuesta.data.error || 'error desconocido');
+        feedback(resumenFeedback, mensaje, false);
+        feedback(reportesFeedback, mensaje, false);
+        return;
+      }
 
-          mostrarKpis($('#kpis'), kpis);
-        });
-      });
+      var resumen = respuesta.data.resumenAdmin;
+      var mas = resumen.masVendido;
+      var unidadesPorTipo = resumen.unidadesPorTipo.map(function (fila) {
+        return fila.tipo + ': ' + fila.unidades;
+      }).join(' · ') || '—';
+      mostrarKpis($('#kpis'), [
+        { label: 'Facturación total', value: money(resumen.facturado) },
+        { label: 'Pedidos registrados', value: resumen.pedidosRegistrados },
+        { label: 'Ticket promedio', value: money(resumen.ticketPromedio) },
+        { label: 'Producto más vendido', value: mas ? mas.nombre + ' (' + mas.unidades + ')' : '—' },
+        { label: 'Unidades por tipo', value: unidadesPorTipo },
+      ]);
+      mostrarKpis($('#kpis-reportes'), [
+        { label: 'Facturación', value: money(resumen.facturado) },
+        { label: 'Pedidos', value: resumen.pedidosRegistrados },
+        { label: 'Ticket promedio', value: money(resumen.ticketPromedio) },
+        { label: 'Más vendido', value: mas ? mas.nombre + ' (' + mas.unidades + ')' : '—' },
+      ]);
+      feedback(resumenFeedback, 'Resumen actualizado.', true);
+      feedback(reportesFeedback, 'Indicadores actualizados.', true);
     });
   }
 
@@ -621,45 +640,51 @@
   }
 
   /* -------------------------------------------------------------- reportes */
-  function cargarReportes() {
-    leerPanel('/reportes/facturacion', function (f) {
-      leerPanel('/reportes/ticket-promedio', function (t) {
-        leerPanel('/reportes/mas-vendido', function (m) {
-          var mas = m.data.producto;
-          var kpis = [
-            { label: 'Facturación', value: money(f.data.facturado) },
-            { label: 'Pedidos', value: f.data.pedidos },
-            { label: 'Ticket promedio', value: money(t.data.promedio) },
-            { label: 'Más vendido', value: mas ? (mas.nombre ?? '') + ' (' + (mas.unidades ?? '') + ')' : '—' },
-          ];
-          mostrarKpis($('#kpis-reportes'), kpis);
-        });
-      });
-    });
+  function fechaFiltroIso(valor) {
+    if (!valor) return null;
+    var fecha = new Date(valor);
+    return Number.isNaN(fecha.getTime()) ? valor : fecha.toISOString();
   }
 
   function consultarVentas() {
     var caja = $('#reporte-feedback');
     var tabla = $('#tabla-ventas');
-    var variedad = $('#reporte-variedad').value;
-
-    leerPanel('/reportes/ventas-por-variedad?variedad=' + encodeURIComponent(variedad), function (resp) {
+    var origen = $('#reporte-variedad').value.trim();
+    feedback(caja, 'Consultando ventas…', true);
+    conSesion(function () {
+      return consultarGraphQL(OPERACION_REPORTE_ORIGEN_ADMIN, {
+        desde: fechaFiltroIso($('#reporte-desde').value),
+        hasta: fechaFiltroIso($('#reporte-hasta').value),
+        origen: origen || null,
+        limit: 20,
+        offset: 0,
+      }, { cache: 'no-store' });
+    }, function (resp) {
       if (!resp.ok) {
-        feedback(caja, 'Error: ' + (resp.data.error || 'desconocido'), false);
-        tabla.replaceChildren();
+        feedback(caja, 'No se pudo consultar el reporte: ' + (resp.data.error || 'error desconocido'), false);
         return;
       }
-      var ventas = resp.data.ventas || [];
+      var grupos = Array.isArray(resp.data.reportePorOrigen) ? resp.data.reportePorOrigen : [];
       var cuerpo = prepararTabla(tabla, ['Origen', 'Producto', 'Unidades', 'Total'], [2, 3]);
-      ventas.forEach(function (v) {
-        cuerpo.insertRow().append(
-          nodoTexto('td', v.variedad),
-          nodoTexto('td', v.nombre),
-          nodoTexto('td', v.unidades, 'num'),
-          nodoTexto('td', money(v.total), 'num')
-        );
+      grupos.forEach(function (grupo) {
+        (Array.isArray(grupo.productos) ? grupo.productos : []).forEach(function (producto) {
+          cuerpo.insertRow().append(
+            nodoTexto('td', grupo.origen),
+            nodoTexto('td', producto.nombre),
+            nodoTexto('td', producto.unidades, 'num'),
+            nodoTexto('td', money(producto.facturado), 'num')
+          );
+        });
       });
-      feedback(caja, 'Consulta realizada.', true);
+      var hayProductos = grupos.some(function (grupo) {
+        return Array.isArray(grupo.productos) && grupo.productos.length > 0;
+      });
+      if (!hayProductos) {
+        var filaVacia = cuerpo.insertRow().insertCell();
+        filaVacia.colSpan = 4;
+        filaVacia.append(nodoTexto('p', 'No hay ventas para los filtros seleccionados.', 'empty'));
+      }
+      feedback(caja, hayProductos ? 'Consulta realizada.' : 'No hay ventas para los filtros seleccionados.', true);
     });
   }
 

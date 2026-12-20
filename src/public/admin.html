@@ -69,6 +69,7 @@
       <!-- ---------- RESUMEN ---------- -->
       <div class="tab-panel is-active" data-panel="resumen">
         <div class="kpi-grid" id="kpis"></div>
+        <p class="form-feedback" id="resumen-feedback" role="status" aria-live="polite"></p>
         <div class="card">
           <h3>Últimos pedidos</h3>
           <div class="table-wrap"><table id="tabla-ultimos"></table></div>
@@ -148,12 +149,21 @@
       <!-- ---------- REPORTES ---------- -->
       <div class="tab-panel" data-panel="reportes">
         <div class="kpi-grid" id="kpis-reportes"></div>
+        <p class="form-feedback" id="reportes-kpis-feedback" role="status" aria-live="polite"></p>
         <div class="card">
           <h3>Ventas por origen</h3>
           <div class="inline-form">
             <label class="field">
               <span>Origen</span>
               <input type="text" id="reporte-variedad" placeholder="Brasil">
+            </label>
+            <label class="field">
+              <span>Desde</span>
+              <input type="datetime-local" id="reporte-desde">
+            </label>
+            <label class="field">
+              <span>Hasta</span>
+              <input type="datetime-local" id="reporte-hasta">
             </label>
             <button class="btn btn-primary" id="btn-reporte-variedad">Consultar</button>
           </div>
