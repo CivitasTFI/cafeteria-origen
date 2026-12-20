@@ -12,6 +12,10 @@ Para la entrega quedan pendientes los módulos restantes de migración, el recor
 
 ---
 
+[Video explicando la spec, tests, implementación de profundidad y error y solución tras integración de complejidad](https://drive.google.com/file/d/176vMEQQicXztYLjT6Iz6l29-jJmpJdvz/view?usp=sharing)
+
+---
+
 ## 1. Levantar Cafetería Origen en desarrollo
 
 Para iniciar, necesitás **Docker Desktop** en ejecución o Docker Engine con el complemento `docker compose`, además de un puerto HTTP local disponible. Ejecutá los comandos desde la raíz del repositorio.
