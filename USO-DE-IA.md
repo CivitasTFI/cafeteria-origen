@@ -1,6 +1,6 @@
 # Uso de IA — Cafetería Origen
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO.
 
 Completar al menos cinco entradas con experiencias reales y referencias verificables. Las entradas 4 y 5 se reservan para fallas GraphQL 25–32. Revisar que las referencias puedan compartirse sin exponer credenciales ni datos privados.
 
@@ -19,7 +19,7 @@ Completar al menos cinco entradas con experiencias reales y referencias verifica
 
 ## Entrada 2
 
-- **Fecha**: 6/12/2026
+- **Fecha**: 2026-12-06
 - **Integrante responsable**: [@fedeheinrich](https://github.com/fedeheinrich)
 - **Agente utilizado**: Codex
 - **Funcionalidad o vulnerabilidad**: Creación de pedidos GraphQL (005), etapa de especificación y planificación.
@@ -32,16 +32,16 @@ Completar al menos cinco entradas con experiencias reales y referencias verifica
 
 ## Entrada 3
 
-- **Fecha**. Pendiente.
-- **Integrante responsable**. Pendiente.
-- **Agente utilizado**. Pendiente.
-- **Funcionalidad o vulnerabilidad**. Pendiente.
-- **Qué se solicitó al agente**. Pendiente.
-- **Qué produjo**. Pendiente.
-- **Qué error, deficiencia o riesgo se detectó**. Pendiente.
-- **Cómo se detectó**. Pendiente.
-- **Cómo se corrigió**. Pendiente.
-- **Referencias a tests, commits, PR o sesiones**. Pendiente.
+- **Fecha**: 2026-12-18.
+- **Integrante responsable**: Matías Oviedo.
+- **Agente utilizado**: Cursor (Grok Build).
+- **Funcionalidad o vulnerabilidad**: V28 — consultas costosas (`028-complejidad`): presupuesto de costo antes de resolvers, fila CA-10 de 001.
+- **Qué se solicitó al agente**: Redactar `spec.md`, `plan.md` y `tasks.md` de 028 (solo presupuesto de costo; paginación en 003/007/010); fijar `COSTO_MAXIMO = 10_000` según P-06; disciplina TDD con un RED y un GREEN; luego implementar la regla en `validationRules`, el estimador y los tests sin interferir con V027 (profundidad en otra rama).
+- **Qué produjo**: Documentación aprobada y commits `spec` en `001` y `028`; regla `crearReglaPresupuestoCosto` en `src/graphql/seguridad/costo.ts`, compositor `reglas.ts`, montaje en `index.ts`, controles V28-01/V28-02, `tests/graphql/seguridad/complejidad.test.ts` (CA-1, CA-2, contrato del estimador) y §28 en [SEGURIDAD-GRAPHQL.md](SEGURIDAD-GRAPHQL.md). V028 standalone: sin `profundidad.test.ts` ni plugin de 027 en esta entrega.
+- **Qué error, deficiencia o riesgo se detectó**: En RED, operaciones costosas ejecutaban resolvers (sin `TOO_MANY_REQUESTS`). En el primer GREEN, Apollo expuso `GRAPHQL_VALIDATION_FAILED` en lugar del código público; el estimador llamaba `getArgumentValues` sin variables de petición en la fase de validación y rompía con HTTP 500 las suites V25/V29/V31/V32. Riesgo de coordinación: 027 usa plugin en `didResolveOperation` y 028 usa `validationRules`; hay que no pisar `index.ts` al integrar ambas ramas.
+- **Cómo se detectó**: `npm run test:graphql -- tests/graphql/seguridad/complejidad.test.ts` (RED: fallos CA-1 y contrato; GREEN: 3/3). Regresión con `npm run test:graphql -- tests/graphql/seguridad` (62/62 tras el ajuste del estimador). `npm run check:security` para V28-01/V28-02.
+- **Cómo se corrigió**: `ErrorPublicoGraphQL` con `TOO_MANY_REQUESTS` en la regla; `formatearError` preserva ese código sin `path`; coerción segura de argumentos y tope conservador cuando falta `$limit` en validación (Apollo valida antes de inyectar variables). El integrante fijó el entero **10_000** y la secuencia de commits en `tasks.md`. CA-1 documenta HTTP **400** en rechazo de validación, coherente con V31.
+- **Referencias a tests, commits, PR o sesiones**: Spec `542d31b`, `21499ec`; TDD RED `a8effb8`, GREEN `7a0cadd`, docs `45a27bd`. [Evidencia de 028](specs/028-complejidad/tasks.md#evidencia-de-ejecución) · [Sesión SDD](docs/sesiones/2026-12-18-sdd-om.jsonl) · [Sesión TDD](docs/sesiones/2026-12-18-tdd-om.jsonl).
 
 ## Entrada 4 — Vulnerabilidad GraphQL (25–32)
 
