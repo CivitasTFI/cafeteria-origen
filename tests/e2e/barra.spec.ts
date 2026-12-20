@@ -67,11 +67,13 @@ test('barista prepara un pedido sembrado hasta LISTO', async ({ page, request })
   await page.getByRole('button', { name: /comenzar preparación/i }).click();
   await page.getByRole('button', { name: /marcar.*listo/i }).click();
 
-  const estado = await graphql<{ pedido: { estado: string } }>(
-    request,
-    'query EstadoPedidoE2E($id: ID!) { pedido(id: $id) { estado } }',
-    'EstadoPedidoE2E',
-    { id: fixture.sembrarPedidoBarraE2E },
-  );
-  expect(estado.pedido.estado).toBe('LISTO');
+  await expect.poll(async () => {
+    const estado = await graphql<{ pedido: { estado: string } }>(
+      request,
+      'query EstadoPedidoE2E($id: ID!) { pedido(id: $id) { estado } }',
+      'EstadoPedidoE2E',
+      { id: fixture.sembrarPedidoBarraE2E },
+    );
+    return estado.pedido.estado;
+  }).toBe('LISTO');
 });
