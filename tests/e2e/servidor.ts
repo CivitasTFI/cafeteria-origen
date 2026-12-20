@@ -14,6 +14,10 @@ import {
   mesaBarraE2E,
   productoBarraE2E,
   usuarioBaristaE2E,
+  clienteAdminE2E,
+  mesaAdminE2E,
+  nombresProductosAdminE2E,
+  usuariosAdminE2E,
 } from './constantes';
 
 const BASE_E2E = 'origen_e2e_test';
@@ -34,6 +38,8 @@ type ResolversE2E = ModuloResolvers & {
   Mutation: NonNullable<ModuloResolvers['Mutation']> & {
     resetearE2E: () => Promise<boolean>;
     sembrarPedidoBarraE2E: () => Promise<string>;
+    resetearAdminE2E: () => Promise<boolean>;
+    sembrarAdminE2E: () => Promise<boolean>;
   };
 };
 
@@ -47,6 +53,59 @@ const resolversE2E = {
         await cliente.query('DELETE FROM usuarios WHERE username = $1', [usuarioBaristaE2E.username]);
       });
       return true;
+    },
+    resetearAdminE2E: async () => {
+      await enTransaccion(async cliente => {
+        await cliente.query('DELETE FROM pedidos WHERE cliente = $1', [clienteAdminE2E]);
+        await cliente.query('DELETE FROM productos WHERE nombre = ANY($1::text[])', [Object.values(nombresProductosAdminE2E)]);
+        await cliente.query('DELETE FROM mesas WHERE numero = $1', [mesaAdminE2E]);
+        await cliente.query('DELETE FROM usuarios WHERE username = ANY($1::text[])', [Object.values(usuariosAdminE2E).map(usuario => usuario.username)]);
+      });
+      return true;
+    },
+    sembrarAdminE2E: async () => {
+      const usuarios = await Promise.all(Object.entries(usuariosAdminE2E).map(async ([rol, usuario]) => ({
+        username: usuario.username,
+        password: await hashPassword(usuario.password),
+        rol,
+      })));
+      return enTransaccion(async cliente => {
+        for (const usuario of usuarios) {
+          await cliente.query(
+            `INSERT INTO usuarios (username, password, rol, nombre)
+             VALUES ($1, $2, $3, $4)
+             ON CONFLICT (username) DO UPDATE SET password = EXCLUDED.password, rol = EXCLUDED.rol, nombre = EXCLUDED.nombre`,
+            [usuario.username, usuario.password, usuario.rol, `Fixture ${usuario.rol} E2E`],
+          );
+        }
+        await cliente.query('INSERT INTO mesas (numero) VALUES ($1) ON CONFLICT (numero) DO NOTHING', [mesaAdminE2E]);
+        const espresso = await cliente.query<{ id: number }>(
+          `INSERT INTO productos (nombre, tipo, variedad, tamano, gramos, precio_base, precio_por_gramo, descripcion, activo)
+           VALUES ($1, 'espresso', 'Colombia', 'Pocillo', 18, 1000, 100, 'Fixture administrativo E2E.', TRUE)
+           ON CONFLICT (nombre) DO UPDATE SET variedad = EXCLUDED.variedad, precio_base = EXCLUDED.precio_base, activo = TRUE
+           RETURNING id`, [nombresProductosAdminE2E.espresso],
+        );
+        const pasteleria = await cliente.query<{ id: number }>(
+          `INSERT INTO productos (nombre, tipo, variedad, tamano, gramos, precio_base, precio_por_gramo, descripcion, activo)
+           VALUES ($1, 'pasteleria', NULL, NULL, NULL, 500, 0, 'Fixture de pastelería E2E.', TRUE)
+           ON CONFLICT (nombre) DO UPDATE SET variedad = NULL, precio_base = EXCLUDED.precio_base, activo = TRUE
+           RETURNING id`, [nombresProductosAdminE2E.pasteleria],
+        );
+        const productos = [espresso.rows[0], pasteleria.rows[0]];
+        if (!productos[0] || !productos[1]) throw new Error('No se pudieron crear los productos administrativos E2E.');
+        const estados = ['entregado', 'cancelado'];
+        for (const [indice, estado] of estados.entries()) {
+          const pedido = await cliente.query<{ id: number }>(
+            `INSERT INTO pedidos (mesa, mesa_id, cliente, estado, total, creado_en)
+             VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+            [String(mesaAdminE2E), mesaAdminE2E, clienteAdminE2E, estado, indice === 0 ? 1100 : 500, new Date(Date.UTC(2026, 0, indice + 1))],
+          );
+          const pedidoId = pedido.rows[0]?.id;
+          if (!pedidoId) throw new Error('No se pudo crear el pedido administrativo E2E.');
+          await cliente.query('INSERT INTO pedido_items (pedido_id, producto_id, cantidad, precio_unitario) VALUES ($1, $2, 1, $3)', [pedidoId, productos[indice]?.id, indice === 0 ? 1100 : 500]);
+        }
+        return true;
+      });
     },
     sembrarPedidoBarraE2E: async () => {
       const passwordHash = await hashPassword(usuarioBaristaE2E.password);

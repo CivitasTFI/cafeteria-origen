@@ -1,6 +1,6 @@
 # Tareas 010 — Administración
 
-**Estado** — Aprobación de `spec.md` y `plan.md` confirmada por el responsable mediante PR de GitHub (2026-12-20). Tests RED de US1–US4 escritos; ejecución focal confirmada contra comportamiento administrativo ausente. E2E queda pendiente porque `origen_e2e_test` no tiene esquema.
+**Estado** — Aprobación de `spec.md` y `plan.md` confirmada por el responsable mediante PR de GitHub (2026-12-20). Tests RED de US1–US4 escritos y ejecutados; los recorridos admin E2E ya llegan a sus aserciones. Seis fallan por comportamiento admin ausente y uno pasa. La suite también muestra un fallo previo de barra ajeno a esta feature.
 
 **Entradas** — [spec.md](spec.md) y [plan.md](plan.md).
 
@@ -124,7 +124,7 @@
 - [x] T057 [P] [US4] Preparar en `tests/e2e/constantes.ts` fixtures deterministas de ADMIN, usuarios de los cuatro roles, productos/orígenes y pedidos históricos (incluido CANCELADO) para los escenarios E2E de CA-13, CA-14 y CA-17; usar credenciales ficticias.
 - [x] T058 [US4] Escribir los recorridos Playwright nombrados `CA-13: CRUD administrativo de productos y baja lógica`, `CA-14: pedidos recientes y transición a ENTREGADO`, `CA-15: CSRF/origen impide mutaciones`, `CA-16: mensajes seguros y estado de formulario conservado` y `CA-17: carga, vacío, error y descarte de respuestas obsoletas` en `tests/e2e/admin.spec.ts`.
 - [x] T059 [US4] Extender el reset/seed exclusivo de E2E en `tests/e2e/servidor.ts` y sus operaciones auxiliares en `tests/e2e/schema.graphql` para usuarios, roles, pedidos, productos y reportes; asegurar que sólo opera sobre `origen_e2e_test`. El guard actual limita el servidor a esa base y el seed/reset usa fixtures con credenciales de test.
-- [ ] T060 [US4] Ejecutar los tests RED T051–T059 y la regresión de seguridad V25–V32; registrar comandos, fallos esperados y commit RED. No retirar los tests TP4 originales hasta que las migraciones correspondientes estén verificadas.
+- [x] T060 [US4] Ejecutar los tests RED T051–T059 y la regresión de seguridad V25–V32; registrar comandos, fallos esperados y commit RED. No retirar los tests TP4 originales hasta que las migraciones correspondientes estén verificadas. La salida compartida de `npm run test:e2e` ejecutó los 10 recorridos: el manejo de errores CA-16 y los E2E base de página/healthcheck pasaron; seis casos admin fallaron en sus aserciones por UI/operaciones admin ausentes. El caso CA-15 recibe `GRAPHQL_VALIDATION_FAILED` porque la mutación aún no está en el SDL. El E2E preexistente de barra falló esperando `LISTO` y recibió `EN_PREPARACION`; queda fuera del alcance de 010.
 
 ### GREEN — Implementación de US4
 
@@ -156,17 +156,17 @@
 
 ## Bitácora de avance RED
 
-**Última actualización** — 2026-12-20. Se agregaron sólo tests/fixtures E2E y este checklist; no se editó `src/` ni `public/`.
+**Última actualización** — 2026-12-20. Se agregaron tests/fixtures E2E y se corrigió el valor `producto_id` del seed E2E para pasar el ID numérico; no se editó `src/` ni `public/`.
 
 - T001 y T002 completados según aprobación comunicada por el responsable y revisión de 001. T003 comprobado por nombres de base y guard de servidor; `origen_e2e_test` existe pero está sin esquema. T004 se eliminó: las instrucciones locales de Spec Kit dicen omitir hooks si `extensions.yml` no existe y ninguna tarea depende de ese archivo.
 - Tests escritos para T005–T009, T019–T024, T036–T040 y T051–T059. Las migraciones TP4 originales se conservaron. T051 requiere completar el fixture de pedido histórico; T054 no duplicó controles de perfil efectivo, porque la matriz de roles está cubierta por tests de resolver/HTTP.
 - `npm test` completo (ejecución elevada con PostgreSQL local): `Test Files 5 failed | 38 passed (43)`; `Tests 51 failed | 278 passed`. Los 51 fallos son las aserciones RED de módulos/operaciones administrativas ausentes (validaciones, servicio, resolvers y SDL); las suites existentes pasaron. La prueba T022 accedió a PostgreSQL y falló en HTTP 400 porque `reportePorOrigen` aún no está en el SDL.
 - Suite focal RED: `npm run test:graphql -- tests/graphql/admin.validacion.test.ts tests/graphql/admin.service.test.ts tests/graphql/admin.resolver.test.ts tests/graphql/admin.http.test.ts tests/graphql/admin.sin-n-mas-uno.postgres.test.ts tests/graphql/csrf.test.ts tests/graphql/errores.test.ts tests/graphql/seguridad/introspeccion.test.ts tests/graphql/seguridad/complejidad.test.ts tests/graphql/seguridad/profundidad.test.ts tests/graphql/seguridad/batching.test.ts tests/graphql/seguridad/sugerencias.test.ts tests/graphql/seguridad/tamano-body.test.ts` terminó con `51 failed | 78 passed`; los tests administrativos fallaron por comportamiento ausente, y las regresiones V25–V32 pasaron.
 - `npm run test:seguridad`: GraphQL `12 passed / 102 tests`; REST `29 passed / 29 tests`.
-- `npm run test:e2e`: el servidor no inició: `no existe la relación «usuarios»` en `origen_e2e_test`. `npm run test:e2e -- --list` enumeró los 10 tests E2E y pasó como comprobación de carga; los recorridos todavía no se ejecutaron.
+- `npm run test:e2e` (ejecución del responsable, salida compartida): `3 passed, 7 failed`. Pasaron CA-16 de manejo de `errors.extensions.code`, carga de página y healthcheck. Seis casos admin llegaron a sus aserciones y fallaron ante operaciones/interfaz admin ausentes; CA-15 recibió `GRAPHQL_VALIDATION_FAILED` por falta de SDL. Falló además el test preexistente de barra (`EN_PREPARACION` en vez de `LISTO`), fuera del alcance de 010.
 - `npm run typecheck` pasó. `git diff --check` pasó. No se retiraron ni debilitaron pruebas TP4.
-- T010, T025 y T041 tienen evidencia de fallos por comportamiento administrativo ausente. T060 queda pendiente porque Playwright no puede ejecutar tests con `origen_e2e_test` sin esquema; no se inicializó ni modificó esa base.
-- Al cierre se registra el commit RED para los tests GraphQL verificados. Los archivos E2E y fixtures quedan pendientes de commit junto con la preparación segura de su base de test y la ejecución real de Playwright.
+- T010, T025, T041 y T060 tienen evidencia de ejecución RED. Para T060, la salida aportada demuestra fallos de comportamiento admin y distingue el fallo preexistente de barra. La suite de seguridad V25–V32 pasó en la ejecución registrada previamente.
+- Se registra el commit RED de las pruebas GraphQL y E2E de administración. El fallo de barra se deja sin cambios y fuera de este commit.
 
 ## Matriz de trazabilidad CA → tareas de prueba
 

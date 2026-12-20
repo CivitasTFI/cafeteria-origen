@@ -1,4 +1,6 @@
 extend type Mutation {
   resetearE2E: Boolean!
   sembrarPedidoBarraE2E: ID!
+  resetearAdminE2E: Boolean!
+  sembrarAdminE2E: Boolean!
 }
