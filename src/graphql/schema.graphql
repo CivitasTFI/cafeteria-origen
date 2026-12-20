@@ -19,12 +19,14 @@ type Query {
   csrfToken: String!
   yo: Usuario
   resenas(limit: Int = 20, offset: Int = 0): [Resena!]!
+  usuarios(limit: Int, offset: Int): [Usuario!]!
 }
 
 type Mutation {
   login(usuario: String!, contrasena: String!): Usuario!
   logout: Boolean!
   crearResena(texto: String!, puntaje: Int!): Resena!
+  cambiarRol(usuarioId: ID!, rol: Rol!): Usuario!
 }
 
 enum TipoProducto { EXPRESO FILTRADO PASTELERIA }

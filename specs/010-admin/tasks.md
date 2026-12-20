@@ -1,6 +1,6 @@
 # Tareas 010 — Administración
 
-**Estado** — Aprobación de `spec.md` y `plan.md` confirmada por el responsable mediante PR de GitHub (2026-12-20). Tests RED de US1–US4 escritos y ejecutados. La salida más reciente de `npm test` muestra 50 fallos y 279 pases en la etapa GraphQL; los fallos corresponden a operaciones, SDL, resolvers, validaciones y servicio admin aún ausentes. La cadena `npm test` se detiene ahí por `&&`, por lo que `test:rest` no se ejecuta en esa corrida. Playwright muestra 6 escenarios admin rojos y 4 pases, incluida la prueba de barra.
+**Estado** — Aprobación de `spec.md` y `plan.md` confirmada por el responsable mediante PR de GitHub (2026-12-20). US1 está implementada en GREEN y sus tests focales pasan. US2–US4 siguen pendientes. La evidencia reciente de RED global se conserva en la bitácora; `test:rest` no pudo conectar a PostgreSQL local durante esta ejecución.
 
 **Entradas** — [spec.md](spec.md) y [plan.md](plan.md).
 
@@ -33,17 +33,17 @@
 
 ### GREEN — Implementación de US1
 
-- [ ] T011 [US1] Incorporar al SDL existente de `src/graphql/schema.graphql` la firma aprobada `Query.usuarios(limit, offset)` y los campos públicos de `Usuario` definidos en 001; regenerar `src/graphql/generado/resolvers.ts` mediante `npm run codegen`.
-- [ ] T012 [US1] Extender `src/services/usuarios.service.ts` con listado paginado, orden estable y proyección pública explícita; no seleccionar ni devolver hashes, contraseñas, SID o tokens CSRF.
-- [ ] T013 [US1] Implementar en `src/services/usuarios.service.ts` el cambio exclusivo de rol de otra cuenta; validar rol enum, detectar usuario inexistente y reutilizar serialización y revocación de sesiones/CSRF sólo cuando el rol cambie efectivamente.
-- [ ] T014 [US1] Implementar `Query.usuarios` y `Mutation.cambiarRol` en `src/graphql/resolvers/admin.ts`; exigir ADMIN antes de invocar servicios, rechazar auto-cambio con `FORBIDDEN` y traducir usuario inexistente a `NOT_FOUND`.
-- [ ] T015 [US1] Registrar `resolversAdmin` una sola vez en `src/graphql/resolvers/index.ts`, preservando la detección de campos raíz duplicados o sin resolver.
-- [ ] T016 [US1] Migrar la sección de usuarios del panel en `src/public/js/admin.js` a `UsuariosAdmin` y `CambiarRolAdmin`; mostrar identidad/rol, mensajes en castellano y conservar listado/selección ante errores.
-- [ ] T017 [US1] Ejecutar los mismos tests T005–T009 y las verificaciones focales de tipos/GraphQL; registrar resultados y commit GREEN sólo cuando pasen.
+- [x] T011 [US1] Incorporar al SDL existente de `src/graphql/schema.graphql` la firma aprobada `Query.usuarios(limit, offset)` y los campos públicos de `Usuario` definidos en 001; regenerar `src/graphql/generado/resolvers.ts` mediante `npm run codegen`. Los campos públicos de `Usuario` ya estaban en el SDL y se conservaron.
+- [x] T012 [US1] Extender `src/services/usuarios.service.ts` con listado paginado, orden estable y proyección pública explícita; no seleccionar ni devolver hashes, contraseñas, SID o tokens CSRF.
+- [x] T013 [US1] Implementar en `src/services/usuarios.service.ts` el cambio exclusivo de rol de otra cuenta; validar rol enum, detectar usuario inexistente y reutilizar serialización y revocación de sesiones/CSRF sólo cuando el rol cambie efectivamente. `cambiarRol` reutiliza `actualizar`, que revoca accesos únicamente ante un cambio real.
+- [x] T014 [US1] Implementar `Query.usuarios` y `Mutation.cambiarRol` en `src/graphql/resolvers/admin.ts`; exigir ADMIN antes de invocar servicios, rechazar auto-cambio con `FORBIDDEN` y traducir usuario inexistente a `NOT_FOUND`.
+- [x] T015 [US1] Registrar `resolversAdmin` una sola vez en `src/graphql/resolvers/index.ts`, preservando la detección de campos raíz duplicados o sin resolver.
+- [x] T016 [US1] Migrar la sección de usuarios del panel en `src/public/js/admin.js` a `UsuariosAdmin` y `CambiarRolAdmin`; mostrar identidad/rol, mensajes en castellano y conservar listado/selección ante errores.
+- [x] T017 [US1] Ejecutar los mismos tests T005–T009 y las verificaciones focales de tipos/GraphQL; registrar resultados y commit GREEN sólo cuando pasen. Pasaron los 13 tests focales US1, `npm run typecheck`, `npm run codegen` y `npm run check:security`. `npm run test:rest` quedó bloqueado por `connect ETIMEDOUT 127.0.0.1:5432`; no es parte de T005–T009.
 
 ### REFACTOR — US1 (si aplica)
 
-- [ ] T018 [US1] Si los tests evidencian duplicación o acoplamiento evitable, refactorizar únicamente el módulo de usuarios/resolver (`src/services/usuarios.service.ts`, `src/graphql/resolvers/admin.ts` o `src/graphql/resolvers/index.ts`); repetir T005–T009 y registrar un commit REFACTOR separado. Si no se justifica, documentar que no aplica.
+- [x] T018 [US1] Si los tests evidencian duplicación o acoplamiento evitable, refactorizar únicamente el módulo de usuarios/resolver (`src/services/usuarios.service.ts`, `src/graphql/resolvers/admin.ts` o `src/graphql/resolvers/index.ts`); repetir T005–T009 y registrar un commit REFACTOR separado. No se justifica un refactor: el servicio reutiliza el mecanismo existente de serialización y revocación; los resolvers delegan y los tests focales pasan. Se documenta aquí y no se crea commit REFACTOR.
 
 ## Fase 3 — US2: Consultar resumen y reportes (P1)
 
@@ -169,6 +169,14 @@
 - `npm run typecheck` pasó. `git diff --check` pasó. No se retiraron ni debilitaron pruebas TP4.
 - T010, T025, T041 y T060 tienen evidencia de ejecución RED. Las fallas actuales de GraphQL y E2E se atribuyen a comportamiento admin ausente; la barra pasó en la ejecución E2E más reciente. La suite de seguridad V25–V32 pasó en la ejecución registrada previamente.
 - Las pruebas RED están en los commits `9f4fe13`, `79f929b`, `83c7da6` y `e7b14f9`. La actualización de resultados y tareas se registra aparte como documentación de cierre RED; no modifica tests ni producción.
+
+## Bitácora GREEN — US1
+
+- Se incorporaron `Query.usuarios` y `Mutation.cambiarRol`, validación Zod de argumentos, autorización ADMIN, rechazo de auto-cambio y errores `UNAUTHENTICATED`, `FORBIDDEN`, `BAD_USER_INPUT` y `NOT_FOUND`.
+- El servicio lista una página con orden estable y columnas públicas explícitas. El cambio de rol reutiliza `actualizar`, que serializa la operación y revoca sesiones/CSRF sólo cuando el rol efectivamente cambia.
+- El panel usa las operaciones nombradas `UsuariosAdmin` y `CambiarRolAdmin` por `GraphQLClient.consultar`, incluye CSRF en la mutación y conserva la tabla/selección si hay error.
+- Verificaciones: Codegen pasó; los tests focales US1 reportaron `13 passed | 34 skipped` (los omitidos cubren otras historias); `npm run typecheck` y `npm run check:security` pasaron. `npm run test:rest` no pudo conectar a `127.0.0.1:5432` (`ETIMEDOUT`), así que queda como verificación de entorno pendiente.
+- REFACTOR no aplica: el código reutiliza el flujo probado de serialización y revocación sin duplicarlo. No se requiere un commit REFACTOR.
 
 ## Matriz de trazabilidad CA → tareas de prueba
 

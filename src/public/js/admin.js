@@ -26,6 +26,14 @@
     operationName: 'CerrarSesionPanel',
     query: 'mutation CerrarSesionPanel { logout }',
   };
+  var OPERACION_USUARIOS = {
+    operationName: 'UsuariosAdmin',
+    query: 'query UsuariosAdmin($limit: Int, $offset: Int) { usuarios(limit: $limit, offset: $offset) { id usuario nombre rol } }',
+  };
+  var OPERACION_CAMBIAR_ROL = {
+    operationName: 'CambiarRolAdmin',
+    query: 'mutation CambiarRolAdmin($usuarioId: ID!, $rol: Rol!) { cambiarRol(usuarioId: $usuarioId, rol: $rol) { id usuario nombre rol } }',
+  };
 
   function consultarGraphQL(operacion, variables, opciones) {
     return window.GraphQLClient.consultar(operacion, variables || {}, opciones).then(function (resp) {
@@ -657,29 +665,65 @@
 
   /* -------------------------------------------------------------- usuarios */
   function cargarUsuarios() {
-    leerPanel('/admin/usuarios', function (resp) {
-      var usuarios = resp.data.usuarios || [];
+    var caja = $('#usuarios-feedback');
+    feedback(caja, 'Cargando usuarios…', true);
+    conSesion(function () {
+      return consultarGraphQL(OPERACION_USUARIOS, { limit: 20, offset: 0 }, { cache: 'no-store' });
+    }, function (resp) {
+      if (!resp.ok) {
+        feedback(caja, 'No se pudieron cargar los usuarios: ' + (resp.data.error || 'error desconocido'), false);
+        return;
+      }
+      var usuarios = Array.isArray(resp.data.usuarios) ? resp.data.usuarios : [];
       var cuerpo = prepararTabla($('#tabla-usuarios'), ['#', 'Usuario', 'Nombre', 'Rol', 'Acciones']);
       var roles = ['cliente', 'mozo', 'barista', 'admin'];
       usuarios.forEach(function (u) {
         var fila = cuerpo.insertRow();
-        fila.append(nodoTexto('td', u.id), nodoTexto('td', u.username), nodoTexto('td', u.nombre));
-        fila.insertCell().append(nodoTexto('span', u.rol, u.rol === 'admin' ? 'badge badge-admin' : 'badge'));
-        var select = crearSelector('sel-rol', roles, u.rol);
-        select.dataset.usuario = u.id ?? '';
+        var rol = String(u.rol || '').toLowerCase();
+        fila.append(nodoTexto('td', u.id), nodoTexto('td', u.usuario), nodoTexto('td', u.nombre || u.usuario));
+        fila.insertCell().append(nodoTexto('span', rol, rol === 'admin' ? 'badge badge-admin' : 'badge'));
+        var select = crearSelector('sel-rol', roles, rol);
+        select.dataset.usuarioId = u.id ?? '';
+        select.dataset.rolActual = rol;
         fila.insertCell().append(select);
       });
+      feedback(caja, usuarios.length ? 'Usuarios cargados.' : 'No hay usuarios para mostrar.', true);
     });
   }
 
   function cambiarRol(evento) {
     var select = evento.target.closest('.sel-rol');
     if (!select) return;
-    var id = select.getAttribute('data-usuario');
+    var caja = $('#usuarios-feedback');
+    var contexto = usuario;
+    var rolAnterior = select.dataset.rolActual;
+    var usuarioId = select.dataset.usuarioId;
+    if (!contexto || !usuarioId) return;
+    select.disabled = true;
+    feedback(caja, 'Actualizando el rol…', true);
 
-    escribirPanel('PUT', '/admin/usuarios/' + id, { rol: select.value }, function (resp) {
-      if (!resp.ok) alert('No se pudo actualizar: ' + (resp.data.error || 'error'));
-      cargarUsuarios();
+    conSesion(function (sesion) {
+      return obtenerCsrfGraphQL(sesion).then(function (csrf) {
+        if (!csrf.ok || usuario !== sesion) return csrf;
+        return consultarGraphQL(OPERACION_CAMBIAR_ROL, {
+          usuarioId: usuarioId,
+          rol: select.value.toUpperCase(),
+        }, { csrfToken: csrf.data.token });
+      });
+    }, function (resp) {
+      select.disabled = false;
+      if (!resp.ok) {
+        select.value = rolAnterior;
+        feedback(caja, 'No se pudo actualizar el rol: ' + (resp.data.error || 'error desconocido'), false);
+        return;
+      }
+      var actualizado = resp.data.cambiarRol;
+      var rol = String(actualizado.rol || '').toLowerCase();
+      var celdaRol = select.closest('tr').cells[3];
+      celdaRol.replaceChildren(nodoTexto('span', rol, rol === 'admin' ? 'badge badge-admin' : 'badge'));
+      select.value = rol;
+      select.dataset.rolActual = rol;
+      feedback(caja, 'Rol actualizado. La cuenta afectada debe iniciar sesión nuevamente.', true);
     });
   }
 

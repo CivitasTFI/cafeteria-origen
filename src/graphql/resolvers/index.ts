@@ -6,6 +6,7 @@ import { resolversAuth } from './auth';
 import { resolversCatalogo } from './catalogo';
 import { resolversCola } from './cola';
 import { resolversCsrf } from './csrf';
+import { resolversAdmin } from './admin';
 import { resolversCamposPedido, resolversClientePedido, resolversConsultaPedido, resolversPedidos } from './pedidos';
 import { resolversPrecio } from './precio';
 import { resolversResenas } from './resenas';
@@ -15,6 +16,7 @@ export type ModuloResolvers = Exclude<ResolversApollo, readonly unknown[]>;
 
 export const resolversBase: readonly ModuloResolvers[] = [
   resolversAuth,
+  resolversAdmin,
   resolversCatalogo,
   resolversConsultaPedido,
   resolversPedidos,

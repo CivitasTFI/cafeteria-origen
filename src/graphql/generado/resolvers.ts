@@ -57,6 +57,7 @@ export type MesaPedidosArgs = {
 export type Mutation = {
   __typename?: 'Mutation';
   cambiarEstadoPedido: Pedido;
+  cambiarRol: Usuario;
   crearPedido: Pedido;
   crearResena: Resena;
   login: Usuario;
@@ -67,6 +68,12 @@ export type Mutation = {
 export type MutationCambiarEstadoPedidoArgs = {
   estado: EstadoPedido;
   id: Scalars['ID']['input'];
+};
+
+
+export type MutationCambiarRolArgs = {
+  rol: Rol;
+  usuarioId: Scalars['ID']['input'];
 };
 
 
@@ -124,6 +131,7 @@ export type Query = {
   productos: Array<Producto>;
   resenas: Array<Resena>;
   totalProductos: Scalars['Int']['output'];
+  usuarios: Array<Usuario>;
   yo?: Maybe<Usuario>;
 };
 
@@ -161,6 +169,12 @@ export type QueryResenasArgs = {
 
 export type QueryTotalProductosArgs = {
   filtro?: InputMaybe<FiltroProductos>;
+};
+
+
+export type QueryUsuariosArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type Resena = {
@@ -327,6 +341,7 @@ export type MesaResolvers<ContextType = ContextoGraphQL, ParentType extends Reso
 
 export type MutationResolvers<ContextType = ContextoGraphQL, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
   cambiarEstadoPedido?: Resolver<ResolversTypes['Pedido'], ParentType, ContextType, RequireFields<MutationCambiarEstadoPedidoArgs, 'estado' | 'id'>>;
+  cambiarRol?: Resolver<ResolversTypes['Usuario'], ParentType, ContextType, RequireFields<MutationCambiarRolArgs, 'rol' | 'usuarioId'>>;
   crearPedido?: Resolver<ResolversTypes['Pedido'], ParentType, ContextType, RequireFields<MutationCrearPedidoArgs, 'input'>>;
   crearResena?: Resolver<ResolversTypes['Resena'], ParentType, ContextType, RequireFields<MutationCrearResenaArgs, 'puntaje' | 'texto'>>;
   login?: Resolver<ResolversTypes['Usuario'], ParentType, ContextType, RequireFields<MutationLoginArgs, 'contrasena' | 'usuario'>>;
@@ -362,6 +377,7 @@ export type QueryResolvers<ContextType = ContextoGraphQL, ParentType extends Res
   productos?: Resolver<Array<ResolversTypes['Producto']>, ParentType, ContextType, Partial<QueryProductosArgs>>;
   resenas?: Resolver<Array<ResolversTypes['Resena']>, ParentType, ContextType, RequireFields<QueryResenasArgs, 'limit' | 'offset'>>;
   totalProductos?: Resolver<ResolversTypes['Int'], ParentType, ContextType, Partial<QueryTotalProductosArgs>>;
+  usuarios?: Resolver<Array<ResolversTypes['Usuario']>, ParentType, ContextType, Partial<QueryUsuariosArgs>>;
   yo?: Resolver<Maybe<ResolversTypes['Usuario']>, ParentType, ContextType>;
 };
 
