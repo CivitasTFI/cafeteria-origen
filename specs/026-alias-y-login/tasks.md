@@ -1,6 +1,6 @@
 # Tareas 026 — Presupuesto de alias y límite de intentos de 
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADA EN PR DOCUMENTAL; IMPLEMENTACIÓN EN CURSO;
 
 **Entradas** — [spec.md](spec.md) y [plan.md](plan.md).
 

@@ -1,6 +1,6 @@
 # Plan 026 — Presupuesto de alias y límite de intentos de login
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADA EN PR DOCUMENTAL; IMPLEMENTACIÓN EN CURSO;
 
 **Entrada** — [spec.md](spec.md).
 
