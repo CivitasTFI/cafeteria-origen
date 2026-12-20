@@ -3,7 +3,11 @@ import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 
 const queryDb = vi.hoisted(() => vi.fn());
 const queryConexion = vi.hoisted(() => vi.fn());
-vi.mock('../../src/db', () => ({ query: queryDb, pool: { connect: vi.fn(async () => ({ query: queryConexion, release: vi.fn() })) } }));
+vi.mock('../../src/db', () => ({
+  query: queryDb,
+  pool: { connect: vi.fn(async () => ({ query: queryConexion, release: vi.fn() })) },
+  enTransaccion: async (operar: (cliente: { query: typeof queryConexion }) => Promise<unknown>) => operar({ query: queryConexion }),
+}));
 
 import { montarAplicacion } from './servidor-prueba';
 import { cookieSid, limpiarSesion, obtenerTokenCsrf, sembrarSesion } from './helpers/resenas-graphql';
@@ -122,7 +126,14 @@ test('CA-11: BAD_USER_INPUT sin ejecutar proceso', async () => {
   expect(r.body.errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');
 });
 test('CA-12: UNAUTHENTICATED/FORBIDDEN sin ejecución', async () => {
-  expect((await post(ping, undefined, { host: '127.0.0.1' })).body.errors?.[0]?.extensions?.code).toBe('UNAUTHENTICATED');
+  const contextoAnonimo = await request(app.http).get('/api/csrf-token').expect(200);
+  const encabezadoCookie = contextoAnonimo.headers['set-cookie'];
+  const cookiesAnonimas = (Array.isArray(encabezadoCookie) ? encabezadoCookie : encabezadoCookie ? [encabezadoCookie] : [])
+    .map(valor => valor.split(';')[0]).join('; ');
+  const rechazoAnonimo = await request(app.http).post('/graphql').set('Origin', origen).set('Cookie', cookiesAnonimas)
+    .set('X-CSRF-Token', contextoAnonimo.body.token)
+    .send({ query: ping, variables: { host: '127.0.0.1' } });
+  expect(rechazoAnonimo.body.errors?.[0]?.extensions?.code).toBe('UNAUTHENTICATED');
   for (const sid of [sidCliente, sidBarista, sidMozo]) expect((await post(ping, cookieSid(sid), { host: '127.0.0.1' })).body.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
 });
 test('CA-11 migrado TP4: inyección de argumentos, separadores y hosts externos no alcanza proceso', async () => {
@@ -139,6 +150,16 @@ test('CA-11 migrado TP4: separador de comandos se rechaza antes de probar conect
 });
 
 test('CA-13: operaciones de productos conservan permisos, validaciones, cálculos y baja lógica con pedidos históricos', async () => {
+  const productoPersistido = {
+    id: 701, nombre: 'Producto admin RED', tipo: 'espresso', variedad: 'Colombia', tamano: 'Pocillo', gramos: 18,
+    precio_base: 1000, precio_por_gramo: 10, descripcion: 'Fixture', activo: true,
+  };
+  queryConexion.mockImplementation(async (sql: string) => {
+    if (sql.includes('INSERT INTO productos')) return { rows: [productoPersistido] };
+    if (sql.includes('UPDATE productos')) return { rows: [{ ...productoPersistido, precio_base: 1200 }] };
+    return { rows: [] };
+  });
+  queryDb.mockImplementation(async (sql: string) => sql.includes('UPDATE productos') ? { rows: [productoPersistido] } : { rows: [] });
   const token = await obtenerTokenCsrf(app.http, cookieSid(sidAdmin));
   const variables = { input: { nombre: 'Producto admin RED', tipo: 'EXPRESO', variedad: 'Colombia', tamanio: 'Pocillo', gramosCafe: 18, precioBase: 1000, precioPorGramo: 10, descripcion: 'Fixture' } };
   const crear = await request(app.http).post('/graphql').set('Origin', origen).set('Cookie', cookieSid(sidAdmin)).set('X-CSRF-Token', token)
@@ -154,6 +175,11 @@ test('CA-13: operaciones de productos conservan permisos, validaciones, cálculo
   expect(baja.body.data?.darDeBajaProducto).toBe(true);
 });
 test('CA-14: pedidos recientes y transición ADMIN a ENTREGADO', async () => {
+  queryConexion.mockImplementation(async (sql: string) => {
+    if (sql.includes('SELECT estado FROM pedidos')) return { rows: [{ estado: 'listo' }] };
+    if (sql.includes('UPDATE pedidos SET estado')) return { rows: [{ id: 701, mesa: null, mesa_id: null, cliente: 'Cliente test', estado: 'entregado', total: 100, creado_en: new Date() }] };
+    return { rows: [] };
+  });
   const pedidosAdmin = await post('query PedidosAdmin { pedidos(limit: 20, offset: 0) { id estado cliente creadoEn } }', cookieSid(sidAdmin));
   expect(pedidosAdmin.body).toMatchObject({ data: { pedidos: [] } });
   const token = await obtenerTokenCsrf(app.http, cookieSid(sidAdmin));

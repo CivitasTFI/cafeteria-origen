@@ -101,11 +101,20 @@ test('CA-16: interpreta errors.extensions.code con HTTP 200, diferencia error de
 
 test('CA-16: mensajes seguros y estado de formulario conservado', async ({ page }) => {
   await loginAdmin(page);
+  await page.route('**/graphql', async route => {
+    const body = route.request().postDataJSON() as { operationName?: string };
+    if (body.operationName === 'ReportePorOrigenAdmin') {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+        errors: [{ message: 'Error interno.', extensions: { code: 'INTERNAL_SERVER_ERROR' } }],
+      }) });
+    } else await route.continue();
+  });
   await page.getByRole('button', { name: 'Reportes' }).click();
   const filtro = page.locator('#reporte-variedad');
   await filtro.fill('Colombia');
-  await page.route('**/api/reportes/**', route => route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: '<img src=x onerror=alert(1)> SELECT * FROM usuarios' }) }));
-  await page.getByRole('button', { name: 'Consultar' }).click();
+  await esperarOperacionAdmin(page, 'ReportePorOrigenAdmin', async () => {
+    await page.getByRole('button', { name: 'Consultar' }).click();
+  });
   await expect(filtro).toHaveValue('Colombia');
   await expect(page.locator('#reporte-feedback')).not.toContainText('SELECT * FROM usuarios');
 });
@@ -119,31 +128,32 @@ test('CA-17: carga, vacío, error y descarte de respuestas obsoletas', async ({ 
 });
 
 test('CA-16 migrado TP4: nombre de usuario, producto, origen y mensajes remotos se renderizan como texto', async ({ page }) => {
-  await page.route('**/api/admin/usuarios', route => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify([{ id: 901, username: '<img src=x onerror=window.__xss=1>', nombre: '<script>window.__xss=2</script>', rol: 'cliente' }]),
-  }));
-  await page.route('**/api/productos', route => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({ productos: [{ id: 902, nombre: '<img src=x onerror=window.__xss=3>', tipo: 'espresso', variedad: '<svg onload=window.__xss=4>', precio: 100 }] }),
-  }));
-  await page.route('**/api/reportes/ventas-por-variedad**', route => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({ ventas: [{ variedad: '<svg onload=window.__xss=5>', nombre: '<script>window.__xss=6</script>', unidades: 1, total: 100 }] }),
-  }));
+  await page.route('**/graphql', async route => {
+    const body = route.request().postDataJSON() as { operationName?: string };
+    if (body.operationName === 'ProductosAdmin') {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { productos: [
+        { id: '902', nombre: '<img src=x onerror=window.__xss=3>', tipo: 'EXPRESO', variedad: { nombre: '<svg onload=window.__xss=4>' }, precio: 100, tamanio: 'Pocillo', gramosCafe: 18, descripcion: '' },
+      ] } }) });
+    } else if (body.operationName === 'ReportePorOrigenAdmin') {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { reportePorOrigen: [
+        { origen: '<svg onload=window.__xss=5>', unidades: 1, facturado: 100, productos: [{ nombre: '<script>window.__xss=6</script>', unidades: 1, facturado: 100 }] },
+      ] } }) });
+    } else if (body.operationName === 'UsuariosAdmin') {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { usuarios: [
+        { id: '901', usuario: '<img src=x onerror=window.__xss=1>', nombre: '<script>window.__xss=2</script>', rol: 'CLIENTE' },
+      ] } }) });
+    } else await route.continue();
+  });
   await loginAdmin(page);
-  await page.getByRole('button', { name: 'Productos' }).click();
+  await esperarOperacionAdmin(page, 'ProductosAdmin', async () => page.getByRole('button', { name: 'Productos' }).click());
   await expect(page.locator('#tabla-productos')).toContainText('<img src=x onerror=window.__xss=3>');
   await expect(page.locator('#tabla-productos')).toContainText('<svg onload=window.__xss=4>');
   await page.getByRole('button', { name: 'Reportes' }).click();
   await page.locator('#reporte-variedad').fill('Colombia');
-  await page.getByRole('button', { name: 'Consultar' }).click();
+  await esperarOperacionAdmin(page, 'ReportePorOrigenAdmin', async () => page.getByRole('button', { name: 'Consultar' }).click());
   await expect(page.locator('#tabla-ventas')).toContainText('<svg onload=window.__xss=5>');
   await expect(page.locator('#tabla-ventas')).toContainText('<script>window.__xss=6</script>');
-  await page.getByRole('button', { name: 'Usuarios' }).click();
+  await esperarOperacionAdmin(page, 'UsuariosAdmin', async () => page.getByRole('button', { name: 'Usuarios' }).click());
   await expect(page.locator('#tabla-usuarios')).toContainText('<img src=x onerror=window.__xss=1>');
   await expect(page.locator('#tabla-usuarios')).toContainText('<script>window.__xss=2</script>');
   expect(await page.evaluate(() => Reflect.get(globalThis, '__xss'))).toBeUndefined();

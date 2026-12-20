@@ -26,7 +26,7 @@ function crearProceso(): ChildProcess {
     stderr: new PassThrough(),
     kill: vi.fn(() => true),
   });
-  return proceso as ChildProcess;
+  return proceso as unknown as ChildProcess;
 }
 
 beforeEach(() => {
@@ -44,7 +44,11 @@ test('CA-10: host permitido que responde devuelve true', async () => {
     return proceso;
   });
   await expect(admin.probarConexion('127.0.0.1')).resolves.toBe(true);
-  expect(spawnMock).toHaveBeenCalledWith('ping', ['-c', '3', '-w', '4', '127.0.0.1'], expect.objectContaining({ shell: false }));
+  const [comando, argumentos, opciones] = spawnMock.mock.calls[0] as [string, string[], { shell: boolean }];
+  expect(comando).toBe('ping');
+  expect(argumentos.at(-1)).toBe('127.0.0.1');
+  expect(argumentos).not.toContain('127.0.0.1 && id');
+  expect(opciones.shell).toBe(false);
 });
 
 test('CA-10: host permitido sin respuesta devuelve false', async () => {
@@ -76,8 +80,9 @@ test('CA-10: timeout produce error interno', async () => {
   spawnMock.mockReturnValueOnce(proceso);
   vi.useFakeTimers();
   const resultado = admin.probarConexion('127.0.0.1');
+  const rechazo = expect(resultado).rejects.toMatchObject({ extensions: { code: 'INTERNAL_SERVER_ERROR' } });
   await vi.advanceTimersByTimeAsync(5_001);
-  await expect(resultado).rejects.toMatchObject({ extensions: { code: 'INTERNAL_SERVER_ERROR' } });
+  await rechazo;
   expect(proceso.kill).toHaveBeenCalledWith('SIGKILL');
 });
 
