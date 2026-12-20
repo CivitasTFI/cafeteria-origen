@@ -491,6 +491,16 @@ const CONTROLES: Control[] = [
     patron: /req\.usuario\.rol\s*===|req\.usuario\.rol\s*!==|ROLES_ADMIN|ADMIN_ROLES/i,
     critico: false,
   },
+  {
+    id: 'AUTH-16',
+    categoria: 'Autenticación y sesiones',
+    titulo: 'La prueba de conectividad GraphQL exige ADMIN',
+    detalle: 'Autorizar la mutación administrativa antes de validar o iniciar el servicio de conectividad.',
+    tipo: 'presente',
+    archivos: ['src/graphql/resolvers/admin.ts'],
+    patron: /probarConexion\s*:[\s\S]{0,350}?exigirAdmin\(contexto\)/,
+    critico: true,
+  },
 
   // -------------------------------------------------------------------------
   // 6. INYECCIÓN DE COMANDOS
@@ -512,8 +522,8 @@ const CONTROLES: Control[] = [
     titulo: 'El comando se ejecuta sin shell y con argumentos separados',
     detalle: 'Usar spawn("ping", ["-c", "3", host], { shell: false }).',
     tipo: 'presente',
-    archivos: ['src/routes/admin.routes.ts'],
-    patron: /spawn\s*\(|execFile\s*\(/,
+    archivos: ['src/services/admin.service.ts'],
+    patron: /spawn\s*\(\s*['"]ping['"][\s\S]*?shell\s*:\s*false/,
     critico: true,
   },
   {
@@ -523,8 +533,8 @@ const CONTROLES: Control[] = [
     detalle:
       'Sólo se permite consultar a los servidores de proveedor conocidos: el resto se rechaza.',
     tipo: 'presente',
-    archivos: ['src/routes/admin.routes.ts'],
-    patron: /whitelist|lista blanca|permitidos|HOSTS|validos/i,
+    archivos: ['src/services/admin.service.ts'],
+    patron: /HOSTS_PRUEBA_CONEXION[\s\S]*127\.0\.0\.1[\s\S]*::1/,
     critico: true,
   },
 

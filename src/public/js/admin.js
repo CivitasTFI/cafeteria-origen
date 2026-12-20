@@ -42,6 +42,10 @@
     operationName: 'ReportePorOrigenAdmin',
     query: 'query ReportePorOrigenAdmin($desde: String, $hasta: String, $origen: String, $limit: Int, $offset: Int) { reportePorOrigen(desde: $desde, hasta: $hasta, origen: $origen, limit: $limit, offset: $offset) { origen unidades facturado productos(limit: $limit, offset: $offset) { nombre unidades facturado } } }',
   };
+  var OPERACION_PROBAR_CONEXION_ADMIN = {
+    operationName: 'ProbarConexionAdmin',
+    query: 'mutation ProbarConexionAdmin($host: String!) { probarConexion(host: $host) }',
+  };
 
   function consultarGraphQL(operacion, variables, opciones) {
     return window.GraphQLClient.consultar(operacion, variables || {}, opciones).then(function (resp) {
@@ -771,17 +775,28 @@
   function probarConexion(evento) {
     evento.preventDefault();
     var salida = $('#salida-conexion');
-    salida.textContent = 'Probando…';
+    var boton = $('#form-conexion button[type="submit"]');
+    var contexto = usuario;
+    if (!contexto) return;
+    boton.disabled = true;
+    salida.textContent = 'Comprobando conectividad...';
 
-    escribirPanel('POST', '/admin/probar-conexion', { host: $('#conexion-host').value }, function (resp) {
+    obtenerCsrfGraphQL(contexto).then(function (tokenResp) {
+      if (!tokenResp.ok || usuario !== contexto) return tokenResp;
+      return consultarGraphQL(OPERACION_PROBAR_CONEXION_ADMIN, {
+        host: $('#conexion-host').value.trim(),
+      }, { csrfToken: tokenResp.data.token });
+    }).then(function (resp) {
+      if (usuario !== contexto || !resp) return;
       if (!resp.ok) {
-        salida.textContent = 'Error: ' + (resp.data.error || 'desconocido');
+        salida.textContent = 'Error: ' + (resp.data.error || 'No se pudo comprobar la conectividad.');
         return;
       }
-      salida.textContent =
-        '$ ' + resp.data.comando + '\n\n' +
-        (resp.data.salida || '') +
-        (resp.data.error ? '\n[stderr]\n' + resp.data.error : '');
+      salida.textContent = resp.data.probarConexion
+        ? 'Conectividad disponible'
+        : 'Sin conectividad';
+    }).finally(function () {
+      boton.disabled = false;
     });
   }
 

@@ -1,6 +1,6 @@
 # Tareas 010 — Administración
 
-**Estado** — Aprobación de `spec.md` y `plan.md` confirmada por el responsable mediante PR de GitHub (2026-12-20). US1 y US2 están implementadas en GREEN; sus tests focales pasan. US3–US4 siguen pendientes. La suite REST completa no se ejecutó como gate de US2; la prueba PostgreSQL de batching sí pasó con la base de prueba local.
+**Estado** — Aprobación de `spec.md` y `plan.md` confirmada por el responsable mediante PR de GitHub (2026-12-20). US1 y US2 tienen GREEN registrado. La implementación y pruebas focales de US3 están listas, con su commit GREEN pendiente; US4 sigue pendiente. La prueba PostgreSQL de batching de US2 pasó con la base de prueba local.
 
 **Entradas** — [spec.md](spec.md) y [plan.md](plan.md).
 
@@ -94,18 +94,18 @@
 
 ### GREEN — Implementación de US3
 
-- [ ] T042 [US3] Implementar los esquemas de host en `src/graphql/validaciones/admin.ts`, con lista exacta `127.0.0.1` y `::1` y error `BAD_USER_INPUT` para cualquier otro valor.
-- [ ] T043 [US3] Crear `src/services/admin.service.ts` para ejecutar ping con `spawn`, argumentos separados, `shell:false`, timeout de 5 segundos y salida acotada; interpretar código 0 como `true`, ausencia válida de respuesta como `false` y timeout/fallo inesperado como `INTERNAL_SERVER_ERROR`.
-- [ ] T044 [US3] Implementar `Mutation.probarConexion` en `src/graphql/resolvers/admin.ts`; exigir ADMIN antes de ejecutar el servicio y no exponer comando, salida ni detalles del proceso.
-- [ ] T045 [US3] Incorporar `Mutation.probarConexion(host)` al SDL de `src/graphql/schema.graphql` y regenerar `src/graphql/generado/resolvers.ts` con Codegen.
-- [ ] T046 [US3] Migrar la comprobación del panel en `src/public/js/admin.js` a `ProbarConexionAdmin` y ajustar `src/public/admin.html` para mostrar «Comprobando conectividad...», «Conectividad disponible» o «Sin conectividad»; mostrar errores como errores, nunca como `false`.
-- [ ] T047 [US3] Retirar el handler REST de ping de `src/routes/admin.routes.ts` y desmontar la ruta sustituida en `src/app.ts`; conservar exclusivamente `POST /api/admin/imagenes` en `src/routes/admin.routes.ts`.
-- [ ] T048 [US3] Actualizar `scripts/check-security.ts` para inspeccionar la autorización del resolver `src/graphql/resolvers/admin.ts` y la ejecución restringida de `src/services/admin.service.ts`, sin debilitar reglas estáticas ni quitar la comprobación de subida REST.
-- [ ] T049 [US3] Ejecutar los mismos tests T036–T040 y `npm run check:security`; registrar resultados y commit GREEN sólo cuando pasen.
+- [x] T042 [US3] Implementar los esquemas de host en `src/graphql/validaciones/admin.ts`, con lista exacta `127.0.0.1` y `::1` y error `BAD_USER_INPUT` para cualquier otro valor.
+- [x] T043 [US3] Crear `src/services/admin.service.ts` para ejecutar ping con `spawn`, argumentos separados, `shell:false`, timeout de 5 segundos y salida acotada; interpretar código 0 como `true`, ausencia válida de respuesta como `false` y timeout/fallo inesperado como `INTERNAL_SERVER_ERROR`. Se descarta stdout/stderr con `stdio: ignore`, de modo que la salida queda acotada y no se expone.
+- [x] T044 [US3] Implementar `Mutation.probarConexion` en `src/graphql/resolvers/admin.ts`; exigir ADMIN antes de ejecutar el servicio y no exponer comando, salida ni detalles del proceso.
+- [x] T045 [US3] Incorporar `Mutation.probarConexion(host)` al SDL de `src/graphql/schema.graphql` y regenerar `src/graphql/generado/resolvers.ts` con Codegen. `npm run codegen` pasó.
+- [x] T046 [US3] Migrar la comprobación del panel en `src/public/js/admin.js` a `ProbarConexionAdmin` y ajustar `src/public/admin.html` para mostrar «Comprobando conectividad...», «Conectividad disponible» o «Sin conectividad»; mostrar errores como errores, nunca como `false`.
+- [x] T047 [US3] Retirar el handler REST de ping de `src/routes/admin.routes.ts` y desmontar la ruta sustituida en `src/app.ts`; conservar exclusivamente `POST /api/admin/imagenes` en `src/routes/admin.routes.ts`. Se retiró el handler `/probar-conexion`; `app.ts` conserva el montaje conjunto `/api/admin` porque el router aún atiende rutas REST no migradas de US4 y la subida de imágenes; la ruta específica retirada ya no tiene handler.
+- [x] T048 [US3] Actualizar `scripts/check-security.ts` para inspeccionar la autorización del resolver `src/graphql/resolvers/admin.ts` y la ejecución restringida de `src/services/admin.service.ts`, sin debilitar reglas estáticas ni quitar la comprobación de subida REST. Se agregó AUTH-16 y se movieron CMD-02/CMD-03 a la ubicación del servicio.
+- [ ] T049 [US3] Ejecutar los mismos tests T036–T040 y `npm run check:security`; registrar resultados y commit GREEN sólo cuando pasen. La suite focal pasó (18 passed, 34 skipped); `npm run check:security` pasó (50/50), al igual que `npm run typecheck`, `npm run codegen` y `node --check src/public/js/admin.js`. El commit GREEN queda pendiente de autorización explícita para registrar cambios locales.
 
 ### REFACTOR — US3 (si aplica)
 
-- [ ] T050 [US3] Si la abstracción del proceso o su manejo de errores lo justifica, refactorizar `src/services/admin.service.ts` conservando lista blanca, timeout y semántica booleana; repetir T036–T040 y registrar commit REFACTOR. Si no se justifica, documentar que no aplica.
+- [x] T050 [US3] Si la abstracción del proceso o su manejo de errores lo justifica, refactorizar `src/services/admin.service.ts` conservando lista blanca, timeout y semántica booleana; repetir T036–T040 y registrar commit REFACTOR. El servicio mantiene una única promesa de proceso con timeout y finalización protegida contra eventos duplicados; no se justifica refactor ni commit separado.
 
 ## Fase 5 — US4: Conservar las funciones administrativas integradas (P1)
 

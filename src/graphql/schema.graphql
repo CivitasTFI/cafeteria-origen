@@ -29,6 +29,7 @@ type Mutation {
   logout: Boolean!
   crearResena(texto: String!, puntaje: Int!): Resena!
   cambiarRol(usuarioId: ID!, rol: Rol!): Usuario!
+  probarConexion(host: String!): Boolean!
 }
 
 type ResumenAdmin {

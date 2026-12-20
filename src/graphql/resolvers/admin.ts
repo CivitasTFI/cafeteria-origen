@@ -1,10 +1,12 @@
 import * as usuarios from '../../services/usuarios.service';
 import * as reportes from '../../services/reportes.service';
+import * as admin from '../../services/admin.service';
 import { ErrorPublicoGraphQL, validarEntrada } from '../errores';
 import { Rol as RolGraphql, TipoProducto as TipoProductoGraphql, type ReporteOrigen, type Resolvers } from '../generado/resolvers';
 import {
   presentarUsuario,
   productosReporteOrigenSchema,
+  hostConexionSchema,
   reporteAdminSchema,
   esquemaCambiarRolAdmin,
   usuariosPaginacionSchema,
@@ -101,6 +103,15 @@ export const resolversAdmin = {
       const usuario = await usuarios.cambiarRol(entrada.usuarioId, rolPersistido[entrada.rol]);
       if (!usuario) throw new ErrorPublicoGraphQL('NOT_FOUND', 'El usuario no existe.');
       return presentarUsuario(usuario);
+    },
+    probarConexion: async (_padre, args, contexto: ContextoGraphQL) => {
+      exigirAdmin(contexto);
+      const host = validarEntrada(
+        hostConexionSchema,
+        args.host,
+        'El destino debe ser 127.0.0.1 o ::1.',
+      );
+      return admin.probarConexion(host);
     },
   },
   ReporteOrigen: {

@@ -39,6 +39,8 @@ export const reporteAdminSchema = esquemaPaginacionReporte.extend({
 
 export const productosReporteOrigenSchema = esquemaPaginacionReporte.strict();
 
+export const hostConexionSchema = z.enum(['127.0.0.1', '::1']);
+
 export function presentarUsuario<T extends Pick<UsuarioPublico, 'id' | 'username' | 'nombre' | 'rol'>>(usuario: T): T {
   return { ...usuario, nombre: usuario.nombre?.trim() || usuario.username };
 }

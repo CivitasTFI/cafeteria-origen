@@ -62,6 +62,7 @@ export type Mutation = {
   crearResena: Resena;
   login: Usuario;
   logout: Scalars['Boolean']['output'];
+  probarConexion: Scalars['Boolean']['output'];
 };
 
 
@@ -91,6 +92,11 @@ export type MutationCrearResenaArgs = {
 export type MutationLoginArgs = {
   contrasena: Scalars['String']['input'];
   usuario: Scalars['String']['input'];
+};
+
+
+export type MutationProbarConexionArgs = {
+  host: Scalars['String']['input'];
 };
 
 export type NuevoPedidoInput = {
@@ -411,6 +417,7 @@ export type MutationResolvers<ContextType = ContextoGraphQL, ParentType extends 
   crearResena?: Resolver<ResolversTypes['Resena'], ParentType, ContextType, RequireFields<MutationCrearResenaArgs, 'puntaje' | 'texto'>>;
   login?: Resolver<ResolversTypes['Usuario'], ParentType, ContextType, RequireFields<MutationLoginArgs, 'contrasena' | 'usuario'>>;
   logout?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  probarConexion?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationProbarConexionArgs, 'host'>>;
 };
 
 export type PedidoResolvers<ContextType = ContextoGraphQL, ParentType extends ResolversParentTypes['Pedido'] = ResolversParentTypes['Pedido']> = {
