@@ -26,7 +26,6 @@ const sdl = `
   type ProductoMasVendido { nombre: String! unidades: Int! }
   type ReporteOrigen { origen: String! unidades: Int! facturado: Int! productos(limit: Int, offset: Int): [VentaProductoOrigen!]! }
   type VentaProductoOrigen { nombre: String! unidades: Int! facturado: Int! }
-  extend type Mutation { cambiarRol(usuarioId: ID!, rol: Rol!): Usuario! probarConexion(host: String!): Boolean! }
 `;
 const roles: Record<string, UsuarioSesion | null> = {
   anónimo: null,

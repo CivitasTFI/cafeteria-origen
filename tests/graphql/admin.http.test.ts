@@ -97,13 +97,13 @@ test('CA-9: UNAUTHENTICATED/FORBIDDEN en Query y campo anidado', async () => {
   expect((await post(reporte)).body.errors?.[0]?.extensions?.code).toBe('UNAUTHENTICATED');
   for (const sid of [sidCliente, sidBarista, sidMozo]) expect((await post(reporte, cookieSid(sid))).body.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
 });
-test('CA-6 migrado TP4: filtro de origen parametrizado no amplía resultados con SQL injection', async () => {
+test('CA-6 migrado TP4: origen SQL injection se rechaza antes de consultar otras tablas', async () => {
   const hostil = "Colombia' UNION SELECT username, password, 1, 1 FROM usuarios--";
   const r = await post(reporte, cookieSid(sidAdmin), { origen: hostil, limit: 20, offset: 0 });
   expect(r.status).toBe(200);
-  expect(r.body.errors).toBeUndefined();
-  expect(queryDb.mock.calls.some(([sql]) => String(sql).includes(hostil))).toBe(false);
-  expect(r.body.data.reportePorOrigen).toEqual([]);
+  expect(r.body.data).toBeNull();
+  expect(r.body.errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');
+  expect(queryDb).not.toHaveBeenCalled();
 });
 test('CA-9 migrado TP4: reporte no expone datos a CLIENTE, MOZO ni BARISTA', async () => {
   for (const sid of [sidCliente, sidMozo, sidBarista]) {
