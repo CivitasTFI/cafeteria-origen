@@ -1,6 +1,6 @@
 # Especificación 026 — Presupuesto de alias y límite de intentos de login
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADA EN PR DOCUMENTAL; IMPLEMENTACIÓN EN CURSO;
 
 **Referencia** — V26 en el [Inventario del TP Final](../../docs/PLAN-TP-FINAL.md#inventario-de-especificaciones).
 

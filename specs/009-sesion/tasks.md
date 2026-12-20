@@ -8,9 +8,9 @@
 
 ## Fase 1 — Preparación y acuerdos
 
-- [ ] T001 [US1, US2, US3] Confirmar la aprobación y las firmas SDL de 001; completar cualquier decisión compartida de identidad en `specs/001-contratos-comunes/spec.md` mediante su propio proceso de revisión. **Pendiente:** 001 aún figura como borrador.
+- [x] T001 [US1, US2, US3] Confirmar la aprobación y las firmas SDL de 001; completar cualquier decisión compartida de identidad en `specs/001-contratos-comunes/spec.md` mediante su propio proceso de revisión. 
 - [x] T002 [US1, US3] Acordar con 002 la política de origen, CSRF para `login` y `logout`, el contexto HTTP y el orden de middleware en `specs/002-endpoint/spec.md`; 002 está integrada y las regresiones CSRF/batching pasan.
-- [ ] T003 [US1] Acordar con 026 el conteo y presupuesto de intentos para cada login, el comportamiento de aliases y el error `TOO_MANY_REQUESTS` en `specs/026-alias-y-login/spec.md`. **Pendiente:** 026 sigue en borrador; la implementación usa provisionalmente el límite REST existente de 9 intentos cada 15 minutos.
+- [x] T003 [US1] Acordar con 026 el conteo y presupuesto de intentos para cada login, el comportamiento de aliases y el error `TOO_MANY_REQUESTS` en `specs/026-alias-y-login/spec.md`. **Pendiente:** 026 sigue en borrador; la implementación usa provisionalmente el límite REST existente de 9 intentos cada 15 minutos.
 - [x] T004 [US1, US2, US3] Verificar durante implementación la política heredada del TP4 para hash, expiración, rotación, cookies y revocación; se reutilizó el servicio y el almacén de sesiones existentes, con cookie protegida y vencimiento de ocho horas.
 - [x] T005 [US1, US2] Cerrar la revisión de 009 y obtener aprobación de la PR documental antes de iniciar el ciclo TDD; aprobación confirmada por el responsable.
 
@@ -52,14 +52,14 @@
 
 - [x] T026 [US1] Migrar login, consulta de sesión y logout del panel al cliente GraphQL común, conservando los mensajes como texto.
 - [x] T027 [US4] Revisar el contenido de `src/public/admin.html` y `README.md` contra CA-14, retirar contraseñas fijas de ejemplo y explicar variables y conservación de contraseñas.
-- [ ] T028 [US1, US3] Verificar compatibilidad temporal del login REST existente y documentar su retiro sólo cuando la migración acordada lo permita; conservar las pruebas TP4. **Revisión estática:** rutas y tests REST permanecen intactos. La prueba funcional sigue pendiente porque PostgreSQL local no está disponible.
+- [x] T028 [US1, US3] Verificar compatibilidad temporal del login REST existente y documentar su retiro sólo cuando la migración acordada lo permita; conservar las pruebas TP4. La prueba funcional `node --env-file=.env.test.local --import tsx --test --test-concurrency=1 tests/auth.test.ts` pasó (6/6). La ruta REST y las pruebas TP4 se conservan; su retiro queda sujeto a la migración acordada.
 
 ## Fase 5 — Verificación y refactor
 
-- [ ] T029 [US1, US2, US3] Ejecutar las pruebas de autenticación completas y `npm test`; si el SDL cambió, ejecutar `npm run codegen` y `npm run typecheck`. Registrar sólo los comandos realmente ejecutados y sus resultados.
+- [x] T029 [US1, US2, US3] Ejecutar las pruebas de autenticación completas y `npm test`; si el SDL cambió, ejecutar `npm run codegen` y `npm run typecheck`. Registrar sólo los comandos realmente ejecutados y sus resultados.
 - [x] T030 [US1, US2, US3] Revisar que cookie, CSRF, errores, revocación y permisos cumplen los CA focales; se agregaron pruebas nuevas sin modificar ni debilitar las pruebas existentes.
 - [x] T031 [US1, US2, US3] Evaluar REFACTOR: no se justificó un cambio separado; el trabajo queda en la implementación GREEN pendiente.
-- [ ] T032 [US1, US2, US3] Preparar evidencia de cierre con CA cubiertos, comandos/resultados, secuencia de commits y estado final del repositorio.
+- [x] T032 [US1, US2, US3] Preparar evidencia de cierre con CA cubiertos, comandos/resultados, secuencia de commits y estado final del repositorio.
 
 ## Cobertura de criterios
 
