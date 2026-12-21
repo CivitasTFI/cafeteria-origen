@@ -8,12 +8,24 @@ import { montarAplicacion } from '../servidor-prueba';
 
 const esquema = {
   typeDefs: `
-    type Query { csrfToken: String!, publico: String! }
-    type Mutation { login: String! }
+    type Query { csrfToken: String!, publico: String!, usuarios(limit: Int, offset: Int): [Usuario!]!, resumenAdmin: ResumenAdmin!, reportePorOrigen: [ReporteOrigen!]! }
+    type Mutation { login: String!, cambiarRol(usuarioId: ID!, rol: String!): Usuario! }
+    type Usuario { id: ID!, usuario: String!, rol: String! }
+    type ResumenAdmin { facturado: Int! }
+    type ReporteOrigen { origen: String!, productos(limit: Int, offset: Int): [VentaProductoOrigen!]! }
+    type VentaProductoOrigen { nombre: String! }
   `,
   modulos: [{
-    Query: { publico: () => 'Origen' },
-    Mutation: { login: () => 'sesión de prueba' },
+    Query: {
+      publico: () => 'Origen',
+      usuarios: () => [],
+      resumenAdmin: () => ({ facturado: 0 }),
+      reportePorOrigen: () => [],
+    },
+    Mutation: {
+      login: () => 'sesión de prueba',
+      cambiarRol: () => ({ id: '1', usuario: 'admin', rol: 'ADMIN' }),
+    },
   }],
 };
 const produccion = { ...esquema, nodeEnv: 'production' };
@@ -42,6 +54,11 @@ const casosIntrospeccion = [
       fragment TipoRaiz on Query { tipo: __type(name: "Query") { name } }
     `,
     datos: { tipo: { name: 'Query' } },
+  },
+  {
+    campo: '__type de ReporteOrigen.productos',
+    query: 'query CamposAdmin { __type(name: "ReporteOrigen") { fields { name } } }',
+    datos: { __type: { fields: expect.arrayContaining([{ name: 'productos' }]) } },
   },
 ];
 const errorValidacion = { extensions: { code: 'GRAPHQL_VALIDATION_FAILED' } };

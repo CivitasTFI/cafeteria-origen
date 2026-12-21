@@ -200,14 +200,11 @@ cafeteria-origen/
 | GET | `/api/pedidos?mesa=` | Pedidos de todas las mesas |
 | GET | `/api/pedidos/:id` | Pedido con sus items |
 | PATCH | `/api/pedidos/:id/estado` | Cambiar estado |
-| GET | `/api/reportes/facturacion` | Total facturado |
-| GET | `/api/reportes/cantidad-vendida` | Unidades por tipo |
-| GET | `/api/reportes/mas-vendido` | Producto más vendido |
-| GET | `/api/reportes/ticket-promedio` | Ticket promedio |
-| GET | `/api/reportes/ventas-por-variedad?variedad=` | Ventas por origen |
 | GET | `/api/comentarios` · POST `/api/comentarios` | Reseñas |
 | POST | `/api/auth/login` · `/api/auth/logout` · GET `/api/auth/yo` | Sesión |
-| — | `/api/admin/*` | Panel (usuarios, productos, conexión, subida de archivos) |
+| ADMIN | `/api/admin/imagenes` | Subida validada de imágenes (REST) |
+
+Los usuarios, productos, pedidos, reportes, cambio personal de contraseña y prueba de conectividad del panel se consultan mediante operaciones GraphQL nombradas en `POST /graphql`. La subida validada de imágenes permanece en `POST /api/admin/imagenes`.
 
 ### Reglas de negocio
 

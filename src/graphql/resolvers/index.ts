@@ -3,9 +3,11 @@ import { buildSchema, isObjectType } from 'graphql';
 
 import type { ContextoGraphQL } from '../contexto';
 import { resolversAuth } from './auth';
+import { resolversContrasena } from './contrasena';
 import { resolversCatalogo } from './catalogo';
 import { resolversCola } from './cola';
 import { resolversCsrf } from './csrf';
+import { resolversAdmin } from './admin';
 import { resolversCamposPedido, resolversClientePedido, resolversConsultaPedido, resolversPedidos } from './pedidos';
 import { resolversPrecio } from './precio';
 import { resolversResenas } from './resenas';
@@ -15,6 +17,8 @@ export type ModuloResolvers = Exclude<ResolversApollo, readonly unknown[]>;
 
 export const resolversBase: readonly ModuloResolvers[] = [
   resolversAuth,
+  resolversContrasena,
+  resolversAdmin,
   resolversCatalogo,
   resolversConsultaPedido,
   resolversPedidos,

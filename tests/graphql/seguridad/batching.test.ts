@@ -8,7 +8,7 @@ import { montarAplicacion } from '../servidor-prueba';
 
 const typeDefs = `
   type Query { csrfToken: String!, estado: String!, repetir(valores: [String!]!): [String!]! }
-  type Mutation { guardar: Boolean! }
+  type Mutation { guardar: Boolean!, cambiarRol(usuarioId: ID!, rol: String!): Boolean! }
 `;
 const consulta = { query: 'query Consultar { estado }', operationName: 'Consultar' };
 const mutacion = { query: 'mutation Guardar { guardar }', operationName: 'Guardar' };
@@ -23,6 +23,7 @@ const origen = `http://127.0.0.1:${config.port}`;
 describe.each(['development', 'production'])('029 · perfil %s', nodeEnv => {
   const estado = vi.fn(() => 'Origen');
   const guardar = vi.fn(() => true);
+  const cambiarRol = vi.fn(() => true);
   let aplicacion: Awaited<ReturnType<typeof montarAplicacion>>;
   let cookie: string;
   let token: string;
@@ -33,7 +34,7 @@ describe.each(['development', 'production'])('029 · perfil %s', nodeEnv => {
       typeDefs,
       modulos: [{
         Query: { estado, repetir: (_padre: unknown, { valores }: { valores: string[] }) => valores },
-        Mutation: { guardar },
+        Mutation: { guardar, cambiarRol },
       }],
     });
     const respuesta = await request(aplicacion.http).get('/api/csrf-token').expect(200);
@@ -49,6 +50,7 @@ describe.each(['development', 'production'])('029 · perfil %s', nodeEnv => {
   beforeEach(() => {
     estado.mockClear();
     guardar.mockClear();
+    cambiarRol.mockClear();
   });
 
   afterEach(() => {
@@ -62,6 +64,16 @@ describe.each(['development', 'production'])('029 · perfil %s', nodeEnv => {
   const enviar = () => request(aplicacion.http).post('/graphql')
     .set('Origin', origen).set('Content-Type', 'application/json')
     .set('Cookie', cookie).set('X-CSRF-Token', token);
+
+  test('CA-15: batching de mutaciones administrativas se rechaza antes de cambiar roles', async () => {
+    const respuesta = await enviar().send([
+      { query: 'mutation CambiarRolAdmin { cambiarRol(usuarioId: "7", rol: "BARISTA") }', operationName: 'CambiarRolAdmin' },
+      { query: 'mutation OtraMutacionAdmin { cambiarRol(usuarioId: "8", rol: "MOZO") }', operationName: 'OtraMutacionAdmin' },
+    ]);
+    expect(respuesta.status).toBe(400);
+    expect(respuesta.body.errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');
+    expect(cambiarRol).not.toHaveBeenCalled();
+  });
 
   test.each(arreglos)('CA-1 · rechaza arrays antes de Apollo ($caso)', async ({ cuerpo }) => {
     const apollo = vi.spyOn(ApolloServer.prototype, 'executeHTTPGraphQLRequest');

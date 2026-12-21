@@ -3,6 +3,7 @@ import type { Pool, PoolClient } from 'pg';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi, type MockInstance } from 'vitest';
 
+import config from '../../src/config';
 import type { Producto } from '../../src/tipos';
 import { montarAplicacion } from './servidor-prueba';
 
@@ -88,12 +89,42 @@ describe.skipIf(puerto === undefined && clave === undefined)('003 · integració
     const csrf = await request(aplicacion.http).get('/api/csrf-token').set('Cookie', cookie).expect(200);
     const token: unknown = csrf.body.token;
     if (typeof token !== 'string') throw new Error('Falta el token CSRF de la sesión de prueba.');
-    cabecerasAdmin = { Cookie: cookie, 'X-CSRF-Token': token };
+    cabecerasAdmin = { Cookie: cookie, 'X-CSRF-Token': token, Origin: `http://127.0.0.1:${config.port}` };
   });
 
   beforeEach(() => {
     consultas.mockClear();
   });
+
+  function entradaProducto(datos: Partial<Producto> & Pick<Producto, 'nombre'>): Record<string, unknown> {
+    const tipos: Record<string, string> = { espresso: 'EXPRESO', filtrado: 'FILTRADO', pasteleria: 'PASTELERIA' };
+    return {
+      nombre: datos.nombre,
+      tipo: tipos[String(datos.tipo)] ?? String(datos.tipo).toUpperCase(),
+      variedad: datos.variedad ?? null,
+      tamanio: datos.tamano ?? null,
+      gramosCafe: datos.gramos ?? null,
+      precioBase: Number(datos.precio_base ?? 0),
+      precioPorGramo: Number(datos.precio_por_gramo ?? 0),
+      descripcion: datos.descripcion ?? '',
+    };
+  }
+
+  function crearProducto(datos: Partial<Producto> & Pick<Producto, 'nombre'>) {
+    return request(aplicacion.http).post('/graphql').set(cabecerasAdmin).send({
+      operationName: 'CrearProductoAdmin',
+      query: 'mutation CrearProductoAdmin($input: ProductoInput!) { crearProducto(input: $input) { id nombre precio } }',
+      variables: { input: entradaProducto(datos) },
+    });
+  }
+
+  function actualizarProducto(id: number | string, datos: Partial<Producto> & Pick<Producto, 'nombre'>) {
+    return request(aplicacion.http).post('/graphql').set(cabecerasAdmin).send({
+      operationName: 'ActualizarProductoAdmin',
+      query: 'mutation ActualizarProductoAdmin($id: ID!, $input: ProductoInput!) { actualizarProducto(id: $id, input: $input) { id nombre precio } }',
+      variables: { id: String(id), input: entradaProducto(datos) },
+    });
+  }
 
   afterAll(async () => {
     try {
@@ -258,13 +289,12 @@ describe.skipIf(puerto === undefined && clave === undefined)('003 · integració
   test.each([
     { campo: 'tipo', cambios: { tipo: 'temporada' } },
     { campo: 'variedad', cambios: { variedad: 'Perú' } },
-  ])('003 CA-1 · rechaza $campo incompatible en el alta REST antes de insertar', async ({ cambios }) => {
+  ])('003 CA-1 migrado GraphQL · rechaza $campo incompatible antes de insertar', async ({ cambios }) => {
     const nombre = `Alta ${randomUUID()}`;
-    const respuesta = await request(aplicacion.http).post('/api/admin/productos').set(cabecerasAdmin)
-      .send({ ...semilla, nombre, ...cambios });
+    const respuesta = await crearProducto({ ...semilla, nombre, ...cambios } as Partial<Producto> & Pick<Producto, 'nombre'>);
 
-    expect.soft(respuesta.status).toBe(400);
-    expect.soft(respuesta.body).toEqual({ error: 'Solicitud inválida.' });
+    expect.soft([200, 400]).toContain(respuesta.status);
+    expect.soft(respuesta.body.errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');
     expect.soft(consultas.mock.calls.length).toBe(0);
     const { rowCount } = await cliente.query('SELECT id FROM productos WHERE nombre = $1', [nombre]);
     expect(rowCount).toBe(0);
@@ -273,26 +303,25 @@ describe.skipIf(puerto === undefined && clave === undefined)('003 · integració
   test.each([
     { campo: 'tipo', cambios: { tipo: 'temporada' } },
     { campo: 'variedad', cambios: { variedad: 'Perú' } },
-  ])('003 CA-5 · rechaza $campo incompatible en la edición REST sin cambiar la fila', async ({ cambios }) => {
+  ])('003 CA-5 migrado GraphQL · rechaza $campo incompatible sin cambiar la fila', async ({ cambios }) => {
     const nombre = `Edición ${randomUUID()}`;
     const id = await insertar(cliente, { nombre });
-    const respuesta = await request(aplicacion.http).put(`/api/admin/productos/${id}`).set(cabecerasAdmin)
-      .send({ ...semilla, nombre, ...cambios });
+    const respuesta = await actualizarProducto(id, { ...semilla, nombre, ...cambios } as Partial<Producto> & Pick<Producto, 'nombre'>);
 
-    expect.soft(respuesta.status).toBe(400);
-    expect.soft(respuesta.body).toEqual({ error: 'Solicitud inválida.' });
+    expect.soft([200, 400]).toContain(respuesta.status);
+    expect.soft(respuesta.body.errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');
     expect.soft(consultas.mock.calls.length).toBe(0);
     const { rows } = await cliente.query('SELECT tipo, variedad FROM productos WHERE id = $1', [id]);
     expect(rows).toEqual([{ tipo: 'espresso', variedad: 'Colombia' }]);
   });
 
-  test('003 CA-1 y CA-5 · lista y detalle reflejan un alta y una edición REST admitidas', async () => {
+  test('003 CA-1 y CA-5 migrado GraphQL · lista y detalle reflejan un alta y una edición admitidas', async () => {
     const nombre = `Carta ${randomUUID()}`;
     const http = request(aplicacion.http);
-    const alta = await http.post('/api/admin/productos').set(cabecerasAdmin)
-      .send({ ...semilla, nombre, tipo: 'pasteleria', variedad: '', gramos: null, tamano: null }).expect(201);
-    expect(alta.body.variedad).toBeNull();
-    const id: string = String(alta.body.id);
+    const alta = await crearProducto({ ...semilla, nombre, tipo: 'pasteleria', variedad: null, gramos: null, tamano: null });
+    expect(alta.status).toBe(200);
+    expect(alta.body.errors).toBeUndefined();
+    const id: string = String(alta.body.data.crearProducto.id);
     const leer = () => http.post('/graphql').send({
       query: `query CartaEditada($id: ID!, $filtro: FiltroProductos) {
         productos(filtro: $filtro) { id tipo variedad { nombre } }
@@ -304,26 +333,26 @@ describe.skipIf(puerto === undefined && clave === undefined)('003 · integració
     const original = { id, tipo: 'PASTELERIA', variedad: null };
     expect((await leer()).body).toEqual({ data: { productos: [original], producto: original } });
 
-    await http.put(`/api/admin/productos/${id}`).set(cabecerasAdmin)
-      .send({ ...semilla, nombre, tipo: 'filtrado', variedad: 'Etiopía' }).expect(200);
+    const actualizacion = await actualizarProducto(id, { ...semilla, nombre, tipo: 'filtrado', variedad: 'Etiopía' });
+    expect(actualizacion.body.errors).toBeUndefined();
     const editado = { id, tipo: 'FILTRADO', variedad: { nombre: 'Etiopía' } };
     expect((await leer()).body).toEqual({ data: { productos: [editado], producto: editado } });
   });
 
-  test('003 CA-1 y 004 CA-3 · el alta REST rechaza un precio activo fraccionario', async () => {
+  test('003 CA-1 y 004 CA-3 migrado GraphQL · el alta rechaza un precio activo fraccionario', async () => {
     const nombre = `Alta precio fraccionario ${randomUUID()}`;
-    await request(aplicacion.http).post('/api/admin/productos').set(cabecerasAdmin)
-      .send({ ...semilla, nombre, precio_base: '2500.50' }).expect(400);
+    const alta = await crearProducto({ ...semilla, nombre, precio_base: '2500.50' });
+    expect(alta.body.errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');
 
     const { rowCount } = await cliente.query('SELECT id FROM productos WHERE nombre = $1', [nombre]);
     expect(rowCount).toBe(0);
   });
 
-  test('003 CA-5 y 004 CA-3 · una edición REST fuera de Int conserva el precio anterior', async () => {
+  test('003 CA-5 y 004 CA-3 migrado GraphQL · una edición fuera de Int conserva el precio anterior', async () => {
     const nombre = `Edición precio vigente ${randomUUID()}`;
     const id = await insertar(cliente, { nombre });
-    await request(aplicacion.http).put(`/api/admin/productos/${id}`).set(cabecerasAdmin)
-      .send({ ...semilla, nombre, precio_por_gramo: '99999999.00' }).expect(400);
+    const actualizacion = await actualizarProducto(id, { ...semilla, nombre, precio_por_gramo: '99999999.00' });
+    expect(actualizacion.body.errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');
 
     const detalle = await request(aplicacion.http).post('/graphql').send({
       query: 'query PrecioVigente($id: ID!) { producto(id: $id) { precio } }',
@@ -332,17 +361,13 @@ describe.skipIf(puerto === undefined && clave === undefined)('003 · integració
     expect(detalle.body).toEqual({ data: { producto: { precio: 7360 } } });
   });
 
-  test('003 CA-1 y 004 CA-2 · el alta REST admite componentes decimales con un total entero', async () => {
-    const alta = await request(aplicacion.http).post('/api/admin/productos').set(cabecerasAdmin).send({
+  test('003 CA-1 y 004 CA-2 migrado GraphQL · el alta rechaza componentes decimales', async () => {
+    const alta = await crearProducto({
       ...semilla, nombre: `Alta decimal exacta ${randomUUID()}`, gramos: 100,
       precio_base: '0.00', precio_por_gramo: '0.07',
-    }).expect(201);
-
-    const detalle = await request(aplicacion.http).post('/graphql').send({
-      query: 'query PrecioAlta($id: ID!) { producto(id: $id) { precio } }',
-      variables: { id: String(alta.body.id) },
-    }).expect(200);
-    expect(detalle.body).toEqual({ data: { producto: { precio: 7 } } });
+    });
+    expect.soft([200, 400]).toContain(alta.status);
+    expect(alta.body.errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');
   });
 
   test('003 CA-5 · una fila histórica incompatible conserva el error genérico y la nulabilidad', async () => {

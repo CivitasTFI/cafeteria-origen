@@ -4,7 +4,7 @@ import { NOTAS_ORIGEN } from '../../catalogo';
 import { obtenerProductoPublico, seleccionarCatalogoPublico, type FiltrosCatalogoPublico } from '../../services/catalogo.service';
 import type { ProductoConPrecio, TipoProducto as TipoPersistido } from '../../tipos';
 import type { ContextoGraphQL } from '../contexto';
-import { validarEntrada } from '../errores';
+import { ErrorPublicoGraphQL, validarEntrada } from '../errores';
 import { TipoProducto, type Resolvers } from '../generado/resolvers';
 
 const tipoPersistido: Record<TipoProducto, TipoPersistido> = {
@@ -84,5 +84,15 @@ export const resolversCatalogo = {
     tamanio: ({ tamano }) => tamano,
     gramosCafe: ({ gramos }) => gramos,
     variedad: ({ variedad }) => variedad === null ? null : { nombre: variedad, descripcion: NOTAS_ORIGEN[variedad] },
+    precioBase: (producto: { precio_base: number | string }, _args, contexto: ContextoGraphQL) => {
+      if (!contexto.usuario) throw new ErrorPublicoGraphQL('UNAUTHENTICATED', 'Tenés que iniciar sesión para consultar el precio base.');
+      if (contexto.usuario.rol !== 'admin') throw new ErrorPublicoGraphQL('FORBIDDEN', 'No tenés permiso para consultar el precio base.');
+      return Number(producto.precio_base);
+    },
+    precioPorGramo: (producto: { precio_por_gramo: number | string }, _args, contexto: ContextoGraphQL) => {
+      if (!contexto.usuario) throw new ErrorPublicoGraphQL('UNAUTHENTICATED', 'Tenés que iniciar sesión para consultar el precio por gramo.');
+      if (contexto.usuario.rol !== 'admin') throw new ErrorPublicoGraphQL('FORBIDDEN', 'No tenés permiso para consultar el precio por gramo.');
+      return Number(producto.precio_por_gramo);
+    },
   },
 } satisfies Resolvers;

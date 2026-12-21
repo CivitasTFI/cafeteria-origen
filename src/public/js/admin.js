@@ -7,6 +7,9 @@
   var API = '/api';
   var usuario = null;
   var productosCache = {};
+  var offsetProductos = 0;
+  var totalProductos = 0;
+  var paginaProductos = 50;
   var csrfToken = null;
   var csrfTokenGraphQL = null;
 
@@ -26,22 +29,91 @@
     operationName: 'CerrarSesionPanel',
     query: 'mutation CerrarSesionPanel { logout }',
   };
+  var OPERACION_USUARIOS = {
+    operationName: 'UsuariosAdmin',
+    query: 'query UsuariosAdmin($limit: Int, $offset: Int) { usuarios(limit: $limit, offset: $offset) { id usuario nombre rol } }',
+  };
+  var OPERACION_CAMBIAR_ROL = {
+    operationName: 'CambiarRolAdmin',
+    query: 'mutation CambiarRolAdmin($usuarioId: ID!, $rol: Rol!) { cambiarRol(usuarioId: $usuarioId, rol: $rol) { id usuario nombre rol } }',
+  };
+  var OPERACION_RESUMEN_ADMIN = {
+    operationName: 'ResumenAdmin',
+    query: 'query ResumenAdmin { resumenAdmin { facturado pedidosRegistrados ticketPromedio unidadesPorTipo { tipo unidades } masVendido { nombre unidades } } }',
+  };
+  var OPERACION_REPORTE_ORIGEN_ADMIN = {
+    operationName: 'ReportePorOrigenAdmin',
+    query: 'query ReportePorOrigenAdmin($desde: String, $hasta: String, $origen: String, $limit: Int, $offset: Int) { reportePorOrigen(desde: $desde, hasta: $hasta, origen: $origen, limit: $limit, offset: $offset) { origen unidades facturado productos(limit: $limit, offset: $offset) { nombre unidades facturado } } }',
+  };
+  var OPERACION_PROBAR_CONEXION_ADMIN = {
+    operationName: 'ProbarConexionAdmin',
+    query: 'mutation ProbarConexionAdmin($host: String!) { probarConexion(host: $host) }',
+  };
+  var OPERACION_PRODUCTOS_ADMIN = {
+    operationName: 'ProductosAdmin',
+    query: 'query ProductosAdmin($filtro: FiltroProductos, $limit: Int, $offset: Int) { productos(filtro: $filtro, limit: $limit, offset: $offset) { id nombre tipo variedad { nombre } precio tamanio gramosCafe descripcion } }',
+  };
+  var OPERACION_TOTAL_PRODUCTOS_ADMIN = {
+    operationName: 'TotalProductosAdmin',
+    query: 'query TotalProductosAdmin($filtro: FiltroProductos) { totalProductos(filtro: $filtro) }',
+  };
+  var OPERACION_PRODUCTO_ADMIN = {
+    operationName: 'ProductoAdmin',
+    query: 'query ProductoAdmin($id: ID!) { producto(id: $id) { id nombre tipo variedad { nombre } tamanio gramosCafe precio precioBase precioPorGramo descripcion } }',
+  };
+  var OPERACION_CREAR_PRODUCTO_ADMIN = {
+    operationName: 'CrearProductoAdmin',
+    query: 'mutation CrearProductoAdmin($input: ProductoInput!) { crearProducto(input: $input) { id nombre precio } }',
+  };
+  var OPERACION_ACTUALIZAR_PRODUCTO_ADMIN = {
+    operationName: 'ActualizarProductoAdmin',
+    query: 'mutation ActualizarProductoAdmin($id: ID!, $input: ProductoInput!) { actualizarProducto(id: $id, input: $input) { id nombre precio } }',
+  };
+  var OPERACION_BAJA_PRODUCTO_ADMIN = {
+    operationName: 'DarDeBajaProductoAdmin',
+    query: 'mutation DarDeBajaProductoAdmin($id: ID!) { darDeBajaProducto(id: $id) }',
+  };
+  var OPERACION_PEDIDOS_ADMIN = {
+    operationName: 'PedidosAdmin',
+    query: 'query PedidosAdmin($limit: Int, $offset: Int) { pedidos(limit: $limit, offset: $offset) { id estado cliente creadoEn total mesa { numero } items { cantidad producto { nombre } } } }',
+  };
+  var OPERACION_PEDIDOS_LISTOS_ADMIN = {
+    operationName: 'PedidosListosParaEntrega',
+    query: 'query PedidosListosParaEntrega($limit: Int, $offset: Int) { pedidos(estado: LISTO, limit: $limit, offset: $offset) { id estado cliente creadoEn total mesa { numero } items { cantidad producto { nombre } } } }',
+  };
+  var OPERACION_CAMBIAR_ESTADO_PEDIDO_ADMIN = {
+    operationName: 'EntregarPedido',
+    query: 'mutation EntregarPedido($id: ID!) { cambiarEstadoPedido(id: $id, estado: ENTREGADO) { id estado } }',
+  };
+  var OPERACION_CAMBIAR_PASSWORD_PROPIA = {
+    operationName: 'CambiarContrasenaPropia',
+    query: 'mutation CambiarContrasenaPropia($nueva: String!) { cambiarContrasenaPropia(nueva: $nueva) }',
+  };
+  var versionesCarga = Object.create(null);
+
+  function iniciarCarga(nombre) {
+    versionesCarga[nombre] = (versionesCarga[nombre] || 0) + 1;
+    return versionesCarga[nombre];
+  }
 
   function consultarGraphQL(operacion, variables, opciones) {
     return window.GraphQLClient.consultar(operacion, variables || {}, opciones).then(function (resp) {
-      var errores = resp.body && Array.isArray(resp.body.errors) ? resp.body.errors : [];
-      if (!resp.ok || errores.length) {
-        var error = errores[0];
+      if (!resp.ok || resp.error) {
+        var errorGraphQL = resp.body && Array.isArray(resp.body.errors) ? resp.body.errors[0] : null;
+        var codigoGraphQL = errorGraphQL && errorGraphQL.extensions ? errorGraphQL.extensions.code : null;
+        var mensaje = resp.error ? resp.error.message : 'No se pudo completar la operación.';
+        if (codigoGraphQL === 'TOO_MANY_REQUESTS') mensaje = 'Hay demasiadas solicitudes. Esperá un momento e intentá de nuevo.';
         return {
           ok: false,
           status: resp.status,
-          code: error && error.extensions ? error.extensions.code : null,
-          data: { error: error && error.message ? error.message : 'No se pudo completar la operación.' },
+          code: codigoGraphQL || (resp.error ? resp.error.code : null),
+          tipoError: resp.error ? resp.error.tipo : 'http',
+          data: { error: mensaje },
         };
       }
       return { ok: true, status: resp.status, data: resp.body.data || {} };
     }, function () {
-      return { ok: false, status: 0, data: { error: 'No se pudo conectar con el servidor.' } };
+      return { ok: false, status: 0, tipoError: 'red', data: { error: 'No se pudo conectar con el servidor.' } };
     });
   }
 
@@ -149,16 +221,12 @@
 
     return peticion(contexto).then(function (resp) {
       if (usuario !== contexto) return;
-      if (resp.status === 401) {
+      if (resp.status === 401 || resp.code === 'UNAUTHENTICATED') {
         volverAlLogin('La sesión ya no está activa. Volvé a iniciar sesión.', false);
         return;
       }
       return recibir(resp);
     });
-  }
-
-  function leerPanel(url, recibir) {
-    return conSesion(function () { return api(url); }, recibir);
   }
 
   function escribirPanel(metodo, url, cuerpo, recibir) {
@@ -289,7 +357,6 @@
     cargarResumen();
     cargarPedidos();
     cargarProductos();
-    cargarReportes();
     cargarUsuarios();
   }
 
@@ -308,28 +375,43 @@
   }
 
   function cargarResumen() {
-    leerPanel('/reportes/facturacion', function (f) {
-      leerPanel('/reportes/mas-vendido', function (m) {
-        leerPanel('/reportes/cantidad-vendida', function (c) {
-          var mas = m.data.producto;
-          var kpis = [
-            { label: 'Facturación total', value: money(f.data.facturado) },
-            { label: 'Pedidos registrados', value: f.data.pedidos },
-            {
-              label: 'Producto más vendido',
-              value: mas ? mas.nombre : '—',
-            },
-            {
-              label: 'Unidades por tipo',
-              value: Object.keys(c.data.cantidadVendida || {})
-                .map(function (k) { return k + ': ' + c.data.cantidadVendida[k]; })
-                .join(' · ') || '—',
-            },
-          ];
+    var resumenFeedback = $('#resumen-feedback');
+    var reportesFeedback = $('#reportes-kpis-feedback');
+    var contexto = usuario;
+    var version = iniciarCarga('resumen');
+    feedback(resumenFeedback, 'Cargando resumen…', true);
+    feedback(reportesFeedback, 'Cargando indicadores…', true);
+    conSesion(function () {
+      return consultarGraphQL(OPERACION_RESUMEN_ADMIN, {}, { cache: 'no-store' });
+    }, function (respuesta) {
+      if (usuario !== contexto || version !== versionesCarga.resumen) return;
+      if (!respuesta.ok) {
+        var mensaje = 'No se pudo cargar el resumen: ' + (respuesta.data.error || 'error desconocido');
+        feedback(resumenFeedback, mensaje, false);
+        feedback(reportesFeedback, mensaje, false);
+        return;
+      }
 
-          mostrarKpis($('#kpis'), kpis);
-        });
-      });
+      var resumen = respuesta.data.resumenAdmin;
+      var mas = resumen.masVendido;
+      var unidadesPorTipo = resumen.unidadesPorTipo.map(function (fila) {
+        return fila.tipo + ': ' + fila.unidades;
+      }).join(' · ') || '—';
+      mostrarKpis($('#kpis'), [
+        { label: 'Facturación total', value: money(resumen.facturado) },
+        { label: 'Pedidos registrados', value: resumen.pedidosRegistrados },
+        { label: 'Ticket promedio', value: money(resumen.ticketPromedio) },
+        { label: 'Producto más vendido', value: mas ? mas.nombre + ' (' + mas.unidades + ')' : '—' },
+        { label: 'Unidades por tipo', value: unidadesPorTipo },
+      ]);
+      mostrarKpis($('#kpis-reportes'), [
+        { label: 'Facturación', value: money(resumen.facturado) },
+        { label: 'Pedidos', value: resumen.pedidosRegistrados },
+        { label: 'Ticket promedio', value: money(resumen.ticketPromedio) },
+        { label: 'Más vendido', value: mas ? mas.nombre + ' (' + mas.unidades + ')' : '—' },
+      ]);
+      feedback(resumenFeedback, 'Resumen actualizado.', true);
+      feedback(reportesFeedback, 'Indicadores actualizados.', true);
     });
   }
 
@@ -349,52 +431,22 @@
     var estados = ['abierto', 'preparando', 'listo', 'entregado'];
     filas.forEach(function (p) {
       var fila = cuerpo.insertRow();
-      fila.append(nodoTexto('td', p.id), nodoTexto('td', p.mesa), nodoTexto('td', p.cliente));
-      var estado = nodoTexto('span', p.estado, 'badge');
-      if (estados.includes(p.estado)) estado.classList.add('badge-' + p.estado);
+      var mesa = p.mesa && typeof p.mesa === 'object' ? p.mesa.numero : p.mesa;
+      var estadoValor = String(p.estado || '').toLowerCase();
+      fila.append(nodoTexto('td', p.id), nodoTexto('td', mesa == null ? 'Retiro' : mesa), nodoTexto('td', p.cliente || '—'));
+      var estado = nodoTexto('span', estadoValor, 'badge');
+      if (estados.includes(estadoValor)) estado.classList.add('badge-' + estadoValor);
       fila.insertCell().append(estado);
       fila.append(
         nodoTexto('td', money(p.total), 'num'),
-        nodoTexto('td', new Date(p.creado_en).toLocaleString('es-AR'))
+        nodoTexto('td', new Date(p.creadoEn || p.creado_en).toLocaleString('es-AR'))
       );
       if (conAcciones) {
-        var select = crearSelector('sel-estado', estados, p.estado);
+        var select = crearSelector('sel-estado', estados, estadoValor);
         select.dataset.pedido = p.id ?? '';
         fila.insertCell().append(select);
       }
     });
-  }
-
-  var OPERACION_PEDIDOS_LISTOS = {
-    operationName: 'PedidosListosParaEntrega',
-    query: [
-      'query PedidosListosParaEntrega($limit: Int!, $offset: Int!) {',
-      '  pedidos(estado: LISTO, limit: $limit, offset: $offset) {',
-      '    id estado creadoEn',
-      '    mesa { numero }',
-      '    items { cantidad producto { nombre } }',
-      '  }',
-      '}',
-    ].join('\n'),
-  };
-
-  var OPERACION_ENTREGAR_PEDIDO = {
-    operationName: 'EntregarPedido',
-    query: [
-      'mutation EntregarPedido($id: ID!) {',
-      '  cambiarEstadoPedido(id: $id, estado: ENTREGADO) { id estado }',
-      '}',
-    ].join('\n'),
-  };
-
-  function mensajeErrorGraphQL(error) {
-    var codigo = error && error.extensions && error.extensions.code;
-    if (codigo === 'UNAUTHENTICATED') return 'Tenés que iniciar sesión.';
-    if (codigo === 'FORBIDDEN') return 'No tenés permiso para realizar esta acción.';
-    if (codigo === 'BAD_USER_INPUT') return error.message || 'Los datos enviados no son válidos.';
-    if (codigo === 'NOT_FOUND') return 'El pedido no existe.';
-    if (codigo === 'TOO_MANY_REQUESTS') return 'Demasiadas peticiones. Esperá un momento antes de volver a intentar.';
-    return 'No se pudo completar la operación. Intentá nuevamente.';
   }
 
   function mostrarPedidosListos(tabla, filas) {
@@ -429,36 +481,26 @@
   function cargarPedidos() {
     var contexto = usuario;
     var caja = $('#pedidos-feedback');
-    if (!window.GraphQLClient) return;
-
-    window.GraphQLClient.consultar(OPERACION_PEDIDOS_LISTOS, { limit: 20, offset: 0 }).then(function (resp) {
-      if (usuario !== contexto) return;
-      if (resp.body && resp.body.errors && resp.body.errors.length > 0) {
-        var error = resp.body.errors[0];
-        if (error && error.extensions && error.extensions.code === 'UNAUTHENTICATED') {
-          volverAlLogin('Tu sesión expiró. Volvé a iniciar sesión.', false);
-          return;
-        }
-        if (caja) feedback(caja, mensajeErrorGraphQL(error), false);
+    var version = iniciarCarga('pedidos');
+    feedback(caja, 'Cargando pedidos…', true);
+    return conSesion(function () {
+      return Promise.all([
+        consultarGraphQL(OPERACION_PEDIDOS_ADMIN, { limit: 20, offset: 0 }, { cache: 'no-store' }),
+        consultarGraphQL(OPERACION_PEDIDOS_LISTOS_ADMIN, { limit: 20, offset: 0 }, { cache: 'no-store' }),
+      ]);
+    }, function (resp) {
+      if (usuario !== contexto || version !== versionesCarga.pedidos) return;
+      var recientes = resp[0];
+      var listos = resp[1];
+      if (!recientes.ok || !listos.ok || !Array.isArray(recientes.data.pedidos) || !Array.isArray(listos.data.pedidos)) {
+        var error = !recientes.ok ? recientes.data.error : listos.data.error;
+        feedback(caja, 'No se pudieron cargar los pedidos: ' + (error || 'error desconocido'), false);
         return;
       }
-      if (!resp.ok || !resp.body || !resp.body.data || !Array.isArray(resp.body.data.pedidos)) {
-        if (caja) feedback(caja, 'No se pudieron cargar los pedidos listos.', false);
-        return;
-      }
-      if (caja) {
-        caja.className = 'form-feedback';
-        caja.textContent = '';
-      }
-      mostrarPedidosListos($('#tabla-pedidos'), resp.body.data.pedidos);
-    }).catch(function () {
-      if (usuario !== contexto) return;
-      if (caja) feedback(caja, 'Error de conexión al consultar pedidos listos.', false);
-    });
-
-    leerPanel('/pedidos', function (resp) {
-      var pedidos = resp.data.pedidos || [];
+      var pedidos = recientes.data.pedidos;
       mostrarPedidos($('#tabla-ultimos'), pedidos.slice(0, 5), false);
+      mostrarPedidosListos($('#tabla-pedidos'), listos.data.pedidos);
+      feedback(caja, pedidos.length ? 'Pedidos actualizados.' : 'No hay pedidos para mostrar.', true);
     });
   }
 
@@ -470,30 +512,24 @@
     var caja = $('#pedidos-feedback');
     boton.disabled = true;
 
-    obtenerCsrf(contexto).then(function (csrf) {
+    obtenerCsrfGraphQL(contexto).then(function (csrf) {
       if (!csrf.ok || usuario !== contexto) {
-        if (caja) feedback(caja, (csrf.data && csrf.data.error) || 'No se pudo obtener el token de seguridad.', false);
+        if (usuario === contexto && caja) feedback(caja, (csrf.data && csrf.data.error) || 'No se pudo obtener el token de seguridad.', false);
         boton.disabled = false;
         return;
       }
-      return window.GraphQLClient.consultar(
-        OPERACION_ENTREGAR_PEDIDO,
+      return consultarGraphQL(
+        OPERACION_CAMBIAR_ESTADO_PEDIDO_ADMIN,
         { id: id },
         { csrfToken: csrf.data.token }
       ).then(function (resp) {
         if (usuario !== contexto) return;
-        if (resp.body && resp.body.errors && resp.body.errors.length > 0) {
-          var error = resp.body.errors[0];
-          if (error && error.extensions && error.extensions.code === 'UNAUTHENTICATED') {
+        if (!resp.ok) {
+          if (resp.code === 'UNAUTHENTICATED') {
             volverAlLogin('Tu sesión expiró. Volvé a iniciar sesión.', false);
             return;
           }
-          if (caja) feedback(caja, mensajeErrorGraphQL(error), false);
-          boton.disabled = false;
-          return;
-        }
-        if (!resp.ok || !resp.body || !resp.body.data || !resp.body.data.cambiarEstadoPedido) {
-          if (caja) feedback(caja, 'No se pudo completar la entrega del pedido.', false);
+          if (caja) feedback(caja, 'No se pudo entregar el pedido: ' + (resp.data.error || 'error desconocido'), false);
           boton.disabled = false;
           return;
         }
@@ -509,8 +545,26 @@
 
   /* ------------------------------------------------------------- productos */
   function cargarProductos() {
-    leerPanel('/productos', function (resp) {
-      var productos = resp.data.productos || [];
+    var contexto = usuario;
+    var version = iniciarCarga('productos');
+    var caja = $('#productos-feedback');
+    feedback(caja, 'Cargando productos…', true);
+    return conSesion(function () {
+      return Promise.all([
+        consultarGraphQL(OPERACION_PRODUCTOS_ADMIN, { limit: paginaProductos, offset: offsetProductos }, { cache: 'no-store' }),
+        consultarGraphQL(OPERACION_TOTAL_PRODUCTOS_ADMIN, {}, { cache: 'no-store' }),
+      ]);
+    }, function (respuestas) {
+      if (usuario !== contexto || version !== versionesCarga.productos) return;
+      var listado = respuestas[0];
+      var total = respuestas[1];
+      if (!listado.ok || !total.ok || !Array.isArray(listado.data.productos) || typeof total.data.totalProductos !== 'number') {
+        var error = !listado.ok ? listado.data.error : total.data.error;
+        feedback(caja, 'No se pudieron cargar los productos: ' + (error || 'error desconocido'), false);
+        return;
+      }
+      var productos = listado.data.productos;
+      totalProductos = total.data.totalProductos;
       productosCache = {};
       var cuerpo = prepararTabla($('#tabla-productos'), ['#', 'Nombre', 'Tipo', 'Origen', 'Precio', 'Acciones'], [4]);
 
@@ -521,14 +575,74 @@
           nodoTexto('td', p.id),
           nodoTexto('td', p.nombre),
           nodoTexto('td', p.tipo),
-          nodoTexto('td', p.variedad || '—'),
+          nodoTexto('td', p.variedad && p.variedad.nombre ? p.variedad.nombre : '—'),
           nodoTexto('td', money(p.precio), 'num')
         );
+        var editar = nodoTexto('button', 'Editar', 'btn btn-ghost btn-sm');
+        editar.type = 'button';
+        editar.dataset.editar = p.id ?? '';
         var borrar = nodoTexto('button', 'Borrar', 'link-danger');
+        borrar.type = 'button';
         borrar.dataset.borrar = p.id ?? '';
-        fila.insertCell().append(borrar);
+        fila.insertCell().append(editar, ' ', borrar);
       });
+      if (!productos.length) {
+        var vacio = cuerpo.insertRow().insertCell();
+        vacio.colSpan = 6;
+        vacio.append(nodoTexto('p', 'No hay productos para mostrar.', 'empty'));
+      }
+      var inicio = totalProductos === 0 ? 0 : offsetProductos + 1;
+      var fin = Math.min(offsetProductos + productos.length, totalProductos);
+      $('#productos-pagina').textContent = totalProductos
+        ? 'Mostrando ' + inicio + '–' + fin + ' de ' + totalProductos
+        : 'No hay productos.';
+      $('#productos-anterior').disabled = offsetProductos === 0;
+      $('#productos-siguiente').disabled = offsetProductos + paginaProductos >= totalProductos;
+      feedback(caja, totalProductos ? 'Productos cargados.' : 'No hay productos para mostrar.', true);
     });
+  }
+
+  function seleccionarProducto(evento) {
+    var boton = evento.target.closest('[data-editar]');
+    if (!boton) return;
+    var contexto = usuario;
+    var id = boton.getAttribute('data-editar');
+    var version = iniciarCarga('productoSeleccionado');
+    var caja = $('#producto-feedback');
+    feedback(caja, 'Cargando producto…', true);
+    conSesion(function () {
+      return consultarGraphQL(OPERACION_PRODUCTO_ADMIN, { id: id }, { cache: 'no-store' });
+    }, function (resp) {
+      if (usuario !== contexto || version !== versionesCarga.productoSeleccionado) return;
+      if (!resp.ok || !resp.data.producto) {
+        feedback(caja, 'No se pudo cargar el producto: ' + (resp.data.error || 'no existe o fue dado de baja.'), false);
+        return;
+      }
+      var producto = resp.data.producto;
+      $('#producto-id').value = producto.id;
+      $('#p-nombre').value = producto.nombre;
+      $('#p-tipo').value = String(producto.tipo).toLowerCase();
+      $('#p-variedad').value = producto.variedad ? producto.variedad.nombre : '';
+      $('#p-tamano').value = producto.tamanio || '';
+      $('#p-gramos').value = producto.gramosCafe == null ? '' : producto.gramosCafe;
+      $('#p-precio-base').value = producto.precioBase;
+      $('#p-precio-gramo').value = producto.precioPorGramo;
+      $('#p-descripcion').value = producto.descripcion || '';
+      feedback(caja, 'Producto listo para editar.', true);
+    });
+  }
+
+  function entradaProducto() {
+    return {
+      nombre: $('#p-nombre').value,
+      tipo: $('#p-tipo').value.toUpperCase(),
+      variedad: $('#p-variedad').value || null,
+      tamanio: $('#p-tamano').value || null,
+      gramosCafe: $('#p-gramos').value ? Number($('#p-gramos').value) : null,
+      precioBase: Number($('#p-precio-base').value || 0),
+      precioPorGramo: Number($('#p-precio-gramo').value || 0),
+      descripcion: $('#p-descripcion').value,
+    };
   }
 
   function guardarProducto(evento) {
@@ -536,20 +650,20 @@
     var caja = $('#producto-feedback');
     var id = $('#producto-id').value;
 
-    var cuerpo = {
-      nombre: $('#p-nombre').value,
-      tipo: $('#p-tipo').value,
-      variedad: $('#p-variedad').value || null,
-      tamano: $('#p-tamano').value || null,
-      gramos: $('#p-gramos').value ? Number($('#p-gramos').value) : null,
-      precio_base: Number($('#p-precio-base').value || 0),
-      precio_por_gramo: Number($('#p-precio-gramo').value || 0),
-      descripcion: $('#p-descripcion').value,
-    };
-
-    var url = id ? '/admin/productos/' + id : '/admin/productos';
-
-    escribirPanel(id ? 'PUT' : 'POST', url, cuerpo, function (resp) {
+    var boton = $('#form-producto button[type="submit"]');
+    var contexto = usuario;
+    var operacion = id ? OPERACION_ACTUALIZAR_PRODUCTO_ADMIN : OPERACION_CREAR_PRODUCTO_ADMIN;
+    boton.disabled = true;
+    feedback(caja, 'Guardando producto…', true);
+    conSesion(function (sesion) {
+      return obtenerCsrfGraphQL(sesion).then(function (csrf) {
+        if (!csrf.ok || usuario !== sesion) return csrf;
+        var variables = { input: entradaProducto() };
+        if (id) variables.id = id;
+        return consultarGraphQL(operacion, variables, { csrfToken: csrf.data.token });
+      });
+    }, function (resp) {
+      if (usuario !== contexto) return;
       if (!resp.ok) {
         feedback(caja, 'No se pudo guardar: ' + (resp.data.error || 'error desconocido'), false);
         return;
@@ -557,7 +671,10 @@
       feedback(caja, 'Producto guardado correctamente.', true);
       $('#form-producto').reset();
       $('#producto-id').value = '';
+      offsetProductos = 0;
       cargarProductos();
+    }).finally(function () {
+      boton.disabled = false;
     });
   }
 
@@ -567,9 +684,26 @@
     var id = btn.getAttribute('data-borrar');
     if (!confirm('¿Borrar el producto #' + id + '?')) return;
 
-    escribirPanel('DELETE', '/admin/productos/' + id, null, function (resp) {
-      if (!resp.ok) alert('No se pudo borrar: ' + (resp.data.error || 'error'));
+    var caja = $('#producto-feedback');
+    var contexto = usuario;
+    btn.disabled = true;
+    feedback(caja, 'Dando de baja producto…', true);
+    conSesion(function (sesion) {
+      return obtenerCsrfGraphQL(sesion).then(function (csrf) {
+        if (!csrf.ok || usuario !== sesion) return csrf;
+        return consultarGraphQL(OPERACION_BAJA_PRODUCTO_ADMIN, { id: id }, { csrfToken: csrf.data.token });
+      });
+    }, function (resp) {
+      if (usuario !== contexto) return;
+      if (!resp.ok) {
+        feedback(caja, 'No se pudo dar de baja: ' + (resp.data.error || 'error desconocido'), false);
+        return;
+      }
+      if ($('#producto-id').value === id) limpiarFormularioProducto();
+      feedback(caja, 'Producto dado de baja.', true);
       cargarProductos();
+    }).finally(function () {
+      btn.disabled = false;
     });
   }
 
@@ -597,7 +731,7 @@
     lector.onload = function () {
       if (usuario !== contexto) return;
       var base64 = String(lector.result).split(',')[1] || '';
-      escribirPanel('POST', '/admin/subir-archivo', {
+      escribirPanel('POST', '/admin/imagenes', {
         nombre: archivo.name,
         contenidoBase64: base64,
       }, function (resp) {
@@ -613,73 +747,121 @@
   }
 
   /* -------------------------------------------------------------- reportes */
-  function cargarReportes() {
-    leerPanel('/reportes/facturacion', function (f) {
-      leerPanel('/reportes/ticket-promedio', function (t) {
-        leerPanel('/reportes/mas-vendido', function (m) {
-          var mas = m.data.producto;
-          var kpis = [
-            { label: 'Facturación', value: money(f.data.facturado) },
-            { label: 'Pedidos', value: f.data.pedidos },
-            { label: 'Ticket promedio', value: money(t.data.promedio) },
-            { label: 'Más vendido', value: mas ? (mas.nombre ?? '') + ' (' + (mas.unidades ?? '') + ')' : '—' },
-          ];
-          mostrarKpis($('#kpis-reportes'), kpis);
-        });
-      });
-    });
+  function fechaFiltroIso(valor) {
+    if (!valor) return null;
+    var fecha = new Date(valor);
+    return Number.isNaN(fecha.getTime()) ? valor : fecha.toISOString();
   }
 
   function consultarVentas() {
     var caja = $('#reporte-feedback');
     var tabla = $('#tabla-ventas');
-    var variedad = $('#reporte-variedad').value;
-
-    leerPanel('/reportes/ventas-por-variedad?variedad=' + encodeURIComponent(variedad), function (resp) {
+    var contexto = usuario;
+    var version = iniciarCarga('reporte');
+    var origen = $('#reporte-variedad').value.trim();
+    feedback(caja, 'Consultando ventas…', true);
+    conSesion(function () {
+      return consultarGraphQL(OPERACION_REPORTE_ORIGEN_ADMIN, {
+        desde: fechaFiltroIso($('#reporte-desde').value),
+        hasta: fechaFiltroIso($('#reporte-hasta').value),
+        origen: origen || null,
+        limit: 20,
+        offset: 0,
+      }, { cache: 'no-store' });
+    }, function (resp) {
+      if (usuario !== contexto || version !== versionesCarga.reporte) return;
       if (!resp.ok) {
-        feedback(caja, 'Error: ' + (resp.data.error || 'desconocido'), false);
-        tabla.replaceChildren();
+        feedback(caja, 'No se pudo consultar el reporte: ' + (resp.data.error || 'error desconocido'), false);
         return;
       }
-      var ventas = resp.data.ventas || [];
+      var grupos = Array.isArray(resp.data.reportePorOrigen) ? resp.data.reportePorOrigen : [];
       var cuerpo = prepararTabla(tabla, ['Origen', 'Producto', 'Unidades', 'Total'], [2, 3]);
-      ventas.forEach(function (v) {
-        cuerpo.insertRow().append(
-          nodoTexto('td', v.variedad),
-          nodoTexto('td', v.nombre),
-          nodoTexto('td', v.unidades, 'num'),
-          nodoTexto('td', money(v.total), 'num')
-        );
+      grupos.forEach(function (grupo) {
+        (Array.isArray(grupo.productos) ? grupo.productos : []).forEach(function (producto) {
+          cuerpo.insertRow().append(
+            nodoTexto('td', grupo.origen),
+            nodoTexto('td', producto.nombre),
+            nodoTexto('td', producto.unidades, 'num'),
+            nodoTexto('td', money(producto.facturado), 'num')
+          );
+        });
       });
-      feedback(caja, 'Consulta realizada.', true);
+      var hayProductos = grupos.some(function (grupo) {
+        return Array.isArray(grupo.productos) && grupo.productos.length > 0;
+      });
+      if (!hayProductos) {
+        var filaVacia = cuerpo.insertRow().insertCell();
+        filaVacia.colSpan = 4;
+        filaVacia.append(nodoTexto('p', 'No hay ventas para los filtros seleccionados.', 'empty'));
+      }
+      feedback(caja, hayProductos ? 'Consulta realizada.' : 'No hay ventas para los filtros seleccionados.', true);
     });
   }
 
   /* -------------------------------------------------------------- usuarios */
   function cargarUsuarios() {
-    leerPanel('/admin/usuarios', function (resp) {
-      var usuarios = resp.data.usuarios || [];
+    var caja = $('#usuarios-feedback');
+    var contexto = usuario;
+    var version = iniciarCarga('usuarios');
+    feedback(caja, 'Cargando usuarios…', true);
+    conSesion(function () {
+      return consultarGraphQL(OPERACION_USUARIOS, { limit: 20, offset: 0 }, { cache: 'no-store' });
+    }, function (resp) {
+      if (usuario !== contexto || version !== versionesCarga.usuarios) return;
+      if (!resp.ok) {
+        feedback(caja, 'No se pudieron cargar los usuarios: ' + (resp.data.error || 'error desconocido'), false);
+        return;
+      }
+      var usuarios = Array.isArray(resp.data.usuarios) ? resp.data.usuarios : [];
       var cuerpo = prepararTabla($('#tabla-usuarios'), ['#', 'Usuario', 'Nombre', 'Rol', 'Acciones']);
       var roles = ['cliente', 'mozo', 'barista', 'admin'];
       usuarios.forEach(function (u) {
         var fila = cuerpo.insertRow();
-        fila.append(nodoTexto('td', u.id), nodoTexto('td', u.username), nodoTexto('td', u.nombre));
-        fila.insertCell().append(nodoTexto('span', u.rol, u.rol === 'admin' ? 'badge badge-admin' : 'badge'));
-        var select = crearSelector('sel-rol', roles, u.rol);
-        select.dataset.usuario = u.id ?? '';
+        var rol = String(u.rol || '').toLowerCase();
+        fila.append(nodoTexto('td', u.id), nodoTexto('td', u.usuario), nodoTexto('td', u.nombre || u.usuario));
+        fila.insertCell().append(nodoTexto('span', rol, rol === 'admin' ? 'badge badge-admin' : 'badge'));
+        var select = crearSelector('sel-rol', roles, rol);
+        select.dataset.usuarioId = u.id ?? '';
+        select.dataset.rolActual = rol;
         fila.insertCell().append(select);
       });
+      feedback(caja, usuarios.length ? 'Usuarios cargados.' : 'No hay usuarios para mostrar.', true);
     });
   }
 
   function cambiarRol(evento) {
     var select = evento.target.closest('.sel-rol');
     if (!select) return;
-    var id = select.getAttribute('data-usuario');
+    var caja = $('#usuarios-feedback');
+    var contexto = usuario;
+    var rolAnterior = select.dataset.rolActual;
+    var usuarioId = select.dataset.usuarioId;
+    if (!contexto || !usuarioId) return;
+    select.disabled = true;
+    feedback(caja, 'Actualizando el rol…', true);
 
-    escribirPanel('PUT', '/admin/usuarios/' + id, { rol: select.value }, function (resp) {
-      if (!resp.ok) alert('No se pudo actualizar: ' + (resp.data.error || 'error'));
-      cargarUsuarios();
+    conSesion(function (sesion) {
+      return obtenerCsrfGraphQL(sesion).then(function (csrf) {
+        if (!csrf.ok || usuario !== sesion) return csrf;
+        return consultarGraphQL(OPERACION_CAMBIAR_ROL, {
+          usuarioId: usuarioId,
+          rol: select.value.toUpperCase(),
+        }, { csrfToken: csrf.data.token });
+      });
+    }, function (resp) {
+      select.disabled = false;
+      if (!resp.ok) {
+        select.value = rolAnterior;
+        feedback(caja, 'No se pudo actualizar el rol: ' + (resp.data.error || 'error desconocido'), false);
+        return;
+      }
+      var actualizado = resp.data.cambiarRol;
+      var rol = String(actualizado.rol || '').toLowerCase();
+      var celdaRol = select.closest('tr').cells[3];
+      celdaRol.replaceChildren(nodoTexto('span', rol, rol === 'admin' ? 'badge badge-admin' : 'badge'));
+      select.value = rol;
+      select.dataset.rolActual = rol;
+      feedback(caja, 'Rol actualizado. La cuenta afectada debe iniciar sesión nuevamente.', true);
     });
   }
 
@@ -688,13 +870,24 @@
     var caja = $('#password-feedback');
     var campo = $('#nueva-password');
     var nueva = campo.value;
-    campo.value = '';
-    escribirPanel('POST', '/admin/cambiar-contrasena', { nueva: nueva }, function (resp) {
+    var contexto = usuario;
+    var boton = $('#form-password button[type="submit"]');
+    boton.disabled = true;
+    feedback(caja, 'Actualizando contraseña…', true);
+    conSesion(function (sesion) {
+      return obtenerCsrfGraphQL(sesion).then(function (csrf) {
+        if (!csrf.ok || usuario !== sesion) return csrf;
+        return consultarGraphQL(OPERACION_CAMBIAR_PASSWORD_PROPIA, { nueva: nueva }, { csrfToken: csrf.data.token });
+      });
+    }, function (resp) {
+      if (usuario !== contexto) return;
       if (!resp.ok) {
         feedback(caja, 'No se pudo cambiar: ' + (resp.data.error || 'error desconocido'), false);
         return;
       }
       volverAlLogin('Contraseña actualizada. Volvé a iniciar sesión.', true);
+    }).finally(function () {
+      boton.disabled = false;
     });
   }
 
@@ -702,25 +895,28 @@
   function probarConexion(evento) {
     evento.preventDefault();
     var salida = $('#salida-conexion');
-    salida.textContent = 'Probando…';
+    var boton = $('#form-conexion button[type="submit"]');
+    var contexto = usuario;
+    if (!contexto) return;
+    boton.disabled = true;
+    salida.textContent = 'Comprobando conectividad...';
 
-    escribirPanel('POST', '/admin/probar-conexion', { host: $('#conexion-host').value }, function (resp) {
+    obtenerCsrfGraphQL(contexto).then(function (tokenResp) {
+      if (!tokenResp.ok || usuario !== contexto) return tokenResp;
+      return consultarGraphQL(OPERACION_PROBAR_CONEXION_ADMIN, {
+        host: $('#conexion-host').value.trim(),
+      }, { csrfToken: tokenResp.data.token });
+    }).then(function (resp) {
+      if (usuario !== contexto || !resp) return;
       if (!resp.ok) {
-        salida.textContent = 'Error: ' + (resp.data.error || 'desconocido');
+        salida.textContent = 'Error: ' + (resp.data.error || 'No se pudo comprobar la conectividad.');
         return;
       }
-      salida.textContent =
-        '$ ' + resp.data.comando + '\n\n' +
-        (resp.data.salida || '') +
-        (resp.data.error ? '\n[stderr]\n' + resp.data.error : '');
-    });
-  }
-
-  function verDiagnostico() {
-    var salida = $('#salida-diagnostico');
-    salida.textContent = 'Cargando…';
-    leerPanel('/_diagnostico', function (resp) {
-      salida.textContent = JSON.stringify(resp.data, null, 2);
+      salida.textContent = resp.data.probarConexion
+        ? 'Conectividad disponible'
+        : 'Sin conectividad';
+    }).finally(function () {
+      boton.disabled = false;
     });
   }
 
@@ -736,7 +932,13 @@
 
   function activarTab(evento) {
     var tab = evento.target.closest('.tab');
-    if (usuario && tab) seleccionarTab(tab.getAttribute('data-vista'));
+    if (!usuario || !tab) return;
+    var vista = tab.getAttribute('data-vista');
+    seleccionarTab(vista);
+    if (vista === 'pedidos') cargarPedidos();
+    if (vista === 'productos') cargarProductos();
+    if (vista === 'usuarios') cargarUsuarios();
+    if (vista === 'resumen') cargarResumen();
   }
 
   /* ------------------------------------------------------------------ init */
@@ -753,14 +955,24 @@
     $('#tabs').addEventListener('click', activarTab);
     $('#tabla-pedidos').addEventListener('click', cambiarEstado);
     $('#tabla-productos').addEventListener('click', borrarProducto);
+    $('#tabla-productos').addEventListener('click', seleccionarProducto);
     $('#form-producto').addEventListener('submit', guardarProducto);
     $('#btn-limpiar-producto').addEventListener('click', limpiarFormularioProducto);
+    $('#productos-anterior').addEventListener('click', function () {
+      offsetProductos = Math.max(0, offsetProductos - paginaProductos);
+      cargarProductos();
+    });
+    $('#productos-siguiente').addEventListener('click', function () {
+      if (offsetProductos + paginaProductos < totalProductos) {
+        offsetProductos += paginaProductos;
+        cargarProductos();
+      }
+    });
     $('#form-upload').addEventListener('submit', subirArchivo);
     $('#form-password').addEventListener('submit', cambiarPassword);
     $('#btn-reporte-variedad').addEventListener('click', consultarVentas);
     $('#tabla-usuarios').addEventListener('change', cambiarRol);
     $('#form-conexion').addEventListener('submit', probarConexion);
-    $('#btn-diagnostico').addEventListener('click', verDiagnostico);
 
     // ¿Ya hay sesión?
     consultarSesion().then(function (resp) {
