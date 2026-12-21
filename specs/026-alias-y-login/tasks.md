@@ -55,11 +55,11 @@ Fase GREEN — Implementación mínima
 - [x] T047 — auth/errores/HTTP cubren códigos públicos, sesión y enmascaramiento; suite focalizada aprobada.
 
 Fase GREEN — Frontend y E2E
-- [x] T050 — E2E ejecutado por el responsable: 9 pasaron y 3 fallaron. Se corrigieron los fallos observados en login admin/barra; no se conserva RED previo. La repetición local queda bloqueada porque PostgreSQL E2E no responde en 127.0.0.1:5433.
+- [x] T050 — E2E ejecutado por el responsable: primero 9/12 y luego 11/12 pasaron. Se corrigieron los fallos observados en barra; el último fallo admin era la clasificación de errores HTTP, ya corregida. No se conserva RED previo.
 - [x] T051 — panel clasifica errores, conserva usuario, limpia password y reactiva botón.
 - [x] T052 — barra migra login a GraphQL y mantiene formulario/cola ante fallo.
 - [x] T053 — cliente común conserva errors[].extensions.code; no necesitó cambios.
-- [ ] T054 — Recorridos implementados: resetear/sembrar, login GraphQL de barra, carga de cola y transición a LISTO; caso de login fallido conserva usuario, limpia contraseña y no abre la cola. Falta repetir E2E hasta verificar el resultado verde; PostgreSQL E2E no responde en 127.0.0.1:5433. No probar el umbral con diez intentos reales: queda cubierto por Supertest/store aislado y reloj controlable (CA-5, CA-6, CA-8, CA-9, CA-13, CA-14).
+- [ ] T054 — Recorridos implementados: resetear/sembrar, login GraphQL de barra, carga de cola y transición a LISTO; caso de login fallido conserva usuario, limpia contraseña y no abre la cola. Corregida la clasificación del último error E2E admin; falta que el responsable repita E2E y confirme 12/12. No probar el umbral con diez intentos reales: queda cubierto por Supertest/store aislado y reloj controlable (CA-5, CA-6, CA-8, CA-9, CA-13, CA-14).
 
 Fase REFACTOR — Login y frontend
 - [x] T060 — refactor no justificado: no se encontró duplicación que compense ampliar el cambio.
@@ -172,7 +172,9 @@ Registrar en PR el comando, entorno, resultado, tests omitidos y cualquier desvi
 - `npm run test:graphql -- tests/graphql/seguridad/intentos-login.unit.test.ts tests/graphql/seguridad/intentos-login.http.test.ts tests/graphql/auth.test.ts tests/graphql/errores.test.ts tests/graphql/seguridad`: 14 archivos, 119 pruebas aprobadas.
 - `npm run test:graphql -- tests/graphql/auth.test.ts tests/graphql/errores.test.ts tests/graphql/csrf.test.ts tests/graphql/seguridad/intentos-login.http.test.ts tests/graphql/seguridad/alias.unit.test.ts tests/graphql/seguridad/alias.http.test.ts tests/graphql/seguridad/profundidad.test.ts tests/graphql/seguridad/complejidad.test.ts tests/graphql/seguridad/batching.test.ts tests/graphql/seguridad/tamano-body.test.ts tests/graphql/seguridad/cola-permisos.test.ts`: 11 archivos, 103 pruebas aprobadas.
 - `npm test`: no completa; 43 archivos pasan y 4 fallan. Tres suites PostgreSQL dan `connect ETIMEDOUT 127.0.0.1:5432`; dos casos de `pedidos.http.test.ts` reciben INTERNAL_SERVER_ERROR en ese mismo entorno sin PostgreSQL. REST no llega a ejecutarse porque falla el paso GraphQL.
-- `npm run test:e2e`: en la ejecución aportada por el responsable, 9/12 pasaron y los 3 fallos se corrigieron. La repetición local quedó bloqueada al arrancar por `connect ETIMEDOUT 127.0.0.1:5433`; T054 sigue pendiente de evidencia verde.
+- `npm run test:e2e`: hubo una ejecución local bloqueada por `connect ETIMEDOUT 127.0.0.1:5433`. El responsable luego reportó 9/12 y, en la última ejecución, 11/12; el fallo restante quedó corregido y T054 espera la repetición verde.
+- El responsable informa que `npm test` pasó después de habilitar PostgreSQL; resultado recibido en conversación, sin nueva ejecución local.
+- En la última ejecución E2E del responsable pasaron 11/12; el caso restante distinguía mal errores HTTP del panel. Se ajustó `admin.js` para presentar por separado errores de red, HTTP y GraphQL; falta la repetición verde de Playwright.
 - T031/T032/T033 se marcan GREEN aunque no se conserva RED válido previo para la mayor parte de los casos añadidos; la excepción del hook de alias sí tiene prueba directa ahora.
 - Trust proxy se activa solo en fixture para simular IP confiables distintas; producción conserva `req.ip` y no confía en cabecera arbitraria.
 - T060/T061: refactor no justificado por duplicación; transiciones de reservas revisadas, limpieza de pendientes al finalizar; store en memoria por proceso, sin logs sensibles añadidos.
