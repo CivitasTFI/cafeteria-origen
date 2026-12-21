@@ -1,5 +1,6 @@
 import type { ApolloServerPlugin } from '@apollo/server';
 import type { GraphQLSchema } from 'graphql';
+import { contarAliasOperacion } from './alias';
 
 import { ErrorPublicoGraphQL } from '../errores';
 import { COSTO_MAXIMO, costoDocumentoSinVariables, mensajeCostoExcedido } from './costo';
@@ -18,7 +19,10 @@ export function crearControlarPresupuestosOperacion(esquemaCosto: GraphQLSchema)
   return {
     async requestDidStart() {
       return {
-        async didResolveOperation({ document }) {
+        async didResolveOperation({ document, operation }) {
+          if (operation && contarAliasOperacion(document, operation) > 5) {
+            throw new ErrorPublicoGraphQL('TOO_MANY_REQUESTS', 'La operación supera la cantidad de alias permitida.', 200);
+          }
           if (profundidadMaximaDocumento(document) > PROFUNDIDAD_MAXIMA) {
             throw new ErrorPublicoGraphQL('TOO_MANY_REQUESTS', mensajeProfundidadExcedida, 200);
           }
