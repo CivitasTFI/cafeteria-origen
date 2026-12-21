@@ -155,14 +155,14 @@
 
 ## Fase 6 — Integración y cierre transversal
 
-- [ ] T072 [P] Revisar que `src/graphql/schema.graphql` coincide con las firmas aprobadas de 001 y que `src/graphql/generado/resolvers.ts` fue producido por Codegen, sin ediciones manuales.
-- [ ] T073 Verificar que `src/routes/admin.routes.ts` conserva únicamente `POST /api/admin/imagenes`, que `src/app.ts` no monta reportes REST retirados y que el healthcheck permanece disponible.
-- [ ] T074 Ejecutar `npm run codegen` cuando haya cambios SDL, `npm run typecheck` y `npm test`; registrar versiones/entorno y resultados reales, sin sustituir suites completas por subconjuntos.
-- [ ] T075 Ejecutar `npm run test:seguridad` y `npm run check:security`; comprobar que la migración de TP4 conserva cobertura de auto-cambio, roles insuficientes, SQL injection, command injection, XSS, CSRF y controles transversales.
-- [ ] T076 Ejecutar `npm run test:e2e` con `origen_e2e_test` preparado; confirmar que reset/seed no puede operar sobre desarrollo o producción.
-- [ ] T077 Revisar la matriz de cobertura CA-1–CA-17 de este documento, registrar por cada CA el test RED, el mismo test GREEN, su resultado y los commits separados; no marcar criterios sin evidencia.
-- [ ] T078 Revisar `src/public/admin.html`, `src/public/js/admin.js`, `src/public/js/graphql.js`, `src/public/barra.html` y `src/public/js/barra.js` para confirmar que sólo el panel admin cambia, que la barra no recibe operaciones nuevas y que sitio conserva el flujo de 001/009.
-- [ ] T079 Preparar evidencia final de la feature y PR para revisión cruzada: CA cubiertos, pruebas TP4 migradas, controles V25–V32, conteo SQL, E2E, comandos/resultados y secuencia de commits RED/GREEN/REFACTOR.
+- [x] T072 [P] Revisar SDL contra 001 y regenerar `src/graphql/generado/resolvers.ts` con `npm run codegen`; las firmas de usuarios, reportes, productos, pedidos, campos nullable de precio y mutaciones coinciden. Codegen terminó correctamente sin edición manual posterior.
+- [x] T073 Verificar que `src/routes/admin.routes.ts` conserva sólo `POST /api/admin/imagenes`, que no se montan reportes REST y que `/api/salud` continúa disponible. También se retiraron el montaje y la interfaz de diagnóstico conforme a 001/010; seguridad verifica 404.
+- [x] T074 Ejecutar `npm run codegen`, `npm run typecheck` y `npm test`. Entorno Node v24.24.0/npm 11.21.3 con `.env.test.local`: GraphQL 327/327 y REST 20/20.
+- [x] T075 Ejecutar `npm run test:seguridad` y `npm run check:security`: GraphQL 100/100, REST 29/29 y 50/50 controles estáticos. Conservan cobertura TP4 de auto-cambio/roles insuficientes, SQL injection, command injection, XSS, CSRF y demás controles transversales.
+- [x] T076 Ejecutar `npm run test:e2e` contra `origen_e2e_test`: 10/10. `tests/e2e/servidor.ts` rechaza cualquier base distinta de `origen_e2e_test`, host distinto de `127.0.0.1` o `NODE_ENV` distinto de test.
+- [x] T077 Revisar la matriz CA-1–CA-17 y vincular pruebas, resultados y commits: CA-1–4 usan `admin.validacion/resolver/http.test.ts`, RED `9f4fe13`, GREEN `0121fcb`; CA-5–9 usan validación/resolver/HTTP, RED `9f4fe13`, `83c7da6`, `e7b14f9`, GREEN `aabb54f`; CA-10–12 usan `admin.service/validacion/resolver/http.test.ts`, RED `9f4fe13`, `83c7da6`, `e7b14f9`, GREEN `366ebd3`; CA-13–17 usan HTTP, seguridad y `tests/e2e/admin.spec.ts`, RED `9f4fe13`, `79f929b`, `83c7da6`, `e7b14f9`, GREEN `52d16e5`. Todos los grupos pasaron en la suite final; no hay commits REFACTOR separados porque T028, T050 y T071 documentan que no aplican.
+- [x] T078 Revisar panel, cliente, sitio y barra: sólo `admin.html/admin.js` implementan la administración; `barra.html/barra.js` y los flujos de sitio de 001/009 no cambiaron. Se retiraron controles de diagnóstico que las specs aprobadas excluyen.
+- [x] T079 Preparar evidencia final: `npm test` (327 GraphQL, 20 REST), `npm run test:seguridad` (100 GraphQL, 29 REST), `npm run check:security` (50/50), `npm run test:e2e` (10/10), typecheck y Codegen pasaron. La prueba PostgreSQL CA-6 de DataLoader verifica ≤2 lecturas de `pedido_items` y ≤5 SELECT totales, y pasó en la suite. Las migraciones TP4 de autorización, CSRF, inyección SQL/command injection y XSS conservan cobertura. Secuencia feature: RED `9f4fe13`, `79f929b`, `83c7da6`, `e7b14f9`; GREEN `0121fcb`, `aabb54f`, `366ebd3`, `52d16e5`; no aplica REFACTOR. E2E está aislado en `origen_e2e_test`.
 
 ## Bitácora de avance RED
 

@@ -9,7 +9,6 @@ import productosRoutes from './routes/productos.routes';
 import pedidosRoutes from './routes/pedidos.routes';
 import comentariosRoutes from './routes/comentarios.routes';
 import adminRoutes from './routes/admin.routes';
-import debugRoutes from './routes/debug.routes';
 import csrfRouter from './routes/csrf.routes';
 import { validarCsrf } from './middleware/csrf';
 
@@ -58,8 +57,6 @@ export function crearApp(routerGraphQL?: Router) {
   app.use('/api/pedidos', pedidosRoutes);
   app.use('/api/comentarios', comentariosRoutes);
   app.use('/api/admin', adminRoutes);
-  app.use('/api/_diagnostico', debugRoutes);
-
   app.use('/api', rutaNoEncontrada);
   app.use(manejadorErrores);
 

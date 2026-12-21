@@ -674,29 +674,9 @@ describe('Seguridad · Configuración y exposición de información', () => {
     await prepararBase();
   });
 
-  test('el endpoint de diagnóstico NO expone secretos', async () => {
+  test('el endpoint de diagnóstico fue retirado', async () => {
     const res = await request(app).get('/api/_diagnostico');
-    const texto = cuerpo(res);
-
-    if (res.status === 200) {
-      assert.ok(
-        !/"password"\s*:/i.test(texto),
-        `El diagnóstico expone contraseñas: ${texto.slice(0, 200)}`
-      );
-      assert.ok(
-        !/DB_PASSWORD/.test(texto),
-        'El diagnóstico expone el process.env completo (incluye DB_PASSWORD).'
-      );
-      assert.ok(
-        !/postgres/.test(texto),
-        'El diagnóstico expone las credenciales de la base de datos.'
-      );
-    } else {
-      assert.ok(
-        res.status === 401 || res.status === 403 || res.status === 404,
-        `El endpoint de diagnóstico respondió ${res.status}: debería estar protegido o eliminado.`
-      );
-    }
+    assert.equal(res.status, 404, 'El diagnóstico interno no forma parte de la API.');
   });
 
   test('la API NO devuelve stack traces al cliente', async () => {

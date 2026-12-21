@@ -229,10 +229,6 @@
     });
   }
 
-  function leerPanel(url, recibir) {
-    return conSesion(function () { return api(url); }, recibir);
-  }
-
   function escribirPanel(metodo, url, cuerpo, recibir) {
     return conSesion(function (contexto) {
       return obtenerCsrf(contexto).then(function (resp) {
@@ -924,14 +920,6 @@
     });
   }
 
-  function verDiagnostico() {
-    var salida = $('#salida-diagnostico');
-    salida.textContent = 'Cargando…';
-    leerPanel('/_diagnostico', function (resp) {
-      salida.textContent = JSON.stringify(resp.data, null, 2);
-    });
-  }
-
   /* ------------------------------------------------------------------ tabs */
   function seleccionarTab(vista) {
     $$('.tab').forEach(function (t) {
@@ -985,7 +973,6 @@
     $('#btn-reporte-variedad').addEventListener('click', consultarVentas);
     $('#tabla-usuarios').addEventListener('change', cambiarRol);
     $('#form-conexion').addEventListener('submit', probarConexion);
-    $('#btn-diagnostico').addEventListener('click', verDiagnostico);
 
     // ¿Ya hay sesión?
     consultarSesion().then(function (resp) {
