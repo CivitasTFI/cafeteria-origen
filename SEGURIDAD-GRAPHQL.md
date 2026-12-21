@@ -17,23 +17,23 @@ Completar cada reflexión con observaciones reales de localhost y referencias a 
 
 [Especificación 026](specs/026-alias-y-login/spec.md)
 
-- **Qué es la vulnerabilidad**. Pendiente.
-- **Cómo se observó en localhost**. Pendiente.
-- **Qué riesgo representa**. Pendiente.
-- **Cómo se corrigió**. Pendiente.
-- **Qué test la verifica**. Pendiente.
-- **Qué cambiaría en un proyecto real**. Pendiente.
+- **Qué es la vulnerabilidad**. Las operaciones GraphQL pueden incluir múltiples alias de campos, lo que amplifica el trabajo de ejecución desproporcionadamente respecto al uso legítimo (por ejemplo, repetir el mismo campo con alias distintos para obtener más datos de los necesarios). El límite establecido son 5 alias por operación.
+- **Cómo se observó en localhost**. En RED, enviando documentos con 5 alias y 6 alias respectivamente: el caso de 5 alias devuelve `200` con datos esperados, mientras que 6 alias devuelve `400 BAD_USER_INPUT` con `extensions.code=TOO_MANY_REQUESTS` y cero invocaciones de resolvers. El límite cuenta campos con alias explícitos en cualquier nivel de selección, incluidos fragmentos alcanzables.
+- **Qué riesgo representa**. Sin tope de alias, un cliente puede multiplicar el trabajo de resolución y serialización, comprometiendo la estabilidad del servicio y permitiendo ataques de amplificación.
+- **Cómo se corrigió**. El control de presupuesto de alias se ejecuta durante la validación del documento, antes de cualquier resolver. Se rechaza cuando hay más de 5 alias con `TOO_MANY_REQUESTS` y mensaje público en castellano. Los logins exitosos no consumen el cupo de intentos fallidos. El límite se aplica globalmente en la operación, incluidos campos anidados y fragmentos.
+- **Qué test la verifica**. CA-1 a CA-5 verifican cero, uno, cinco y seis alias; alias anidados; fragmentos nombrados e inline; operación seleccionada entre varias; rechazo antes de cualquier llamada a resolver o servicio. CA-6 a CA-14 cubren el límite de intentos de login. [Resultados RED y GREEN](specs/026-alias-y-login/tasks.md#evidencia-de-ejecución).
+- **Qué cambiaría en un proyecto real**. Registrar histogramas del número de alias por operación rechazadas y alertar si aparecen patrones de abuso; el límite de cinco alias es conservador y puede ajustarse tras medición en producción.
 
 ## 27. Consultas profundas
 
 [Especificación 027](specs/027-profundidad/spec.md)
 
-- **Qué es la vulnerabilidad**. Pendiente.
-- **Cómo se observó en localhost**. Pendiente.
-- **Qué riesgo representa**. Pendiente.
-- **Cómo se corrigió**. Pendiente.
-- **Qué test la verifica**. Pendiente.
-- **Qué cambiaría en un proyecto real**. Pendiente.
+- **Qué es la vulnerabilidad**. Una operación GraphQL puede solicitar una profundidad de selección excesiva, provocando que el servidor ejecute resolvers y accesos a datos proporcionales al trabajo aunque el cliente sea abusivo. El tope establecido es profundidad máxima 6.
+- **Cómo se observó en localhost**. En RED, enviando consultas con profundidad 6 (admitida) y profundidad 7 (rechazada): la profundidad 6 se valida y ejecuta correctamente, mientras que la profundidad 7 devuelve `400 BAD_USER_INPUT` con `extensions.code=TOO_MANY_REQUESTS` y cero invocaciones de resolvers, servicios ni consultas SQL. El mismo comportamiento se observa en perfiles `development` y `production`.
+- **Qué riesgo representa**. Sin tope de profundidad, un cliente puede forzar trabajo de lectura y serialización desproporcionado respecto del uso legítimo de la cafetería (pedidos, mesas, productos paginados).
+- **Cómo se corrigió**. Se registra una `ValidationRule` en `crearServidorGraphQL` de `src/graphql/index.ts` con `crearReglaProfundidad` y constante `PROFUNDIDAD_MAXIMA = 6`. El rechazo ocurre en la fase de validación, antes del contexto, los DataLoaders, los servicios o el SQL. El mensaje público es «La operación supera la profundidad permitida.». El control usa `errors[].extensions.code = TOO_MANY_REQUESTS`. La profundidad cuenta campos raíz (profundidad 1), cada nivel de selección suma 1, fragmentos inline y nombrados cuentan igual, y `__typename` cuenta; el tope aplica al máximo entre ramas.
+- **Qué test la verifica**. `tests/graphql/seguridad/profundidad.test.ts` con pruebas `027 CA-1` (profundidad 6 admitida) y `027 CA-2` (profundidad 7 rechazada). Incluida en `npm run test:seguridad` y controles `V27-01` / `V27-02` en `scripts/check-security.ts`. [Resultados RED y GREEN](specs/027-profundidad/tasks.md#evidencia-de-ejecución).
+- **Qué cambiaría en un proyecto real**. Registrar histogramas del costo estimado en operaciones rechazadas y alertar si aparecen patrones de abuso; recalibrar `PROFUNDIDAD_MAXIMA` solo tras medición en producción y revisión de la spec; coordinar con V26 y V28 para mantener reglas de validación separadas en la misma fábrica Apollo.
 
 ## 28. Consultas costosas
 
@@ -61,12 +61,12 @@ Completar cada reflexión con observaciones reales de localhost y referencias a 
 
 [Especificación 030](specs/030-autorizacion-por-campo/spec.md)
 
-- **Qué es la vulnerabilidad**. Pendiente.
-- **Cómo se observó en localhost**. Pendiente.
-- **Qué riesgo representa**. Pendiente.
-- **Cómo se corrigió**. Pendiente.
-- **Qué test la verifica**. Pendiente.
-- **Qué cambiaría en un proyecto real**. Pendiente.
+- **Qué es la vulnerabilidad**. Se refiere a la posibilidad de que campos sensibles en tipos GraphQL puedan ser accedidos por usuarios sin los permisos adecuados, basándose en la relación entre roles (ADMIN, BARISTA, MOZO, CLIENTE) y campos del esquema. Pendiente de diseño.
+- **Cómo se observó en localhost**. Pendiente de implementación y observación en localhost.
+- **Qué riesgo representa**. Un acceso no autorizado a campos sensibles podría divulgar información privada de usuarios, pedidos o datos financieros.
+- **Cómo se corrigió**. Se diseñarían guardías por rol en los resolvers para campos sensibles, conservando la matriz de permisos de 001. Los errores de dominio tipados conservarían el mensaje público y el `path` cuando corresponde.
+- **Qué test la verifica**. Se requerirían tests que verifiquen que cada rol tiene el acceso correcto a los campos según la matriz de 001, y que los rechazos devuelvan `FORBIDDEN` o `UNAUTHENTICATED` según corresponda.
+- **Qué cambiaría en un proyecto real**. Diseñar e implementar las guardías de autorización por campo basándose en la especificación 001, con tests reproducibles que cubran todos los roles y relaciones sensibles (Mesa.pedidos, Pedido.cliente, funciones de administración). Registrar intentos de acceso no autorizado y asegurar que el `extensions.code` refleje el permiso correspondiente.
 
 ## 31. Mensajes que revelan el esquema
 
