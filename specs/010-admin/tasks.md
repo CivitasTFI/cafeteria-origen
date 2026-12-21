@@ -1,6 +1,6 @@
 # Tareas 010 — Administración
 
-**Estado** — Aprobación de `spec.md` y `plan.md` confirmada por el responsable mediante PR de GitHub (2026-12-20). US1–US3 tienen commits GREEN registrados. US4 completó implementación y verificaciones T070; commit GREEN pendiente de registrar. La prueba PostgreSQL de batching de US2 pasó con la base de prueba local.
+**Estado** — Aprobación de `spec.md` y `plan.md` confirmada por el responsable mediante PR de GitHub (2026-12-20). US1–US4 completaron GREEN; US4 quedó en el commit `52d16e5`. La prueba PostgreSQL de batching de US2 pasó con la base de prueba local.
 
 **Entradas** — [spec.md](spec.md) y [plan.md](plan.md).
 
@@ -150,7 +150,7 @@
 - Verificaciones observadas: `npm run codegen` pasó; `npm run typecheck` pasó; tests focales admin 61/61; catálogo PostgreSQL 16/16; `cola-ui.test.ts` junto con admin HTTP 27/27; `npm run test:seguridad` pasó GraphQL 100/100 y REST 29/29; `npm run check:security` pasó 50/50; `node --check src/public/js/admin.js` pasó.
 - Se alineó `tests/graphql/catalogo.test.ts` con el SDL nullable de 001: para contexto anónimo los dos campos de precio de edición devuelven `null` con `UNAUTHENTICATED`; se conservó la verificación de que el resolver público consulta una vez. La suite completa posterior pasó.
 - La primera repetición de `npm run test:seguridad`, concurrente con typecheck, tuvo un timeout transitorio de 5 s en `perfil-efectivo.test.ts`; la repetición aislada pasó íntegra (GraphQL 100/100 y REST 29/29).
-- `npm run test:e2e` pasó 10/10. CA-13 se corrigió solicitando la página máxima permitida (50), para que ambos fixtures sean visibles aunque la base E2E tenga más de 20 productos; CA-14 volvió a usar `PedidosAdmin` para pedidos recientes y conserva `PedidosListosParaEntrega` como operación separada de cola 007. Se registrará el commit GREEN de US4.
+- `npm run test:e2e` pasó 10/10. CA-13 se corrigió solicitando la página máxima permitida (50), para que ambos fixtures sean visibles aunque la base E2E tenga más de 20 productos; CA-14 volvió a usar `PedidosAdmin` para pedidos recientes y conserva `PedidosListosParaEntrega` como operación separada de cola 007. Commit GREEN: `52d16e543e712201308620472fa9203b3ae845ef` (`feat: conserva funciones admin integradas (verde)`), con trailer `Co-authored-by: Codex <noreply@openai.com>`.
 - REFACTOR no aplica: transporte, estados de carga y renderizado usan helpers existentes y no apareció duplicación que justifique otra modificación.
 
 ## Fase 6 — Integración y cierre transversal
