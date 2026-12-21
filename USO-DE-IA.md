@@ -1,7 +1,5 @@
 # Uso de IA — Cafetería Origen
 
-**Estado** — APROBADO.
-
 Completar al menos cinco entradas con experiencias reales y referencias verificables. Las entradas 4 y 5 se reservan para fallas GraphQL 25–32. Revisar que las referencias puedan compartirse sin exponer credenciales ni datos privados.
 
 ## Entrada 1
