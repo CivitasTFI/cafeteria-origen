@@ -1,6 +1,6 @@
 # Tareas 010 — Administración
 
-**Estado** — Aprobación de `spec.md` y `plan.md` confirmada por el responsable mediante PR de GitHub (2026-12-20). US1 y US2 tienen GREEN registrado. La implementación y pruebas focales de US3 están listas, con su commit GREEN pendiente; US4 sigue pendiente. La prueba PostgreSQL de batching de US2 pasó con la base de prueba local.
+**Estado** — Aprobación de `spec.md` y `plan.md` confirmada por el responsable mediante PR de GitHub (2026-12-20). US1–US3 tienen commits GREEN registrados. US4 completó implementación y verificaciones T070; commit GREEN pendiente de registrar. La prueba PostgreSQL de batching de US2 pasó con la base de prueba local.
 
 **Entradas** — [spec.md](spec.md) y [plan.md](plan.md).
 
@@ -128,20 +128,30 @@
 
 ### GREEN — Implementación de US4
 
-- [ ] T061 [US4] Completar en `src/graphql/schema.graphql` únicamente las firmas y campos de productos/pedidos ya aprobados en 001 que falten para la paridad del panel; regenerar `src/graphql/generado/resolvers.ts` con Codegen y no redefinir permisos/transiciones.
-- [ ] T062 [US4] Completar la integración de resolvers de productos/pedidos en `src/graphql/resolvers/index.ts` y `src/graphql/resolvers/admin.ts` sólo donde corresponda al contrato 001; reutilizar servicios existentes y preservar la resolución de productos en pedidos históricos.
-- [ ] T063 [US4] Actualizar `src/public/js/graphql.js` para devolver al consumidor código/mensaje GraphQL y distinguir error GraphQL, HTTP y red; no redirigir ni modificar estado de pantalla desde el transporte común.
-- [ ] T064 [US4] Migrar en `src/public/js/admin.js` las consultas/mutaciones de productos y pedidos a `ProductosAdmin`, `TotalProductosAdmin`, `ProductoAdmin`, `CrearProductoAdmin`, `ActualizarProductoAdmin`, `DarDeBajaProductoAdmin`, `PedidosAdmin` y `CambiarEstadoPedidoAdmin`; incluir CSRF vigente en mutaciones.
-- [ ] T065 [US4] Ajustar `src/public/admin.html` y `src/public/js/admin.js` para estados diferenciados de carga, vacío y error; conservar filtros, paginación, selección y formularios no confirmados; descartar respuestas tardías de una sesión anterior y no mostrar datos obsoletos como actuales.
-- [ ] T066 [US4] Mantener el renderizado remoto con `textContent`/`createElement` en `src/public/js/admin.js`; no interpolar datos remotos mediante `innerHTML`.
-- [ ] T067 [US4] Retirar de `src/routes/admin.routes.ts` los handlers REST de usuarios/roles, cambio de contraseña ajena/personal sustituido y operaciones administrativas reemplazadas; conservar sólo `POST /api/admin/imagenes`. Desmontar rutas sustituidas en `src/app.ts` y no alterar `src/public/js/barra.js`, `src/public/barra.html` ni el flujo de `sitio`.
-- [ ] T068 [US4] Actualizar `package.json` para que `test:rest` deje de ejecutar `tests/reportes.test.ts` sólo después de migrar su cobertura; asegurar que las pruebas GraphQL/seguridad migradas se ejecuten desde `test:graphql` y `test:seguridad`, sin reducir el alcance de esas suites.
-- [ ] T069 [US4] Completar el flujo de reset/seed en `tests/e2e/servidor.ts`, `tests/e2e/schema.graphql` y `tests/e2e/constantes.ts`; no registrar mutaciones auxiliares E2E en `src/graphql/schema.graphql` ni en producción.
-- [ ] T070 [US4] Ejecutar los mismos tests T051–T059, `npm run test:seguridad`, `npm run check:security` y `npm run test:e2e`; registrar resultados y commit GREEN sólo cuando pasen.
+- [x] T061 [US4] Completar en `src/graphql/schema.graphql` únicamente las firmas y campos de productos/pedidos ya aprobados en 001 que faltaban para la paridad del panel; los importes de edición son nullable en `Producto` y sólo sus resolvers autorizan ADMIN. Codegen regeneró `src/graphql/generado/resolvers.ts`.
+- [x] T062 [US4] Integrar resolvers de productos y contraseña personal en `src/graphql/resolvers/index.ts` y `src/graphql/resolvers/admin.ts`, reutilizando `catalogo.service.ts`, validación Zod y loaders existentes; las relaciones históricas de pedido siguen delegadas a los resolvers compartidos de pedidos/productos.
+- [x] T063 [US4] Actualizar `src/public/js/graphql.js` para devolver código/mensaje GraphQL y distinguir GraphQL, HTTP y red; el transporte no cambia la pantalla ni redirige.
+- [x] T064 [US4] Migrar productos y pedidos en `src/public/js/admin.js` a operaciones nombradas con las variables y CSRF vigente. La cola conserva los nombres de contrato `PedidosListosParaEntrega` y `EntregarPedido` de 007 junto con la consulta de pedidos recientes de US4.
+- [x] T065 [US4] Ajustar `src/public/admin.html` y `src/public/js/admin.js` para estados de carga, vacío y error, paginación/formularios y descarte de respuestas tardías por versión de carga y sesión.
+- [x] T066 [US4] Mantener el renderizado remoto con `textContent`/`createElement`; `node --check` y `npm run check:security` pasaron y no se usa `innerHTML` para datos remotos.
+- [x] T067 [US4] Retirar handlers REST administrativos sustituidos. `src/routes/admin.routes.ts` conserva el middleware de acceso y sólo la ruta `POST /imagenes`; `src/app.ts` mantiene el montaje `/api/admin` necesario para esa subida. No se modificaron `barra.js` ni `barra.html`.
+- [x] T068 [US4] No requirió cambio de `package.json`: T033 ya retiró `tests/reportes.test.ts` de `test:rest` después de migrar su cobertura; `test:graphql` y `test:seguridad` mantienen sus suites completas.
+- [x] T069 [US4] Verificado el reset/seed E2E existente en `tests/e2e/servidor.ts`, `tests/e2e/schema.graphql` y `tests/e2e/constantes.ts`: limita el servidor a `origen_e2e_test`; no se agregaron mutaciones auxiliares a producción.
+- [x] T070 [US4] Ejecutar los mismos tests T051–T059, `npm run test:seguridad`, `npm run check:security` y `npm run test:e2e`. `npm test` pasó (GraphQL 327/327, REST 20/20); `test:seguridad` pasó (GraphQL 100/100, REST 29/29); `check:security` 50/50; typecheck y Codegen pasaron; Playwright 10/10.
 
 ### REFACTOR — US4 (si aplica)
 
-- [ ] T071 [US4] Si se detecta duplicación real en el cliente común o en los estados de pantalla, refactorizar `src/public/js/graphql.js` y/o `src/public/js/admin.js` sin cambiar contratos ni comportamiento; repetir T051–T059 y las regresiones de seguridad, y registrar commit REFACTOR. Si no se justifica, documentar que no aplica.
+- [x] T071 [US4] Revisar duplicación en el cliente común y estados de pantalla. No aplica refactor separado: las respuestas de red se clasifican en el cliente compartido y el panel usa helpers comunes de carga, feedback y renderizado; `cola-ui.test.ts` y los tests HTTP focales pasan.
+
+## Bitácora GREEN — US4
+
+- Se integraron CRUD/baja lógica de productos, consulta y entrega de pedidos, cambio personal de contraseña y las operaciones GraphQL del panel. Las mutaciones administrativas usan CSRF; las validaciones de productos usan Zod y los permisos quedan en los resolvers/servicios existentes.
+- Se conservaron los nombres de operación que exige 007 (`PedidosListosParaEntrega`, `EntregarPedido`) y se consulta en paralelo la vista de pedidos recientes de US4. Se retiraron rutas REST administrativas sustituidas y se conserva la subida `POST /api/admin/imagenes`.
+- Verificaciones observadas: `npm run codegen` pasó; `npm run typecheck` pasó; tests focales admin 61/61; catálogo PostgreSQL 16/16; `cola-ui.test.ts` junto con admin HTTP 27/27; `npm run test:seguridad` pasó GraphQL 100/100 y REST 29/29; `npm run check:security` pasó 50/50; `node --check src/public/js/admin.js` pasó.
+- Se alineó `tests/graphql/catalogo.test.ts` con el SDL nullable de 001: para contexto anónimo los dos campos de precio de edición devuelven `null` con `UNAUTHENTICATED`; se conservó la verificación de que el resolver público consulta una vez. La suite completa posterior pasó.
+- La primera repetición de `npm run test:seguridad`, concurrente con typecheck, tuvo un timeout transitorio de 5 s en `perfil-efectivo.test.ts`; la repetición aislada pasó íntegra (GraphQL 100/100 y REST 29/29).
+- `npm run test:e2e` pasó 10/10. CA-13 se corrigió solicitando la página máxima permitida (50), para que ambos fixtures sean visibles aunque la base E2E tenga más de 20 productos; CA-14 volvió a usar `PedidosAdmin` para pedidos recientes y conserva `PedidosListosParaEntrega` como operación separada de cola 007. Se registrará el commit GREEN de US4.
+- REFACTOR no aplica: transporte, estados de carga y renderizado usan helpers existentes y no apareció duplicación que justifique otra modificación.
 
 ## Fase 6 — Integración y cierre transversal
 

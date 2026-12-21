@@ -41,6 +41,22 @@ export const productosReporteOrigenSchema = esquemaPaginacionReporte.strict();
 
 export const hostConexionSchema = z.enum(['127.0.0.1', '::1']);
 
+export const productoAdminSchema = z.object({
+  nombre: z.string().trim().min(1).max(100),
+  tipo: z.enum(['EXPRESO', 'FILTRADO', 'PASTELERIA']),
+  variedad: z.enum(['Brasil', 'Colombia', 'Etiopía']).nullish().transform(valor => valor ?? null),
+  tamanio: z.enum(['Pocillo', 'Mediano', 'Taza grande']).nullish().transform(valor => valor ?? null),
+  gramosCafe: z.number().int().min(0).max(2_147_483_647).nullish().transform(valor => valor ?? null),
+  precioBase: z.number().int().min(0).max(2_147_483_647),
+  precioPorGramo: z.number().int().min(0).max(2_147_483_647),
+  descripcion: z.string().max(500).nullish().transform(valor => valor ?? ''),
+}).strict();
+
+export const idProductoAdminSchema = z.union([
+  z.string().regex(/^[0-9]+$/).transform(Number),
+  z.number(),
+]).pipe(z.number().int().min(1).max(2_147_483_647));
+
 export function presentarUsuario<T extends Pick<UsuarioPublico, 'id' | 'username' | 'nombre' | 'rol'>>(usuario: T): T {
   return { ...usuario, nombre: usuario.nombre?.trim() || usuario.username };
 }

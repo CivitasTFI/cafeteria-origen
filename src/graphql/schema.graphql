@@ -30,6 +30,10 @@ type Mutation {
   crearResena(texto: String!, puntaje: Int!): Resena!
   cambiarRol(usuarioId: ID!, rol: Rol!): Usuario!
   probarConexion(host: String!): Boolean!
+  crearProducto(input: ProductoInput!): Producto!
+  actualizarProducto(id: ID!, input: ProductoInput!): Producto!
+  darDeBajaProducto(id: ID!): Boolean!
+  cambiarContrasenaPropia(nueva: String!): Boolean!
 }
 
 type ResumenAdmin {
@@ -78,6 +82,19 @@ type Producto {
   gramosCafe: Int
   variedad: Variedad
   precio: Int!
+  precioBase: Int
+  precioPorGramo: Int
+  descripcion: String
+}
+
+input ProductoInput {
+  nombre: String!
+  tipo: TipoProducto!
+  variedad: String
+  tamanio: String
+  gramosCafe: Int
+  precioBase: Int!
+  precioPorGramo: Int!
   descripcion: String
 }
 

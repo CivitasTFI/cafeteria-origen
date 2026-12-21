@@ -151,7 +151,8 @@ export async function actualizar(id: Id, datos: DatosProductoEntrada): Promise<P
   const rows = await escribirProducto(
     `UPDATE productos
         SET nombre = $1, tipo = $2, variedad = $3, tamano = $4, gramos = $5,
-            precio_base = $6, precio_por_gramo = $7, descripcion = $8, activo = $9
+            precio_base = $6, precio_por_gramo = $7, descripcion = $8,
+            activo = COALESCE($9, activo)
       WHERE id = $10
       RETURNING *`,
     [
@@ -163,7 +164,7 @@ export async function actualizar(id: Id, datos: DatosProductoEntrada): Promise<P
       datos.precio_base ?? 0,
       datos.precio_por_gramo ?? 0,
       datos.descripcion || '',
-      datos.activo !== false,
+      datos.activo ?? null,
       id,
     ]
   );

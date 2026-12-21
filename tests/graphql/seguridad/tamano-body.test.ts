@@ -160,7 +160,7 @@ test('032 CA-2 · detecta el exceso al leer un cuerpo sin Content-Length', async
   expect(contar()).toEqual({ apollo: 0, contexto: 0, resolver: 0 });
 });
 
-test.each(['/api/admin/imagenes', '/api/admin/subir-archivo'])(
+test.each(['/api/admin/imagenes'])(
   '032 CA-3 · conserva el límite REST de imágenes en %s',
   async ruta => {
     const imagen = pngDePrueba(limiteImagen);

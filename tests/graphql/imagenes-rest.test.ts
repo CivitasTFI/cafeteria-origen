@@ -9,7 +9,6 @@ import { cuerpoDeImagen, pngDePrueba } from './imagen-prueba';
 import { montarAplicacion } from './servidor-prueba';
 
 const rutaFinal = '/api/admin/imagenes';
-const rutaHeredada = '/api/admin/subir-archivo';
 const limiteImagen = 512 * 1024;
 const sidAdmin = randomUUID();
 const sidCliente = randomUUID();
@@ -62,7 +61,7 @@ async function subirComoAdmin(ruta: string, cuerpo: ReturnType<typeof cuerpoDeIm
     .set('X-CSRF-Token', await tokenDeSesion(cookieAdmin)).send(cuerpo);
 }
 
-test.each([rutaFinal, rutaHeredada])(
+test.each([rutaFinal])(
   '002 CA-3 · guarda y sirve una imagen válida de 512 KiB desde %s',
   async ruta => {
     const imagen = pngDePrueba(limiteImagen);

@@ -90,7 +90,13 @@
         <div class="two-col">
           <div class="card">
             <h3>Catálogo</h3>
+            <p class="form-feedback" id="productos-feedback" role="status" aria-live="polite"></p>
             <div class="table-wrap"><table id="tabla-productos"></table></div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-ghost" id="productos-anterior">Anterior</button>
+              <span id="productos-pagina" class="muted small"></span>
+              <button type="button" class="btn btn-ghost" id="productos-siguiente">Siguiente</button>
+            </div>
           </div>
 
           <div class="card">

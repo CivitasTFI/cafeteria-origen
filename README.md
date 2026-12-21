@@ -198,9 +198,9 @@ cafeteria-origen/
 | PATCH | `/api/pedidos/:id/estado` | Cambiar estado |
 | GET | `/api/comentarios` · POST `/api/comentarios` | Reseñas |
 | POST | `/api/auth/login` · `/api/auth/logout` · GET `/api/auth/yo` | Sesión |
-| — | `/api/admin/*` | Funciones REST restantes del panel y subida de archivos |
+| ADMIN | `/api/admin/imagenes` | Subida validada de imágenes (REST) |
 
-Los reportes administrativos se consultan mediante `ResumenAdmin` y `ReportePorOrigenAdmin`; la prueba de conectividad usa `ProbarConexionAdmin`, todas en `POST /graphql`.
+Los usuarios, productos, pedidos, reportes, cambio personal de contraseña y prueba de conectividad del panel se consultan mediante operaciones GraphQL nombradas en `POST /graphql`. La subida validada de imágenes permanece en `POST /api/admin/imagenes`.
 
 ### Reglas de negocio
 

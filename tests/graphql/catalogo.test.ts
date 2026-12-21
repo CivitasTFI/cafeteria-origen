@@ -179,15 +179,16 @@ test.each([
   expect(query).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('WHERE id = $1'), [Number(id)]);
 });
 
-test('003 CA-5 · excluye los importes de edición del tipo público', async () => {
+test('003 CA-5 · importes de edición nullable: anónimo recibe null y UNAUTHENTICATED', async () => {
+  devolverFilas(espresso);
   const respuesta = await ejecutar('query CamposDeEdicion { productos { precioBase precioPorGramo } }');
 
-  expect(respuesta.data).toBeUndefined();
+  expect(respuesta.data).toEqual({ productos: [{ precioBase: null, precioPorGramo: null }] });
   expect(respuesta.errors).toMatchObject([
-    { extensions: { code: 'GRAPHQL_VALIDATION_FAILED' } },
-    { extensions: { code: 'GRAPHQL_VALIDATION_FAILED' } },
+    { path: ['productos', 0, 'precioBase'], extensions: { code: 'UNAUTHENTICATED' } },
+    { path: ['productos', 0, 'precioPorGramo'], extensions: { code: 'UNAUTHENTICATED' } },
   ]);
-  expect(query).not.toHaveBeenCalled();
+  expect(query).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('WHERE activo = true'), []);
 });
 
 test.each(['', '0', '-1', '1.0', ' 1', '1e2', 'texto', '2147483648'])(

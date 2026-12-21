@@ -270,8 +270,8 @@ const CONTROLES: Control[] = [
     detalle:
       'Convertir y validar los parámetros de ruta (Number / parseInt + Number.isInteger) antes de usarlos.',
     tipo: 'presente',
-    archivos: ['src/routes', 'src/validacion.ts'],
-    patron: /Number\.isInteger|parseInt|Number\s*\(/,
+    archivos: ['src/routes', 'src/graphql/validaciones/ids.ts'],
+    patron: /Number\.isInteger|parseInt|Number\s*\(|\.transform\(Number\)|\.int\(\)\.min\(1\)/,
     critico: true,
   },
   {
@@ -487,8 +487,8 @@ const CONTROLES: Control[] = [
     detalle:
       'La actualización de usuarios debe comprobar el rol de quien la pide antes de cambiar el campo "rol" (escalada de privilegios).',
     tipo: 'presente',
-    archivos: ['src/routes/admin.routes.ts'],
-    patron: /req\.usuario\.rol\s*===|req\.usuario\.rol\s*!==|ROLES_ADMIN|ADMIN_ROLES/i,
+    archivos: ['src/graphql/resolvers/admin.ts'],
+    patron: /cambiarRol\s*:[\s\S]{0,250}?exigirAdmin\(contexto\)/,
     critico: false,
   },
   {

@@ -19,8 +19,36 @@
       body: JSON.stringify({ query: operacion.query, operationName: operacion.operationName, variables: variables }),
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
-        return { ok: res.ok, status: res.status, body: data };
+        var errores = data && Array.isArray(data.errors) ? data.errors : [];
+        if (errores.length) {
+          return {
+            ok: false,
+            status: res.status,
+            body: data,
+            error: {
+              tipo: 'graphql',
+              code: errores[0].extensions ? errores[0].extensions.code : null,
+              message: errores[0].message || 'No se pudo completar la operación.',
+            },
+          };
+        }
+        if (!res.ok) {
+          return {
+            ok: false,
+            status: res.status,
+            body: data,
+            error: { tipo: 'http', code: null, message: 'No se pudo completar la operación.' },
+          };
+        }
+        return { ok: true, status: res.status, body: data, error: null };
       });
+    }).catch(function () {
+      return {
+        ok: false,
+        status: 0,
+        body: {},
+        error: { tipo: 'red', code: null, message: 'No se pudo conectar con el servidor.' },
+      };
     });
   }
 
