@@ -9,6 +9,7 @@ import { revocarCsrfSesion } from '../../src/middleware/csrf';
 import { revocarSesionesUsuario, sesiones } from '../../src/middleware/sesion';
 import type { UsuarioSesion } from '../../src/tipos';
 import { montarAplicacion } from './servidor-prueba';
+import { intentosLogin } from '../../src/graphql/seguridad/intentos-login';
 
 const origen = `http://127.0.0.1:${config.port}`;
 const usuarioSesion: UsuarioSesion = {
@@ -22,6 +23,7 @@ let aplicacion: Awaited<ReturnType<typeof montarAplicacion>>;
 let autenticar: MockInstance<typeof usuarios.autenticar>;
 
 beforeEach(async () => {
+  intentosLogin.limpiar();
   aplicacion = await montarAplicacion();
   autenticar = vi.spyOn(usuarios, 'autenticar').mockImplementation(async (_username, password, emitirSesion) => {
     if (password !== 'Clave_segura_123!') return null;
@@ -31,6 +33,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  intentosLogin.limpiar();
   vi.restoreAllMocks();
   for (const [sid, sesion] of sesiones) {
     if (sesion.usuario.id === usuarioSesion.id) {
@@ -113,6 +116,29 @@ describe('009 · sesión GraphQL', () => {
     expect(claveIncorrecta.headers['set-cookie'] ?? []).toEqual([]);
   });
 
+  test('CA-9: login correcto libera reserva y no consume cupo', async () => {
+    for (let i = 0; i < 10; i += 1) {
+      const respuesta = await iniciarSesion();
+      expect(respuesta.status).toBe(200);
+      expect(respuesta.body.errors).toBeUndefined();
+    }
+    expect(autenticar).toHaveBeenCalledTimes(10);
+  });
+
+  test('CA-13: payload SQL malicioso se trata como dato y no crea sesión', async () => {
+    autenticar.mockResolvedValue(null);
+    const payload = "' OR 1=1; --";
+    const respuesta = await graphql().send({
+      query: 'mutation Login($usuario: String!, $contrasena: String!) { login(usuario: $usuario, contrasena: $contrasena) { id } }',
+      operationName: 'Login',
+      variables: { usuario: payload, contrasena: 'Clave_segura_123!' },
+    });
+    expect(respuesta.body.errors?.[0]?.extensions?.code).toBe('UNAUTHENTICATED');
+    expect(autenticar).toHaveBeenCalledOnce();
+    expect(autenticar.mock.calls[0]?.[0]).toBe(payload);
+    expect(respuesta.headers['set-cookie'] ?? []).toEqual([]);
+  });
+
   test('CA-3 · credenciales vacías se rechazan antes de autenticar', async () => {
     const respuesta = await graphql().send({
       query: 'mutation IniciarSesion { login(usuario: " ", contrasena: "") { id } }',
@@ -140,20 +166,23 @@ describe('009 · sesión GraphQL', () => {
   });
 
   test('CA-5 · login no se combina con otros campos raíz ni se duplica por alias', async () => {
-    const conOtroCampo = await graphql().send({
+    const agente = request.agent(aplicacion.http);
+    const csrf = await agente.get('/api/csrf-token').set('Origin', origen);
+    const conOtroCampo = await agente.post('/graphql').set('Origin', origen)
+      .set('Content-Type', 'application/json').set('X-CSRF-Token', csrf.body.token).send({
       query: 'mutation LoginYLogout { login(usuario: "graphql_admin", contrasena: "Clave_segura_123!") { id } logout }',
       operationName: 'LoginYLogout',
     });
-    expect(conOtroCampo.status).toBe(403);
-    expect(conOtroCampo.body.errors[0].extensions.code).toBe('FORBIDDEN');
+    expect(conOtroCampo.status).toBe(400);
+    expect(conOtroCampo.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
     expect(autenticar).not.toHaveBeenCalled();
 
     const duplicado = await graphql().send({
       query: 'mutation LoginDuplicado { primero: login(usuario: "graphql_admin", contrasena: "Clave_segura_123!") { id } segundo: login(usuario: "graphql_admin", contrasena: "Clave_segura_123!") { id } }',
       operationName: 'LoginDuplicado',
     });
-    expect(duplicado.status).toBe(403);
-    expect(duplicado.body.errors[0].extensions.code).toBe('FORBIDDEN');
+    expect(duplicado.status).toBe(400);
+    expect(duplicado.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
     expect(autenticar).not.toHaveBeenCalled();
   });
 

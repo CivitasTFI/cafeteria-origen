@@ -15,12 +15,15 @@ import {
  * El esquema de costo debe ser `buildSchema(typeDefs)` del mismo proceso, no `requestContext.schema`
  * (Vitest puede cargar dos instancias de `graphql` y romper `isListType` sobre tipos de Apollo).
  */
-export function crearControlarPresupuestosOperacion(esquemaCosto: GraphQLSchema): ApolloServerPlugin {
+export function crearControlarPresupuestosOperacion(
+  esquemaCosto: GraphQLSchema,
+  contarAlias = contarAliasOperacion,
+): ApolloServerPlugin {
   return {
     async requestDidStart() {
       return {
         async didResolveOperation({ document, operation }) {
-          if (operation && contarAliasOperacion(document, operation) > 5) {
+          if (operation && contarAlias(document, operation) > 5) {
             throw new ErrorPublicoGraphQL('TOO_MANY_REQUESTS', 'La operación supera la cantidad de alias permitida.', 200);
           }
           if (profundidadMaximaDocumento(document) > PROFUNDIDAD_MAXIMA) {

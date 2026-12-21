@@ -272,8 +272,17 @@
     boton.disabled = true;
 
     consultarGraphQL(OPERACION_LOGIN, credenciales).then(function (resp) {
-      if (!resp.ok) {
-        feedback(caja, 'No pudimos iniciar sesión: ' + (resp.data.error || 'error desconocido'), false);
+      var error = resp.data && resp.data.errors && resp.data.errors[0];
+      if (!resp.ok || error || !resp.data || !resp.data.login) {
+        var codigo = error && error.extensions && error.extensions.code;
+        var mensaje = codigo === 'TOO_MANY_REQUESTS'
+          ? 'Demasiados intentos. Esperá unos minutos y volvé a probar.'
+          : codigo === 'BAD_USER_INPUT'
+            ? 'Revisá los datos ingresados e intentá nuevamente.'
+            : codigo === 'FORBIDDEN'
+              ? 'No tenés permiso para iniciar sesión aquí.'
+              : 'No pudimos iniciar sesión. Revisá tus datos e intentá nuevamente.';
+        feedback(caja, mensaje, false);
         return;
       }
       csrfToken = null;

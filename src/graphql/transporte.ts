@@ -1,12 +1,13 @@
 import type { ApolloServer } from '@apollo/server';
 import { expressMiddleware } from '@apollo/server/express4';
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
-import { rateLimit } from 'express-rate-limit';
 import { getOperationAST, Kind, parse, type DocumentNode, type OperationDefinitionNode, type SelectionSetNode } from 'graphql';
 
 import { errorOrigenCruzado } from '../middleware/csrf';
+import { tokenCsrfValido } from '../middleware/csrf';
 import { crearContexto, type ContextoGraphQL } from './contexto';
 import { mensajeErrorInterno, responderErrorGraphQL } from './errores';
+import { intentosLogin } from './seguridad/intentos-login';
 
 const validarMetodo: RequestHandler = (req, res, next) => {
   if (req.method !== 'POST') {
@@ -81,19 +82,6 @@ function camposRaizOperacionLogin(cuerpo: unknown): { cantidad: number; cantidad
 }
 
 function crearRechazoBatchingYControlLogin(): RequestHandler {
-  const limitarIntentos = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 9,
-    standardHeaders: true,
-    legacyHeaders: false,
-    handler: (_req, res) => responderErrorGraphQL(
-      res,
-      429,
-      'TOO_MANY_REQUESTS',
-      'Demasiados intentos de inicio de sesión. Intentá nuevamente más tarde.',
-    ),
-  });
-
   return (req, res, next) => {
     if (Array.isArray(req.body)) {
       responderErrorGraphQL(res, 400, 'BAD_USER_INPUT', 'Enviá una sola operación GraphQL por petición');
@@ -106,10 +94,26 @@ function crearRechazoBatchingYControlLogin(): RequestHandler {
       return;
     }
     if (campos.cantidadLogin !== 1 || campos.cantidad !== 1) {
-      responderErrorGraphQL(res, 403, 'FORBIDDEN', 'La operación login debe ejecutarse sin otros campos raíz.');
+      const soloLoginDuplicado = campos.cantidadLogin > 1 && campos.cantidad === campos.cantidadLogin;
+      if (!soloLoginDuplicado && !tokenCsrfValido(req, req.get('X-CSRF-Token'))) {
+        next();
+        return;
+      }
+      responderErrorGraphQL(res, 400, 'BAD_USER_INPUT', 'La operación login debe ejecutarse sin otros campos raíz.');
       return;
     }
-    limitarIntentos(req, res, next);
+    const ip = req.ip ?? 'desconocida';
+    const id = intentosLogin.reservar(ip);
+    if (!id) {
+      responderErrorGraphQL(res, 429, 'TOO_MANY_REQUESTS', 'Demasiados intentos de inicio de sesión. Intentá nuevamente más tarde.');
+      return;
+    }
+    res.locals.intentoLogin = { ip, id };
+    res.once('finish', () => {
+      const intento = res.locals.intentoLogin;
+      if (intento) intentosLogin.cancelar(intento.ip, intento.id);
+    });
+    next();
   };
 }
 
@@ -153,7 +157,14 @@ export function crearRouterGraphQL(servidor: ApolloServer<ContextoGraphQL>) {
     validarContenido,
     parsearJson,
     rechazarBatching,
-    expressMiddleware(servidor, { context: async entrada => crearContexto(entrada) }),
+    expressMiddleware(servidor, { context: async entrada => {
+      const contexto = crearContexto(entrada);
+      const intento: unknown = entrada.res.locals.intentoLogin;
+      if (intento && typeof intento === 'object' && 'ip' in intento && 'id' in intento) {
+        contexto.intentoLogin = { ip: String(intento.ip), id: String(intento.id), limitador: intentosLogin };
+      }
+      return contexto;
+    } }),
   );
   router.use(manejarErrorHttp);
   return router;

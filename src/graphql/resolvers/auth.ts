@@ -24,18 +24,31 @@ export const resolversAuth = {
     yo: (_padre, _args, { usuario }) => usuario,
   },
   Mutation: {
-    login: async (_padre, args, { req, res }) => {
-      const { usuario, contrasena } = validarEntrada(
-        esquemaLogin,
-        args,
-        'El usuario o la contraseña no tienen un formato válido.',
-      );
+    login: async (_padre, args, { req, res, intentoLogin }) => {
+      let credenciales: z.infer<typeof esquemaLogin>;
+      try {
+        credenciales = validarEntrada(
+          esquemaLogin,
+          args,
+          'El usuario o la contraseña no tienen un formato válido.',
+        );
+      } catch (error: unknown) {
+        if (intentoLogin && error instanceof ErrorPublicoGraphQL && error.codigo === 'BAD_USER_INPUT') {
+          intentoLogin.limitador.confirmarFallo(intentoLogin.ip, intentoLogin.id);
+        }
+        throw error;
+      }
+      const { usuario, contrasena } = credenciales;
       const sidAnterior = leerCookies(req).sid;
 
       const autenticado = await usuarios.autenticar(usuario, contrasena, usuarioSesion => {
         if (sidAnterior) revocarCsrfSesion(sidAnterior);
         crearSesion(req, res, usuarioSesion);
       });
+      if (intentoLogin) {
+        if (autenticado) intentoLogin.limitador.liberar(intentoLogin.ip, intentoLogin.id);
+        else intentoLogin.limitador.confirmarFallo(intentoLogin.ip, intentoLogin.id);
+      }
       if (!autenticado) {
         throw new ErrorPublicoGraphQL('UNAUTHENTICATED', 'Usuario o contraseña incorrectos.');
       }

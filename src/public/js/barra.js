@@ -37,6 +37,10 @@
     operationName: 'TokenE2E',
     query: 'query TokenE2E { csrfToken }',
   };
+  var OPERACION_INICIAR_SESION = {
+    operationName: 'IniciarSesionBarra',
+    query: 'mutation IniciarSesionBarra($usuario: String!, $contrasena: String!) { login(usuario: $usuario, contrasena: $contrasena) { id usuario nombre rol } }',
+  };
 
   var refreshTimer = null;
   var ultimaCola = { pendientes: [], enPreparacion: [] };
@@ -283,20 +287,24 @@
     caja.className = 'form-feedback';
     caja.textContent = 'Iniciando sesión…';
 
-    fetch('/api/auth/login', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: $('#login-usuario').value, password: $('#login-password').value }),
-    }).then(function (res) { return res.json().catch(function () { return {}; }); })
-      .then(function (resp) {
-        if (!resp.ok || !resp.data || !resp.data.usuario) {
+    obtenerCsrf().then(function (token) {
+      return window.GraphQLClient.consultar(OPERACION_INICIAR_SESION, {
+        usuario: $('#login-usuario').value,
+        contrasena: $('#login-password').value,
+      }, { csrfToken: token });
+    }).then(function (resp) {
+        var error = resp.body && resp.body.errors && resp.body.errors[0];
+        var usuario = resp.body && resp.body.data && resp.body.data.login;
+        if (!resp.ok || error || !usuario) {
           caja.className = 'form-feedback is-error';
-          caja.textContent = 'No pudimos iniciar sesión: ' + (resp.data?.error || 'error desconocido');
+          caja.textContent = error && error.extensions && error.extensions.code === 'TOO_MANY_REQUESTS'
+            ? 'Demasiados intentos. Esperá unos minutos y volvé a probar.'
+            : 'No pudimos iniciar sesión. Revisá tus datos e intentá nuevamente.';
+          $('#login-password').value = '';
           boton.disabled = false;
           return;
         }
-        window.barraUsuario = resp.data.usuario;
+        window.barraUsuario = { id: usuario.id, username: usuario.usuario, nombre: usuario.nombre, rol: String(usuario.rol).toLowerCase() };
         if (window.barraUsuario.rol !== 'barista' && window.barraUsuario.rol !== 'admin') {
           caja.className = 'form-feedback is-error';
           caja.textContent = 'Solo personal de barra puede acceder.';
@@ -308,7 +316,8 @@
         mostrarCola();
       }).catch(function () {
         caja.className = 'form-feedback is-error';
-        caja.textContent = 'Error de conexión al iniciar sesión.';
+        caja.textContent = 'No pudimos iniciar sesión. Intentá nuevamente.';
+        $('#login-password').value = '';
         boton.disabled = false;
       });
   }
