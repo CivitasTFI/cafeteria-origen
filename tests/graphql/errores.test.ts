@@ -7,6 +7,7 @@ import { crearServidorGraphQL } from '../../src/graphql';
 import type { ContextoGraphQL } from '../../src/graphql/contexto';
 import { validarEntrada } from '../../src/graphql/errores';
 import { montarAplicacion } from './servidor-prueba';
+import config from '../../src/config';
 
 const esquemaCantidad = z.number().int().min(1).max(20);
 const mensajeCantidad = 'La cantidad debe estar entre 1 y 20.';
@@ -129,4 +130,39 @@ test('CA-16: error interno administrativo enmascarado sin SQL, rutas ni trazas',
   } finally {
     await aplicacion.cerrar();
   }
+});
+
+test('CA-14: enmascara una excepción inesperada de autenticación', async () => {
+  const secreto = 'contraseña privada ip=198.51.100.7';
+  const aplicacion = await montarAplicacion({
+    typeDefs: 'type Query { csrfToken: String! } type Mutation { login(usuario: String!, contrasena: String!): Boolean! }',
+    modulos: [{ Mutation: { login: () => { throw new Error(secreto); } } }],
+  });
+  try {
+    const respuesta = await request(aplicacion.http).post('/graphql')
+      .set('Origin', `http://127.0.0.1:${config.port}`)
+      .set('Content-Type', 'application/json')
+      .send({ query: 'mutation Login { login(usuario:"persona", contrasena:"Clave_segura_123!") }' });
+    expect(respuesta.status).toBe(200);
+    expect(respuesta.body.errors).toMatchObject([{ message: 'Error interno.', extensions: { code: 'INTERNAL_SERVER_ERROR' } }]);
+    expect(respuesta.text).not.toContain(secreto);
+  } finally { await aplicacion.cerrar(); }
+});
+
+test('CA-14: enmascara una excepción inesperada del control de alias', async () => {
+  const secreto = 'detalle interno del contador de alias';
+  const aplicacion = await montarAplicacion({
+    typeDefs: 'type Query { csrfToken: String!, estado: String! }',
+    modulos: [{ Query: { estado: () => 'ok' } }],
+    contarAlias: () => { throw new Error(secreto); },
+  });
+  try {
+    const respuesta = await request(aplicacion.http).post('/graphql')
+      .set('Origin', `http://127.0.0.1:${config.port}`)
+      .set('Content-Type', 'application/json')
+      .send({ query: '{ estado }' });
+    expect(respuesta.status).toBe(500);
+    expect(respuesta.body.errors).toMatchObject([{ message: 'Error interno.', extensions: { code: 'INTERNAL_SERVER_ERROR' } }]);
+    expect(respuesta.text).not.toContain(secreto);
+  } finally { await aplicacion.cerrar(); }
 });

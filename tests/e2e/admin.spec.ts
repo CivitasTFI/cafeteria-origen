@@ -87,7 +87,7 @@ test('CA-16: interpreta errors.extensions.code con HTTP 200, diferencia error de
   await page.goto('/admin.html');
   await page.getByLabel('Usuario').fill('usuario-con-error');
   for (const [tipo, mensaje] of [
-    ['graphql', 'Entrada inválida'],
+    ['graphql', 'No pudimos iniciar sesión. Revisá tus datos e intentá nuevamente.'],
     ['http', 'No se pudo completar la operación.'],
     ['red', 'No se pudo conectar con el servidor.'],
   ] as const) {

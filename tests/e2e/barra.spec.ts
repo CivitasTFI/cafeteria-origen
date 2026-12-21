@@ -77,3 +77,32 @@ test('barista prepara un pedido sembrado hasta LISTO', async ({ page, request })
     return estado.pedido.estado;
   }).toBe('LISTO');
 });
+
+test('barra autentica directamente con GraphQL desde un contexto limpio', async ({ browser, baseURL, request }) => {
+  await ejecutarMutacionE2E<{ resetearE2E: boolean }>(request, 'mutation ResetearE2E { resetearE2E }', 'ResetearE2E');
+  await ejecutarMutacionE2E<{ sembrarPedidoBarraE2E: string }>(request, 'mutation SembrarPedidoBarraE2E { sembrarPedidoBarraE2E }', 'SembrarPedidoBarraE2E');
+  const contexto = await browser.newContext({ baseURL });
+  const page = await contexto.newPage();
+  try {
+    await page.goto('/barra.html');
+    await page.getByLabel('Usuario').fill(usuarioBaristaE2E.username);
+    await page.locator('#login-password').fill(usuarioBaristaE2E.password);
+    await page.getByRole('button', { name: 'Entrar' }).click();
+    await expect(page.getByRole('heading', { name: /cola de la barra/i })).toBeVisible();
+    await expect(page.getByText(productoBarraE2E)).toBeVisible();
+  } finally {
+    await contexto.close();
+  }
+});
+
+test('barra conserva el formulario tras login fallido sin abrir la cola', async ({ page }) => {
+  await page.goto('/barra.html');
+  await page.getByLabel('Usuario').fill('usuario-invalido');
+  await page.locator('#login-password').fill('Clave_incorrecta_123!');
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.locator('#vista-login')).toBeVisible();
+  await expect(page.locator('#login-usuario')).toHaveValue('usuario-invalido');
+  await expect(page.locator('#login-password')).toHaveValue('');
+  await expect(page.getByRole('heading', { name: /cola de la barra/i })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Entrar' })).toBeEnabled();
+});

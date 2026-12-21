@@ -11,12 +11,14 @@ import { formatearError } from './errores';
 import { componerResolvers, resolversBase, type ModuloResolvers } from './resolvers';
 import { reglasValidacionSeguridad } from './seguridad/reglas';
 import { crearControlarPresupuestosOperacion } from './seguridad/presupuestos';
+import type { contarAliasOperacion } from './seguridad/alias';
 import { crearRouterGraphQL } from './transporte';
 
 export interface OpcionesGraphQL {
   typeDefs?: string;
   modulos?: readonly ModuloResolvers[];
   nodeEnv?: string;
+  contarAlias?: typeof contarAliasOperacion;
 }
 
 export async function crearServidorGraphQL(opciones: OpcionesGraphQL = {}) {
@@ -38,7 +40,7 @@ export async function crearServidorGraphQL(opciones: OpcionesGraphQL = {}) {
     formatError: (formateado, error) => formatearError(formateado, error, nodeEnv),
     plugins: [
       controlarCsrf,
-      crearControlarPresupuestosOperacion(esquemaValidacion),
+      crearControlarPresupuestosOperacion(esquemaValidacion, opciones.contarAlias),
       ApolloServerPluginLandingPageDisabled(),
     ],
   });
