@@ -11,9 +11,9 @@ El bloque de Homero (F1–F3, V25, V29, V31 y V32) está aprobado, implementado 
 ### API y funcionalidades
 
 - [x] Montar Apollo Server 4 sobre Express con GraphQL 16 y versiones fijadas.
-- [ ] Verificar SDL como fuente de verdad, Codegen, TypeScript estricto sin `any`, resolvers delgados, servicios, contexto de sesión, DataLoader y Zod.
-- [ ] Verificar errores de dominio con `extensions.code`, mensajes públicos en castellano y enmascarado de errores internos.
-- [ ] Verificar el corte final de las operaciones de negocio a `POST /graphql`.
+- [x] Verificar SDL como fuente de verdad, Codegen, TypeScript estricto sin `any`, resolvers delgados, servicios, contexto de sesión, DataLoader y Zod.
+- [x] Verificar errores de dominio con `extensions.code`, mensajes públicos en castellano y enmascarado de errores internos.
+- [x] Verificar el corte final de las operaciones de negocio a `POST /graphql`.
 
 - [x] **F1** · Alcance de transporte de 002. GraphQL por POST, rechazo de GET y conservación del healthcheck y la subida REST. [Spec 002](../specs/002-endpoint/spec.md) · [Revalidación de CA-6](../specs/002-endpoint/tasks.md#auditoría-integral-del-tp-final)
   - [x] Verificar transporte, subida, sesión y CSRF, build, composición y errores de 002. [Evidencia de CA-1 y CA-3 a CA-7](../specs/002-endpoint/tasks.md#evidencia-de-ejecución).
@@ -31,7 +31,7 @@ El bloque de Homero (F1–F3, V25, V29, V31 y V32) está aprobado, implementado 
 ### Seguridad
 
 - [x] Confirmar la línea de base del TP4 con `npm test`, `npm run test:seguridad` y `npm run check:security` antes de implementar. [Ejecución aislada](../specs/002-endpoint/tasks.md#evidencia-de-ejecución).
-- [ ] Preservar las 24 correcciones del TP4, con batería migrada y checker en verde.
+- [x] Preservar las 24 correcciones del TP4, con batería migrada y checker en verde.
 - [ ] Para cada falla nueva, revisar la observación en localhost, la corrección, el test y la reflexión en [SEGURIDAD-GRAPHQL.md](../SEGURIDAD-GRAPHQL.md).
 
 - [x] **V25** · [Introspección abierta en producción](../specs/025-introspeccion/spec.md) · [Evidencia TDD](../specs/025-introspeccion/tasks.md#evidencia-de-ejecución).
@@ -54,8 +54,8 @@ El bloque de Homero (F1–F3, V25, V29, V31 y V32) está aprobado, implementado 
 - [ ] Unitarios con Vitest para Zod, transiciones, roles y formateo de errores.
 - [ ] Tests de resolvers con `executeOperation` para éxito, códigos de error y autorización de anónimo, cliente, barista y admin.
 - [ ] Integración HTTP con Supertest para sesión, CSRF, tamaño y batching. Medir el SQL del caso N+1.
-- [ ] `npm test` en verde sin Docker, conectado a PostgreSQL local dedicado a pruebas y con datos aislados. [Instrucciones](../README.md#reproducir-las-pruebas-con-postgresql-local)
-- [ ] `npm run test:seguridad` y `npm run check:security` en verde con cobertura del TP4 y las fallas 25–32.
+- [x] `npm test` en verde sin Docker, conectado a PostgreSQL local dedicado a pruebas y con datos aislados. [Instrucciones](../README.md#reproducir-las-pruebas-con-postgresql-local)
+- [x] `npm run test:seguridad` y `npm run check:security` en verde con cobertura del TP4 y las fallas 25–32.
 - [ ] Dos E2E en verde mediante `npm run test:e2e`, con API real y reset y seed antes de cada test. Un recorrido envía un pedido y otro lo lleva a `LISTO` desde la barra.
 - [ ] Verificar que `resetear` y `sembrar` formen parte sólo del esquema de test.
 - [ ] Revisar la migración de las regresiones útiles del TP4 y justificar en la PR cualquier eliminación.
