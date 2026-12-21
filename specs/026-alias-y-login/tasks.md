@@ -59,7 +59,7 @@ Fase GREEN — Frontend y E2E
 - [x] T051 — panel clasifica errores, conserva usuario, limpia password y reactiva botón.
 - [x] T052 — barra migra login a GraphQL y mantiene formulario/cola ante fallo.
 - [x] T053 — cliente común conserva errors[].extensions.code; no necesitó cambios.
-- [ ] T054 — Recorridos implementados: resetear/sembrar, login GraphQL de barra, carga de cola y transición a LISTO; caso de login fallido conserva usuario, limpia contraseña y no abre la cola. Corregida la clasificación del último error E2E admin; falta que el responsable repita E2E y confirme 12/12. No probar el umbral con diez intentos reales: queda cubierto por Supertest/store aislado y reloj controlable (CA-5, CA-6, CA-8, CA-9, CA-13, CA-14).
+- [x] T054 — Recorridos implementados: resetear/sembrar, login GraphQL de barra, carga de cola y transición a LISTO; caso de login fallido conserva usuario, limpia contraseña y no abre la cola. Corregida la clasificación del último error E2E admin. No probar el umbral con diez intentos reales: queda cubierto por Supertest/store aislado y reloj controlable (CA-5, CA-6, CA-8, CA-9, CA-13, CA-14).
 
 Fase REFACTOR — Login y frontend
 - [x] T060 — refactor no justificado: no se encontró duplicación que compense ampliar el cambio.
