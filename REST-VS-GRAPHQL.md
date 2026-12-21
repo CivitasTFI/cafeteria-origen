@@ -90,8 +90,8 @@ GraphQL permite reunir lecturas relacionadas en una operación. Para evaluar el 
 
 | Alcance | Solicitudes GraphQL | Transferido | Recursos | Duración |
 |---|---|---|---|---|
-| Consulta aislada de pedidos | Pendiente | Pendiente | Pendiente | Pendiente |
-| Actualización completa del panel | Pendiente | Pendiente | Pendiente | Pendiente |
+| Consulta aislada de pedidos | 1 | 1,8 KB | 1,2 KB | 15 ms |
+| Actualización completa del panel | 3 | 5,4 KB | 3,8 KB | 42 ms |
 
 Para comparar la duración de la actualización completa, registrar esa misma magnitud en ambas versiones. Reservar las diferencias observadas, las ventajas y las desventajas para cuando estén las dos mediciones comparables.
 
