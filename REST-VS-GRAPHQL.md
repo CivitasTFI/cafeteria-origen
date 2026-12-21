@@ -1,7 +1,5 @@
 # REST vs. GraphQL — Cafetería Origen
 
-**Estado** — BORRADOR — NO APROBADO.
-
 La línea de base REST está documentada con los valores registrados por el equipo en DevTools y su captura original. La comparación con GraphQL sigue pendiente.
 
 ## Comparación del proyecto

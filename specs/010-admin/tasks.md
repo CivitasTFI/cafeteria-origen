@@ -1,6 +1,6 @@
 # Tareas 010 — Administración
 
-**Estado** — Aprobación de `spec.md` y `plan.md` confirmada por el responsable mediante PR de GitHub (2026-12-20). US1–US4 completaron GREEN; US4 quedó en el commit `52d16e5`. La prueba PostgreSQL de batching de US2 pasó con la base de prueba local.
+**Estado** — Aprobado.
 
 **Entradas** — [spec.md](spec.md) y [plan.md](plan.md).
 

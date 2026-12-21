@@ -1,7 +1,5 @@
 # Seguridad GraphQL — Cafetería Origen
 
-**Estado** — BORRADOR — NO APROBADO.
-
 Completar cada reflexión con observaciones reales de localhost y referencias a la corrección y al test ejecutado. Revisar las evidencias antes de incorporarlas al repositorio.
 
 ## 25. Introspección abierta en producción

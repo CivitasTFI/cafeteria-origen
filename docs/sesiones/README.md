@@ -1,7 +1,5 @@
 # Sesiones de agentes
 
-**Estado** — BORRADOR — NO APROBADO.
-
 Exportar al menos tres sesiones reales. Guardar el archivo que exporte el agente o un enlace de sesión compartida cuando la consigna admita ese formato.
 
 | Sesión | Qué debe poder verificar quien la revise |

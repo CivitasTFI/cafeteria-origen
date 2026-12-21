@@ -1,6 +1,6 @@
 # Especificación 010 — Administración
 
-**Estado** — BORRADOR — NO APROBADO.
+**Estado** — APROBADO.
 
 **Feature** — Administración de usuarios, roles, reportes y conectividad.
 

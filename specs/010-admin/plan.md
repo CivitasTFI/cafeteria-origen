@@ -3,7 +3,7 @@
 **Branch**: `010-admin`  
 **Fecha**: 2026-12-20  
 **Spec**: [spec.md](spec.md)  
-**Estado**: BORRADOR — NO APROBADO.  
+**Estado**: APROBADO.  
 **Responsable propuesto**: Nicolás.
 
 ## Resumen
