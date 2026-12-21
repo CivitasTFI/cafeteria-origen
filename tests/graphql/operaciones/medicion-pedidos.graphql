@@ -1,0 +1,12 @@
+query MedicionLecturasPedidos($mesaId: Int!, $limit: Int!) {
+  pedidos(mesaId: $mesaId, limit: $limit) {
+    id
+    total
+    mesa { id numero }
+    items {
+      cantidad
+      subtotal
+      producto { id nombre precio }
+    }
+  }
+}

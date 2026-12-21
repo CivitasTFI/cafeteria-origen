@@ -120,6 +120,23 @@ export async function listar(): Promise<UsuarioPublico[]> {
   return rows;
 }
 
+/** Lista usuarios públicos en una página ordenada de forma estable por ID. */
+export async function listarPublicos(limit = 20, offset = 0): Promise<UsuarioPublico[]> {
+  const { rows } = await db.query<UsuarioPublico>(
+    `SELECT id, username, rol, nombre, creado_en
+       FROM usuarios
+      ORDER BY id ASC
+      LIMIT $1 OFFSET $2`,
+    [limit, offset],
+  );
+  return rows;
+}
+
+/** Cambia el rol de una cuenta y revoca sus sesiones sólo si el rol cambia. */
+export async function cambiarRol(id: number, rol: Usuario['rol']): Promise<UsuarioPublico | null> {
+  return actualizar(id, { rol });
+}
+
 /**
  * Actualiza los datos de un usuario.
  *

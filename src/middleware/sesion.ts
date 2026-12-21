@@ -44,13 +44,13 @@ const opcionesCookie = {
 };
 
 /** Elimina la cookie utilizando los mismos atributos de creación. */
-export function limpiarCookieSesion(res: Response): void {
+export function limpiarCookieSesion(res: Pick<Response, 'clearCookie'>): void {
   res.clearCookie('sid', opcionesCookieBase);
 }
 
 /** Lee las cookies de la petición (parser mínimo, sin dependencias). */
-export function leerCookies(req: Request): Record<string, string> {
-  const cookies: Record<string, string> = {};
+export function leerCookies(req: Pick<Request, 'headers'>): Record<string, string> {
+  const cookies: Record<string, string> = Object.create(null);
   const header = req.headers.cookie;
   if (!header) return cookies;
   for (const parte of header.split(';')) {
@@ -58,13 +58,23 @@ export function leerCookies(req: Request): Record<string, string> {
     if (separador < 0) continue;
     const nombre = parte.slice(0, separador).trim();
     const valor = parte.slice(separador + 1).trim();
-    if (nombre) cookies[nombre] = decodeURIComponent(valor);
+    if (!nombre) continue;
+    try {
+      cookies[nombre] = decodeURIComponent(valor);
+    } catch {
+      // Una repetición ilegible del mismo nombre también invalida su valor anterior.
+      delete cookies[nombre];
+    }
   }
   return cookies;
 }
 
 /** Crea una sesión nueva para el usuario y setea la cookie. */
-export function crearSesion(req: Request, res: Response, usuario: UsuarioSesion): string {
+export function crearSesion(
+  req: Pick<Request, 'headers'>,
+  res: Pick<Response, 'cookie'>,
+  usuario: UsuarioSesion,
+): string {
   // Revoca cualquier sesión anterior presentada por este navegador.
   const idAnterior = leerCookies(req).sid;
   if (idAnterior) sesiones.delete(idAnterior);
@@ -86,7 +96,7 @@ export function crearSesion(req: Request, res: Response, usuario: UsuarioSesion)
 }
 
 /** Devuelve la sesión de la petición, si existe. */
-export function obtenerSesion(req: Request): Sesion | null {
+export function obtenerSesion(req: Pick<Request, 'headers'>): Sesion | null {
   const id = leerCookies(req).sid;
   if (!id) return null;
 
@@ -102,7 +112,7 @@ export function obtenerSesion(req: Request): Sesion | null {
 }
 
 /** Cierra la sesión en el servidor (debería llamarse en el logout). */
-export function destruirSesion(req: Request): void {
+export function destruirSesion(req: Pick<Request, 'headers'>): void {
   //const cookies = leerCookies(req);
   const id = leerCookies(req).sid;
   if (id) sesiones.delete(id);

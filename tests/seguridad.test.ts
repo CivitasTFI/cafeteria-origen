@@ -214,7 +214,9 @@ describe('Seguridad · Inyección SQL', () => {
       )}`
     );
 
-    const { rows: usuarios } = await db.query('SELECT username, password FROM usuarios');
+    const { rows: usuarios } = await db.query<{ username: string; password: string }>(
+      'SELECT username, password FROM usuarios'
+    );
     const texto = cuerpo(res);
     const filtradas = usuarios.filter(
       (u) => u.password && u.password.length >= 6 && texto.includes(u.password)
@@ -432,7 +434,7 @@ describe('Seguridad · Validación de entrada', () => {
     const contenido = Buffer.from('<script>alert(1)</script>').toString('base64');
 
     const res = await http
-      .post('/api/admin/subir-archivo', { nombre: 'prueba.html', contenidoBase64: contenido })
+      .post('/api/admin/imagenes', { nombre: 'prueba.html', contenidoBase64: contenido })
       .set('X-CSRF-Token', token);
 
     if (res.status === 200) {
@@ -454,7 +456,7 @@ describe('Seguridad · Validación de entrada', () => {
     // Path traversal: el nombre del cliente no puede escribir fuera de uploads.
     const nombreMalicioso = '../../pwned-prueba.html';
     await http
-      .post('/api/admin/subir-archivo', {
+      .post('/api/admin/imagenes', {
         nombre: nombreMalicioso,
         contenidoBase64: contenido,
       })
@@ -672,29 +674,9 @@ describe('Seguridad · Configuración y exposición de información', () => {
     await prepararBase();
   });
 
-  test('el endpoint de diagnóstico NO expone secretos', async () => {
+  test('el endpoint de diagnóstico fue retirado', async () => {
     const res = await request(app).get('/api/_diagnostico');
-    const texto = cuerpo(res);
-
-    if (res.status === 200) {
-      assert.ok(
-        !/"password"\s*:/i.test(texto),
-        `El diagnóstico expone contraseñas: ${texto.slice(0, 200)}`
-      );
-      assert.ok(
-        !/DB_PASSWORD/.test(texto),
-        'El diagnóstico expone el process.env completo (incluye DB_PASSWORD).'
-      );
-      assert.ok(
-        !/postgres/.test(texto),
-        'El diagnóstico expone las credenciales de la base de datos.'
-      );
-    } else {
-      assert.ok(
-        res.status === 401 || res.status === 403 || res.status === 404,
-        `El endpoint de diagnóstico respondió ${res.status}: debería estar protegido o eliminado.`
-      );
-    }
+    assert.equal(res.status, 404, 'El diagnóstico interno no forma parte de la API.');
   });
 
   test('la API NO devuelve stack traces al cliente', async () => {

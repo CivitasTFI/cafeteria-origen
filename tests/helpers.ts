@@ -150,7 +150,7 @@ export async function crearUsuarioDePrueba(username: string, password: string, r
   );
 
   const res = await login(agente(), username, password);
-  const { rows } = await db.query('SELECT id FROM usuarios WHERE username = $1', [username]);
+  const { rows } = await db.query<{ id: number }>('SELECT id FROM usuarios WHERE username = $1', [username]);
 
   const id: number | null = rows[0] ? rows[0].id : null;
   return { res, id, hash: usaHash };

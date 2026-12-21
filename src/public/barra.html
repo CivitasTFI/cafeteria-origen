@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cola de la barra — Cafetería Origen</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+</head>
+<body class="barra-body">
+
+<header class="site-header barra-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark">O</span>
+      <span class="brand-text">
+        <strong>Origen</strong>
+        <small>cola de la barra</small>
+      </span>
+    </a>
+    <div class="barra-user" id="barra-user"></div>
+  </div>
+</header>
+
+<main class="barra-main">
+  <div class="wrap">
+    <section class="card" id="vista-login">
+      <h1>Iniciar sesión</h1>
+      <p class="muted">Acceso a la cola de la barra.</p>
+      <form id="form-login" novalidate>
+        <label class="field">
+          <span>Usuario</span>
+          <input type="text" id="login-usuario" name="username" required placeholder="barista">
+        </label>
+        <label class="field">
+          <span>Contraseña</span>
+          <input type="password" id="login-password" name="password" required placeholder="••••••••">
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+        <p class="form-feedback" id="login-feedback"></p>
+      </form>
+    </section>
+
+    <section id="vista-cola" hidden>
+      <div class="barra-head">
+        <h1>Cola de la barra</h1>
+        <div class="barra-actions">
+          <button class="btn btn-ghost" id="btn-refrescar" disabled>Actualizar</button>
+          <button class="btn btn-ghost" id="btn-logout">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <div class="barra-estado" id="barra-estado" role="status" aria-live="polite"></div>
+
+      <div class="barra-grid">
+        <section class="barra-columna">
+          <h2>Pendientes</h2>
+          <div class="table-wrap"><table id="tabla-pendientes"></table></div>
+          <p class="empty" id="vacio-pendientes" hidden>No hay pedidos pendientes.</p>
+        </section>
+        <section class="barra-columna">
+          <h2>En preparación</h2>
+          <div class="table-wrap"><table id="tabla-en-preparacion"></table></div>
+          <p class="empty" id="vacio-en-preparacion" hidden>No hay pedidos en preparación.</p>
+        </section>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="/js/graphql.js"></script>
+<script src="/js/barra.js"></script>
+</body>
+</html>

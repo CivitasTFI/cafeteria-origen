@@ -42,8 +42,7 @@
         <p class="form-feedback" id="login-feedback"></p>
       </form>
       <p class="muted small">
-        <strong>Usuarios de prueba:</strong> admin/admin ·
-        valentina/origen2024 · barista/cafe123 · mozo/mozo123 · cliente/cliente
+        Usá la contraseña definida cuando se creó tu cuenta. <code>ADMIN_PASSWORD</code> se aplica al crear la cuenta administradora. En desarrollo, los perfiles de práctica usan <code>DEMO_PASSWORD</code> con <code>DEMO_MODE=true</code>. Cambiar estas variables conserva las contraseñas de las cuentas ya existentes.
       </p>
     </section>
 
@@ -70,6 +69,7 @@
       <!-- ---------- RESUMEN ---------- -->
       <div class="tab-panel is-active" data-panel="resumen">
         <div class="kpi-grid" id="kpis"></div>
+        <p class="form-feedback" id="resumen-feedback" role="status" aria-live="polite"></p>
         <div class="card">
           <h3>Últimos pedidos</h3>
           <div class="table-wrap"><table id="tabla-ultimos"></table></div>
@@ -79,7 +79,8 @@
       <!-- ---------- PEDIDOS ---------- -->
       <div class="tab-panel" data-panel="pedidos">
         <div class="card">
-          <h3>Pedidos de todas las mesas</h3>
+          <h3>Pedidos listos para entrega</h3>
+          <p class="form-feedback" id="pedidos-feedback" role="status" aria-live="polite"></p>
           <div class="table-wrap"><table id="tabla-pedidos"></table></div>
         </div>
       </div>
@@ -89,7 +90,13 @@
         <div class="two-col">
           <div class="card">
             <h3>Catálogo</h3>
+            <p class="form-feedback" id="productos-feedback" role="status" aria-live="polite"></p>
             <div class="table-wrap"><table id="tabla-productos"></table></div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-ghost" id="productos-anterior">Anterior</button>
+              <span id="productos-pagina" class="muted small"></span>
+              <button type="button" class="btn btn-ghost" id="productos-siguiente">Siguiente</button>
+            </div>
           </div>
 
           <div class="card">
@@ -148,12 +155,21 @@
       <!-- ---------- REPORTES ---------- -->
       <div class="tab-panel" data-panel="reportes">
         <div class="kpi-grid" id="kpis-reportes"></div>
+        <p class="form-feedback" id="reportes-kpis-feedback" role="status" aria-live="polite"></p>
         <div class="card">
           <h3>Ventas por origen</h3>
           <div class="inline-form">
             <label class="field">
               <span>Origen</span>
               <input type="text" id="reporte-variedad" placeholder="Brasil">
+            </label>
+            <label class="field">
+              <span>Desde</span>
+              <input type="datetime-local" id="reporte-desde">
+            </label>
+            <label class="field">
+              <span>Hasta</span>
+              <input type="datetime-local" id="reporte-hasta">
             </label>
             <button class="btn btn-primary" id="btn-reporte-variedad">Consultar</button>
           </div>
@@ -167,6 +183,7 @@
         <div class="card">
           <h3>Usuarios del sistema</h3>
           <div class="table-wrap"><table id="tabla-usuarios"></table></div>
+          <p class="form-feedback" id="usuarios-feedback" role="status" aria-live="polite"></p>
         </div>
         <div class="card">
           <h3>Cambiar mi contraseña</h3>
@@ -187,19 +204,13 @@
               cuando el proveedor cambia de servidor.</p>
             <form id="form-conexion" novalidate>
               <label class="field"><span>Servidor del proveedor</span>
-                <input type="text" id="conexion-host" placeholder="proveedor.origen.com">
+                <input type="text" id="conexion-host" placeholder="127.0.0.1 o ::1" autocomplete="off">
               </label>
               <button type="submit" class="btn btn-primary">Probar conexión</button>
             </form>
             <pre class="output" id="salida-conexion"></pre>
           </div>
 
-          <div class="card">
-            <h3>Diagnóstico del servidor</h3>
-            <p class="muted small">Muestra el estado interno del servidor.</p>
-            <button class="btn btn-ghost" id="btn-diagnostico">Ver diagnóstico</button>
-            <pre class="output" id="salida-diagnostico"></pre>
-          </div>
         </div>
       </div>
 
@@ -207,6 +218,7 @@
   </div>
 </main>
 
+<script src="/js/graphql.js"></script>
 <script src="/js/admin.js"></script>
 </body>
 </html>

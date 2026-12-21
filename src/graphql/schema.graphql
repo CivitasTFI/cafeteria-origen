@@ -1,0 +1,163 @@
+type Resena {
+  id: ID!
+  autor: String!
+  texto: String!
+  puntaje: Int!
+  creadaEn: String!
+}
+
+enum Rol { ADMIN BARISTA MOZO CLIENTE }
+
+type Usuario {
+  id: ID!
+  usuario: String!
+  nombre: String
+  rol: Rol!
+}
+
+type Query {
+  csrfToken: String!
+  yo: Usuario
+  resenas(limit: Int = 20, offset: Int = 0): [Resena!]!
+  usuarios(limit: Int, offset: Int): [Usuario!]!
+  resumenAdmin: ResumenAdmin!
+  reportePorOrigen(desde: String, hasta: String, limit: Int, offset: Int, origen: String): [ReporteOrigen!]!
+}
+
+type Mutation {
+  login(usuario: String!, contrasena: String!): Usuario!
+  logout: Boolean!
+  crearResena(texto: String!, puntaje: Int!): Resena!
+  cambiarRol(usuarioId: ID!, rol: Rol!): Usuario!
+  probarConexion(host: String!): Boolean!
+  crearProducto(input: ProductoInput!): Producto!
+  actualizarProducto(id: ID!, input: ProductoInput!): Producto!
+  darDeBajaProducto(id: ID!): Boolean!
+  cambiarContrasenaPropia(nueva: String!): Boolean!
+}
+
+type ResumenAdmin {
+  facturado: Int!
+  pedidosRegistrados: Int!
+  unidadesPorTipo: [UnidadesPorTipo!]!
+  masVendido: ProductoMasVendido
+  ticketPromedio: Float!
+}
+
+type UnidadesPorTipo {
+  tipo: TipoProducto!
+  unidades: Int!
+}
+
+type ProductoMasVendido {
+  nombre: String!
+  unidades: Int!
+}
+
+type ReporteOrigen {
+  origen: String!
+  unidades: Int!
+  facturado: Int!
+  productos(limit: Int, offset: Int): [VentaProductoOrigen!]!
+}
+
+type VentaProductoOrigen {
+  nombre: String!
+  unidades: Int!
+  facturado: Int!
+}
+
+enum TipoProducto { EXPRESO FILTRADO PASTELERIA }
+
+type Variedad {
+  nombre: String!
+  descripcion: String!
+}
+
+type Producto {
+  id: ID!
+  tipo: TipoProducto!
+  nombre: String!
+  tamanio: String
+  gramosCafe: Int
+  variedad: Variedad
+  precio: Int!
+  precioBase: Int
+  precioPorGramo: Int
+  descripcion: String
+}
+
+input ProductoInput {
+  nombre: String!
+  tipo: TipoProducto!
+  variedad: String
+  tamanio: String
+  gramosCafe: Int
+  precioBase: Int!
+  precioPorGramo: Int!
+  descripcion: String
+}
+
+input FiltroProductos {
+  tipo: TipoProducto
+  origen: String
+  texto: String
+  precioMax: Int
+}
+
+extend type Query {
+  productos(filtro: FiltroProductos, limit: Int, offset: Int): [Producto!]!
+  producto(id: ID!): Producto
+  pedido(id: ID!): Pedido
+  totalProductos(filtro: FiltroProductos): Int!
+}
+
+enum EstadoPedido { PENDIENTE EN_PREPARACION LISTO ENTREGADO CANCELADO }
+
+type Mesa {
+  id: ID!
+  numero: Int!
+}
+
+type ItemPedido {
+  producto: Producto!
+  cantidad: Int!
+  subtotal: Int!
+}
+
+type Pedido {
+  id: ID!
+  mesa: Mesa
+  estado: EstadoPedido!
+  items: [ItemPedido!]!
+  total: Int!
+  creadoEn: String!
+}
+
+extend type Pedido {
+  cliente: String
+}
+
+input ItemPedidoInput {
+  productoId: ID!
+  cantidad: Int!
+}
+
+input NuevoPedidoInput {
+  mesaId: Int
+  cliente: String
+  items: [ItemPedidoInput!]!
+}
+
+extend type Query {
+  pedidos(mesaId: Int, estado: EstadoPedido, limit: Int = 20, offset: Int = 0): [Pedido!]!
+}
+
+extend type Mesa {
+  pedidos(estado: EstadoPedido, limit: Int = 20, offset: Int = 0): [Pedido!]!
+}
+
+extend type Mutation {
+  crearPedido(input: NuevoPedidoInput!): Pedido!
+  cambiarEstadoPedido(id: ID!, estado: EstadoPedido!): Pedido!
+}

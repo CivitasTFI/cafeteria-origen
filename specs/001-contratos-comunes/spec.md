@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Borrador. Pendiente de aprobación del equipo.
+**Status**: Aprobada por el equipo.
 
 **Input**: Consigna `TP_final_GraphQL.pdf`, auditoría del TP4 y [plan general](../../docs/PLAN-TP-FINAL.md).
 
@@ -16,7 +16,7 @@ Como integrante del equipo, quiero desarrollar y probar mi módulo con los mismo
 
 - **CA-1**. **Dado** el SDL aprobado y una app de test, **cuando** se validan los tipos generados y se ejecutan operaciones legítimas, **entonces** la API de negocio responde por `POST /graphql`, rechaza otros métodos y conserva la subida de imágenes y el healthcheck REST aprobados.
 - **CA-2**. **Dado** un producto con precio calculado y un pedido con precio unitario persistido, **cuando** se piden sus importes y fecha, **entonces** el precio refleja `calcularPrecio()`, el subtotal refleja el precio histórico y la fecha se expresa en ISO 8601 según la política ratificada.
-- **CA-3**. **Dado** un pedido de 1–20 ítems con cantidades enteras de 1–20, **cuando** se crea con una mesa existente o sin mesa, **entonces** se guarda íntegramente en `PENDIENTE` con total de servidor y `mesa: null` para retiro. Una cantidad fuera de rango, una mesa inexistente o un producto inexistente da `BAD_USER_INPUT` sin escrituras parciales.
+- **CA-3**. **Dado** un pedido de 1–20 ítems con cantidades enteras de 1–20, **cuando** se crea con una mesa existente o sin mesa, **entonces** el pedido y sus ítems se persisten íntegramente en una transacción, PostgreSQL conserva el estado heredado `abierto` y GraphQL proyecta `estado: PENDIENTE`; el total se calcula en el servidor y el retiro se representa con `mesa: null`. Una cantidad fuera de rango, una mesa inexistente o un producto inexistente da `BAD_USER_INPUT` sin escrituras parciales.
 - **CA-4**. **Dado** un pedido en un estado válido, **cuando** personal autorizado solicita el siguiente estado, **entonces** el servicio permite sólo las transiciones definidas y las aplica atómicamente. Un salto, reintento inválido o cancelación fuera de `PENDIENTE` da `BAD_USER_INPUT`.
 
 ### US2 — Separar acceso público, sesión y funciones del personal (P1)
@@ -234,11 +234,11 @@ Unitarios con Vitest validan reglas y Zod. `executeOperation` valida resolvers c
 - El test HTTP de 1 y 20 pedidos registra conteo y agrupación de lecturas SQL y demuestra que cada relación evita lecturas por elemento. El presupuesto inicial se contrasta con la medición real en 011.
 - Las verificaciones académicas al cierre son `npm test`, `npm run test:seguridad`, `npm run check:security` y `npm run test:e2e`.
 
-## Decisiones pendientes
+## Decisiones aprobadas
 
-Las propuestas predeterminadas P-01 a P-08 del [plan general](../../docs/PLAN-TP-FINAL.md#decisiones-para-el-equipo) siguen pendientes de revisión en la PR documental. Los cambios de firma, nulabilidad, permisos o resultados compartidos se acuerdan en la revisión del contrato.
+El equipo aprobó P-01 a P-08 en la PR documental. Las specs de implementación deben respetar estas decisiones; cualquier cambio de firma, nulabilidad, permisos o resultado compartido requiere una revisión y aprobación nuevas.
 
-| ID | Propuesta a revisar |
+| ID | Decisión aprobada |
 |---|---|
 | P-01 | SDL de referencia y extensiones de esta spec. Detalle de producto inexistente nullable sin error. Pedido inexistente nullable con `NOT_FOUND`. |
 | P-02 | Número de mesa como PK, FK nullable para retiro e inventario de datos históricos previo a la migración. |
